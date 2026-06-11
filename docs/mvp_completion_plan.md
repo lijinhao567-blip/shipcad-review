@@ -81,6 +81,7 @@ cd ..
 .\.venv\Scripts\python.exe tools\check_complex_dxf_dataset.py
 node tools\check_dxf_viewer_dataset.mjs
 .\.venv\Scripts\python.exe tools\check_release_readiness.py
+.\.venv\Scripts\python.exe tools\check_mvp_acceptance.py
 ```
 
 ### P2：把 Vision/OCR/知识图谱作为可演进能力收口

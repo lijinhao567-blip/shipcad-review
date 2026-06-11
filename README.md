@@ -272,9 +272,10 @@ If Windows blocks `9100/9200`, start the backend with matching ports and pass th
 ## 下一阶段重点
 
 - MVP 收口计划：`docs/mvp_completion_plan.md`
+- MVP 本地验收记录：`docs/mvp_acceptance_record.md`
 - 演示主链路验收：`.\deploy\run-demo.ps1`、`.\deploy\run-demo-walkthrough.ps1`
 - 正式预览验收：`.\deploy\run-dxf-viewer-smoke.ps1`、`.\deploy\run-dxf-issue-focus-smoke.ps1`
-- 质量门禁复核：CAD Worker 测试、后端测试、前端构建、规则 golden、复杂 DXF 和 release preflight
+- 质量门禁复核：CAD Worker 测试、后端测试、前端构建、规则 golden、复杂 DXF、release preflight 和 `tools\check_mvp_acceptance.py`
 - Vision/OCR 数据缺口补齐：`datasets/vision/`、`docs/yolov8_symbol_taxonomy.md`、后续 OCR regression dataset
 - 开源发布准备后置：主链路和本地验收稳定后，再回到 `docs/github_publication.md`
 

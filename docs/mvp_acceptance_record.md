@@ -1,0 +1,102 @@
+# MVP 本地验收记录
+
+记录日期：2026-06-11
+
+本文档记录当前本地 MVP 的实际验收结果。它不是发布公告，也不表示生产环境已经完成压测；它用于证明当前项目已经具备可演示、可复查、可继续演进的本地交付基线。
+
+## 验收结论
+
+当前本地 MVP 主链路验收通过：
+
+```text
+上传 DXF
+  -> 创建图纸版本
+  -> CAD Worker 解析
+  -> 审查任务执行
+  -> 规则问题生成
+  -> ReviewEvidence 证据链
+  -> dxf-viewer 正式预览加载
+  -> 问题定位高亮
+  -> 整改闭环
+  -> 报告生成与下载
+  -> 版本对比
+```
+
+当前可以作为课程演示、项目讲解和后续开源发布前的本地验收基线。
+
+## 已执行验收
+
+| 类别 | 命令或脚本 | 结果 |
+| --- | --- | --- |
+| CAD Worker 单元测试 | `.\.venv\Scripts\python.exe -m pytest cad_worker\tests -q` | 7 passed |
+| 后端测试 | `.\.tools\maven\bin\mvn.cmd -f backend-spring\pom.xml test -q` | 通过 |
+| 前端构建 | `npm run build` | 通过；存在大 chunk 警告 |
+| 工具测试 | `.\.venv\Scripts\python.exe -m pytest tools\tests -q` | 13 passed |
+| 健康检查 | `.\deploy\test-health.ps1` | backend、OpenAPI、CAD Worker、capabilities、frontend 均 OK |
+| Golden E2E | `.\deploy\run-demo.ps1 -VisionPort 9110 -OcrPort 9220` | 13/13 cases passed |
+| 演示走查 | `.\deploy\run-demo-walkthrough.ps1` | 通过 |
+| 正式预览 smoke | `.\deploy\run-dxf-viewer-smoke.ps1 -ReuseRunning -WaitSeconds 240 -BrowserDebugPort 9345` | 通过；13 layers，nonWhiteRatio=0.171807 |
+| 问题聚焦 smoke | `.\deploy\run-dxf-issue-focus-smoke.ps1 -ReuseRunning -WaitSeconds 240 -BrowserDebugPort 9346` | 通过；rule=LAYER_NAME_STANDARD，redIncrease=5308 |
+| Release preflight | `.\.venv\Scripts\python.exe tools\check_release_readiness.py` | ready=true；14 checks，1 warning |
+| MVP 工件检查 | `.\.venv\Scripts\python.exe tools\check_mvp_acceptance.py` | 4/4 checks passed |
+
+## 验收工件
+
+最新本地工件位于 `.run/`：
+
+- `.run/release-preflight.json`
+- `.run/demo-walkthrough-20260611-143257.md`
+- `.run/dxf-viewer-webgl-smoke.json`
+- `.run/dxf-viewer-webgl-smoke.png`
+- `.run/dxf-viewer-issue-focus-smoke.json`
+- `.run/dxf-viewer-issue-focus-smoke.png`
+
+其中 `tools/check_mvp_acceptance.py` 会检查 release preflight、demo walkthrough、正式 WebGL 预览 smoke 和问题聚焦 smoke 是否存在且通过。
+
+## 本轮修复
+
+验收过程中发现 `deploy/run-demo.ps1` 暴露了 `-VisionPort` 和 `-OcrPort` 参数，但没有传递给 `tools/run_golden_e2e.py` 的 mock worker 参数。本机 9200 被 `cpolar` 占用、9210 被 QQ 占用时，会导致 golden E2E setup 阶段报 `[WinError 10013]` 或端口绑定错误。
+
+已修复：
+
+- `deploy/run-demo.ps1` 将 `-VisionPort/-OcrPort` 传给 `--mock-vision-port/--mock-ocr-port`。
+- `tools/tests/test_run_demo_script.py` 固化该行为，避免后续回退。
+
+推荐在端口冲突时使用：
+
+```powershell
+.\deploy\start-dev.ps1 -Force -VisionPort 9110 -OcrPort 9220 -WaitSeconds 240
+.\deploy\run-demo.ps1 -VisionPort 9110 -OcrPort 9220
+```
+
+## 可演示功能范围
+
+- 登录与角色权限。
+- 项目、图纸、版本管理。
+- DXF 上传、解析和版本存档。
+- DWG 经 LibreDWG 转 DXF 后复用解析链路，前提是本机安装 `dwg2dxf`。
+- 审查任务队列、阶段和步骤状态。
+- Easy Rules 确定性审查。
+- 问题清单、证据链、AI 辅助解释。
+- dxf-viewer 正式预览、图层展示、问题聚焦和高亮。
+- 整改开始、提交复核、关闭和时间线。
+- 报告生成、Markdown 复制和服务端附件下载。
+- 版本差异摘要、风险提示和复核重点。
+- 统计看板、管理员用户管理和审计日志。
+
+## 不能承诺的范围
+
+- 真实 YOLOv8 模型精度尚未建立，因为 `datasets/vision/` 当前为 `0 images / 0 boxes`。
+- 当前 Vision/OCR 自动 E2E 使用 deterministic mock worker 验证编排，不验证真实模型准确率。
+- 当前规则库不是完整船级社规范库。
+- 未完成百兆级图纸、多人高并发、备份恢复和高可用压测。
+- DWG 能力受 LibreDWG 安装状态和 DWG 文件版本影响。
+- GitHub 发布、Release、CodeQL 托管结果、Dependency Review 和线上安全状态仍是发布阶段事项。
+
+## 下一步
+
+1. 保持主链路稳定，不再随意扩大范围。
+2. 补一份演示讲解材料，把用户故事、架构图、证据链和验收结果串起来。
+3. 继续扩充公开授权或自造 DXF/DWG 样例，提高解析和预览覆盖。
+4. 为 YOLOv8 准备首批可公开标注数据，而不是急于训练无来源的数据。
+5. 主链路和材料确认后，再回到 GitHub 发布清单。

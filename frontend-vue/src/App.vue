@@ -286,6 +286,16 @@ function versionLabel(version: DrawingVersion): string {
   return `${drawing?.drawingNo ?? '图纸'} ${version.versionNo}`
 }
 
+function projectOptionLabel(project: Project): string {
+  const shipNo = project.shipNo || '未填船号'
+  return `${project.name} / 项目号 ${shortId(project.id)} / 船号 ${shipNo}`
+}
+
+function drawingOptionLabel(drawing: Drawing): string {
+  const project = projects.value.find((item) => item.id === drawing.projectId)
+  return `${drawing.drawingNo} ${drawing.title} / 项目 ${shortId(drawing.projectId)} / 记录号 ${shortId(drawing.id)}${project ? ` / ${project.name}` : ''}`
+}
+
 function parseSummary(version: DrawingVersion): Record<string, unknown> {
   try {
     return JSON.parse(version.parseSummaryJson || '{}')
@@ -1705,7 +1715,7 @@ onMounted(() => {
           </form>
           <form class="panel" @submit.prevent="createDrawing">
             <h2>创建图纸</h2>
-            <label>项目<select v-model="drawingForm.projectId"><option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }} / {{ shortId(p.id) }}</option></select></label>
+            <label>项目<select v-model="drawingForm.projectId"><option v-for="p in projects" :key="p.id" :value="p.id">{{ projectOptionLabel(p) }}</option></select></label>
             <label>图号<input v-model="drawingForm.drawingNo" /></label>
             <label>图名<input v-model="drawingForm.title" /></label>
             <label>专业<input v-model="drawingForm.discipline" /></label>
@@ -1718,11 +1728,35 @@ onMounted(() => {
         </div>
         <form v-if="can('VERSION_UPLOAD')" class="panel inline" @submit.prevent="uploadVersion">
           <h2>上传CAD版本</h2>
-          <select v-model="uploadForm.drawingId"><option v-for="d in drawings" :key="d.id" :value="d.id">{{ d.drawingNo }} {{ d.title }}</option></select>
+          <select v-model="uploadForm.drawingId"><option v-for="d in drawings" :key="d.id" :value="d.id">{{ drawingOptionLabel(d) }}</option></select>
           <input v-model="uploadForm.versionNo" />
           <input type="file" accept=".dxf,.dwg" @change="uploadForm.file = ($event.target as HTMLInputElement).files?.[0] ?? null" />
           <button>上传版本</button>
         </form>
+        <div class="panel context-panel">
+          <div class="section-title">
+            <h2>当前上下文</h2>
+            <button v-if="selectedProject" type="button" class="secondary" @click="selectProject(selectedProject)">同步选择</button>
+          </div>
+          <dl class="context-summary">
+            <div>
+              <dt>项目号</dt>
+              <dd><strong>{{ shortId(selectedProject?.id) }}</strong><span>{{ selectedProject?.name ?? '未选择项目' }}</span></dd>
+            </div>
+            <div>
+              <dt>船号</dt>
+              <dd><strong>{{ selectedProject?.shipNo || '-' }}</strong><span>{{ selectedProject?.owner || '-' }}</span></dd>
+            </div>
+            <div>
+              <dt>图纸</dt>
+              <dd><strong>{{ selectedDrawing?.drawingNo ?? '-' }}</strong><span>{{ selectedDrawing?.title ?? '未选择图纸' }}</span></dd>
+            </div>
+            <div>
+              <dt>版本</dt>
+              <dd><strong>{{ currentVersion?.versionNo ?? '-' }}</strong><span>{{ currentVersion ? `${currentVersion.parseStatus} / ${currentVersion.fileName}` : '未上传版本' }}</span></dd>
+            </div>
+          </dl>
+        </div>
         <div class="grid three">
           <div class="panel">
             <h2>项目</h2>

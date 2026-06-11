@@ -186,6 +186,15 @@ def build_dimension_wrong_layer(path: Path) -> None:
     save_deterministic(doc, path)
 
 
+def build_text_wrong_layer(path: Path) -> None:
+    doc = base_doc()
+    msp = doc.modelspace()
+    add_title(msp)
+    add_standard_geometry(msp)
+    msp.add_text("CHECK BRACKET DETAIL", dxfattribs={"layer": "S-HULL", "height": 2.0}).set_placement((30, 52))
+    save_deterministic(doc, path)
+
+
 def build_penetration_missing_reinforcement(path: Path) -> None:
     doc = base_doc()
     ensure_layer(doc, "S-BULKHEAD")
@@ -325,6 +334,19 @@ CASES = [
         description="Contains a DIMENSION entity placed on S-HULL instead of a DIM-* layer.",
         required_entity_types=["DIMENSION", "ATTRIB"],
         expected_evidence={"DIMENSION_LAYER_STANDARD": {"layerName": "S-HULL", "requireEntityRef": True}},
+    ),
+    Case(
+        case_id="text_wrong_layer",
+        file_name="text_wrong_layer.dxf",
+        version_no="V1",
+        expected_rule_codes=["TEXT_LAYER_STANDARD"],
+        builder=build_text_wrong_layer,
+        min_entity_count=7,
+        required_layers=["TITLE", "S-HULL", "DIM-MAIN", "TEXT-NOTE"],
+        required_blocks=["TITLE_BLOCK"],
+        description="Contains a TEXT annotation placed on S-HULL instead of TEXT-*, TITLE, DIM-* or A-* annotation layers.",
+        required_entity_types=["TEXT", "DIMENSION", "ATTRIB"],
+        expected_evidence={"TEXT_LAYER_STANDARD": {"layerName": "S-HULL", "requireEntityRef": True}},
     ),
     Case(
         case_id="penetration_missing_reinforcement",

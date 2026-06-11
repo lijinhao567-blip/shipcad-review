@@ -81,6 +81,7 @@ public class RuleEngine {
         easyRules.register(new VersionTitleConsistencyRule());
         easyRules.register(new DimensionRequiredRule());
         easyRules.register(new DimensionLayerRule());
+        easyRules.register(new TextLayerRule());
         easyRules.register(new OcrPlaceholderTextRule());
         easyRules.register(new YoloTitleBlockCrossCheckRule());
         easyRules.register(new PenetrationReinforcementRule());
@@ -647,6 +648,31 @@ public class RuleEngine {
     }
 
     @Rule(name = "OCR占位文本检查", priority = 11)
+    public static class TextLayerRule extends BaseReviewRule {
+        @Condition
+        public boolean when(Facts facts) {
+            return enabled(facts, "TEXT_LAYER_STANDARD") && context(facts).entities().stream().anyMatch(this::invalidTextLayer);
+        }
+
+        @Action
+        public void then(Facts facts) {
+            context(facts).entities().stream()
+                    .filter(this::invalidTextLayer)
+                    .forEach(entity -> add(facts, "TEXT_LAYER_STANDARD", "文字标注图层不规范：" + entity.layerName,
+                            entity.entityType + " 实体应放在 TEXT-*、TITLE、DIM-* 或 A-* 图层，当前位于 " + entity.layerName + "。",
+                            entity.layerName, entity.id, "建议将说明文字、批注或标注文字移动到 TEXT-*、TITLE、DIM-* 或 A-* 图层。"));
+        }
+
+        private boolean invalidTextLayer(ParsedEntity entity) {
+            if (!isType(entity, "TEXT") && !isType(entity, "MTEXT")) {
+                return false;
+            }
+            String layer = entity.layerName == null ? "" : entity.layerName.toUpperCase(Locale.ROOT);
+            return !(layer.startsWith("TEXT-") || layer.startsWith("TITLE") || layer.startsWith("DIM-") || layer.startsWith("A-"));
+        }
+    }
+
+    @Rule(name = "OCR占位文本检查", priority = 12)
     public static class OcrPlaceholderTextRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {
@@ -671,7 +697,7 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "YOLO标题栏与CAD结构化解析交叉校验", priority = 12)
+    @Rule(name = "YOLO标题栏与CAD结构化解析交叉校验", priority = 13)
     public static class YoloTitleBlockCrossCheckRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {
@@ -690,7 +716,7 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "管路穿舱开孔加强证据检查", priority = 13)
+    @Rule(name = "管路穿舱开孔加强证据检查", priority = 14)
     public static class PenetrationReinforcementRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {

@@ -250,6 +250,34 @@ class RuleEngineTest {
     }
 
     @Test
+    void flagsTextEntitiesOutsideAnnotationLayers() {
+        DrawingVersion version = version("version_text_layer", "V1");
+        ParsedEntity misplacedText = entity("entity_text_note", "TEXT", "S-HULL", "CHECK BRACKET", "", "{}");
+        WorkerSummary summary = summary(
+                6,
+                Map.of("INSERT", 1, "ATTRIB", 2, "DIMENSION", 1, "TEXT", 1, "LINE", 1),
+                List.of("TITLE", "S-HULL", "TEXT-NOTE", "DIM-MAIN"),
+                List.of("TITLE_BLOCK")
+        );
+
+        List<ReviewIssue> issues = new RuleEngine().run(
+                "task_text_layer",
+                version,
+                summary,
+                List.of(attribute("entity_drawing_no", "DRAWING_NO", "A22-001"), attribute("entity_revision", "REVISION", "V1"), misplacedText),
+                List.of(rule("TEXT_LAYER_STANDARD", Severity.MEDIUM))
+        );
+
+        assertThat(issues).singleElement().satisfies(issue -> {
+            assertThat(issue.ruleCode).isEqualTo("TEXT_LAYER_STANDARD");
+            assertThat(issue.layerName).isEqualTo("S-HULL");
+            assertThat(issue.entityRef).isEqualTo("entity_text_note");
+            assertThat(issue.evidences).extracting(evidence -> evidence.evidenceType)
+                    .contains(EvidenceType.CAD_ENTITY, EvidenceType.RULE_RESULT);
+        });
+    }
+
+    @Test
     void detectsPipePenetrationsWithoutReinforcementEvidence() {
         DrawingVersion version = version("version_penetration", "V1");
         ParsedEntity penetration = entity("entity_penetration", "CIRCLE", "PIPE-PENETRATION", "", "", "{}");

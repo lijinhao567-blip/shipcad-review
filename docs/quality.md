@@ -2,12 +2,12 @@
 
 ## 必测场景
 
-- Worker：正常 DXF 和异常 DXF 解析；`/parse` 与 `/render` 必须把上传文件名视为非可信输入，拒绝包含 `/` 或 `\` 的目录型名称，并使用服务端 UUID 临时文件名，不能将客户端文件名直接拼接到本地路径。
+- Worker：正常 DXF 和异常 DXF 解析；`/parse` 与 `/render` 必须把上传文件名视为非可信输入，拒绝包含 `/` 或 `\` 的目录型名称，并使用服务端 UUID 临时文件名，不能将客户端文件名直接拼接到本地路径；损坏文件和依赖不可用错误必须返回结构化 `code/message/operation/format`，不能暴露临时路径、底层异常或转换器输出。
 - CAD rendering：`POST /render` 和 `/api/versions/{versionId}/rendered-image` 应返回真实 PNG；渲染失败必须暴露明确错误，不能伪造空图片。
 - DWG：安装 LibreDWG 后，验证 DWG 转 DXF 的失败和成功路径。
 - Vision Worker：未配置模型时返回明确错误；配置模型后能返回检测框结构。
 - 后端：登录、持久化会话恢复、注销失效、会话过期、密码修改、账号停用、角色变更、管理员用户管理、项目成员增删、跨项目访问拒绝、项目创建、图纸创建、版本上传、异步审查任务、任务阶段/步骤记录、可选自动 Vision/OCR 证据采集、任务失败重试、问题整改、报告生成、版本对比、聚合健康检查。
-- 审查任务队列：默认内存队列必须保持本地测试和 golden E2E 稳定；Redis 协议队列必须验证入队载荷、容量限制、健康检查、处理队列恢复和消费失败路径。`deploy/run-redis-queue-e2e.ps1` 已覆盖真实 Redis 协议开发机 E2E；`deploy/run-task-retry-e2e.ps1` 已覆盖坏 DXF 失败、失败任务重试、完成任务拒绝重试和审计记录；`deploy/run-compose-e2e.ps1` 用于在具备 Docker 的环境验证 Valkey 容器队列；容器化多副本异常恢复演练仍是后续部署验收项。
+- 审查任务队列：默认内存队列必须保持本地测试和 golden E2E 稳定；Redis 协议队列必须验证入队载荷、容量限制、健康检查、处理队列恢复和消费失败路径。`deploy/run-redis-queue-e2e.ps1` 已覆盖真实 Redis 协议开发机 E2E；`deploy/run-task-retry-e2e.ps1` 已覆盖坏 DXF 失败、稳定且脱敏的 `CAD_DXF_INVALID` 任务/步骤错误、失败任务重试、完成任务拒绝重试和审计记录；`deploy/run-compose-e2e.ps1` 用于在具备 Docker 的环境验证 Valkey 容器队列；容器化多副本异常恢复演练仍是后续部署验收项。
 - 对象存储：默认本地模式必须验证 key 归一化、路径穿越拒绝、上传/渲染/报告文件可读和 `/api/health` 状态；S3/MinIO 模式必须验证 bucket 连通性、对象上传、缓存下载、权限失败和大文件限制。`deploy/run-object-storage-e2e.ps1` 已覆盖真实 MinIO/S3 开发机 E2E；`deploy/run-compose-e2e.ps1 -WithObjectStorage` 用于在具备 Docker 的环境验证容器化 MinIO/S3 链路；权限配置、生命周期策略、备份恢复和大文件性能仍是后续部署验收项。
 - 前端：构建通过，API 调用路径可配置，系统状态页能展示后端、数据库、OpenAPI 和 Worker 状态；审图流程状态应能反映系统、登录、项目图纸、版本、审查、问题和报告进度；项目、图纸、版本列表切换当前上下文后，应同步影响上传、预览、审查和报告选择；审查任务详情能展示步骤时间线和失败细节；dxf-viewer 能加载上传 DXF、显示图层，并在选中问题后按 CAD 证据范围或解析范围聚焦高亮；Canvas 仅作为手动诊断视图，不能自动掩盖正式预览失败。
 - Complex DXF parser dataset：`datasets/parser/manifest.json` 中每个合成 DXF 样例都要通过 `tools/check_complex_dxf_dataset.py`，验证来源、许可证、SHA-256、块参照、属性、尺寸、文字、多图层、HATCH 填充、较高实体数量、HATCH bounds、CAD Worker PNG 渲染和非空图像；`tools/check_dxf_viewer_dataset.mjs` 必须验证同一批样例能被正式 `dxf-viewer` parser 接受。标记 `requiresWebglSmoke` 的样例在发布或演示前还应通过浏览器正式预览烟测：前端经后端鉴权文件接口加载 DXF Blob，`DxfViewerPreview` 报告加载成功、显示预期图层，并通过截图非空白检查。Canvas 诊断视图不能作为复杂样例通过条件。

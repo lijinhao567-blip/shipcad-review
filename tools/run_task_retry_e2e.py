@@ -15,6 +15,7 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VALID_SAMPLE = ROOT / "datasets" / "rules" / "cases" / "compliant_section.dxf"
 DEFAULT_OUTPUT_DIR = ROOT / ".run" / "task-retry-e2e"
+EXPECTED_CORRUPT_DXF_ERROR = "CAD_DXF_INVALID: DXF 文件结构无效或已损坏"
 
 
 @dataclass
@@ -150,13 +151,21 @@ class TaskRetryE2E:
         retry_done_error = self.request("POST", f"/api/review-tasks/{valid_task['id']}/retry", expected_status=400).json()
 
         retry_audit = self.find_retry_audit(retry_task["id"], failed_task["id"])
+        failed_error = failed_finished.get("errorMessage") or ""
+        failed_parse_message = self.step_message(failed_steps, "PARSE")
+        retry_error = retry_finished.get("errorMessage") or ""
+        retry_parse_message = self.step_message(retry_steps, "PARSE")
         checks = [
-            Check("corrupt DXF task failed", failed_finished.get("status") == "FAILED", failed_finished.get("errorMessage") or ""),
-            Check("corrupt DXF PARSE step failed", self.step_status(failed_steps, "PARSE") == "FAILED", self.step_message(failed_steps, "PARSE")),
+            Check("corrupt DXF task failed", failed_finished.get("status") == "FAILED", failed_error),
+            Check("corrupt DXF error is stable and sanitized", failed_error == EXPECTED_CORRUPT_DXF_ERROR, failed_error),
+            Check("corrupt DXF PARSE step failed", self.step_status(failed_steps, "PARSE") == "FAILED", failed_parse_message),
+            Check("corrupt DXF PARSE error is stable and sanitized", failed_parse_message == EXPECTED_CORRUPT_DXF_ERROR, failed_parse_message),
             Check("retry created a new task", retry_task.get("id") != failed_task.get("id"), f"{failed_task.get('id')} -> {retry_task.get('id')}"),
             Check("retry kept the same version", retry_task.get("versionId") == failed_task.get("versionId"), retry_task.get("versionId") or ""),
-            Check("retry task failed on the same corrupt DXF", retry_finished.get("status") == "FAILED", retry_finished.get("errorMessage") or ""),
-            Check("retry task PARSE step failed", self.step_status(retry_steps, "PARSE") == "FAILED", self.step_message(retry_steps, "PARSE")),
+            Check("retry task failed on the same corrupt DXF", retry_finished.get("status") == "FAILED", retry_error),
+            Check("retry error is stable and sanitized", retry_error == EXPECTED_CORRUPT_DXF_ERROR, retry_error),
+            Check("retry task PARSE step failed", self.step_status(retry_steps, "PARSE") == "FAILED", retry_parse_message),
+            Check("retry PARSE error is stable and sanitized", retry_parse_message == EXPECTED_CORRUPT_DXF_ERROR, retry_parse_message),
             Check("retry audit was recorded", retry_audit is not None, json.dumps(retry_audit or {}, ensure_ascii=False)),
             Check("valid sample task finished", valid_finished.get("status") == "FINISHED", valid_finished.get("errorMessage") or ""),
             Check("valid sample PARSE step succeeded", self.step_status(valid_steps, "PARSE") == "SUCCESS", self.step_message(valid_steps, "PARSE")),

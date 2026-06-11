@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import json
+import logging
 import tempfile
 from pathlib import Path
 from uuid import uuid4
@@ -15,6 +16,7 @@ from .renderer import DxfRenderUnavailable, render_dxf_to_png
 
 app = FastAPI(title="ShipCAD DXF Worker", version="0.1.0")
 SUPPORTED_CAD_SUFFIXES = {".dxf", ".dwg"}
+logger = logging.getLogger(__name__)
 
 
 @app.get("/health")
@@ -48,9 +50,17 @@ async def parse(file: UploadFile = File(...)) -> dict:
                 return parse_dwg(path)
             return parse_dxf(path)
         except DwgAdapterUnavailable as exc:
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
+            logger.exception("DWG adapter unavailable during parse")
+            raise HTTPException(
+                status_code=503,
+                detail=_unavailable_error_detail(suffix, "parse", "dwg-adapter"),
+            ) from exc
         except Exception as exc:
-            raise HTTPException(status_code=422, detail=f"CAD parse failed: {exc}") from exc
+            logger.exception("CAD %s parse failed", suffix.removeprefix("."))
+            raise HTTPException(
+                status_code=422,
+                detail=_processing_error_detail(suffix, "parse"),
+            ) from exc
 
 
 @app.post("/render")
@@ -80,11 +90,23 @@ async def render(
                 headers={"X-ShipCAD-Render-Metadata": encoded_metadata},
             )
         except DwgAdapterUnavailable as exc:
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
+            logger.exception("DWG adapter unavailable during render")
+            raise HTTPException(
+                status_code=503,
+                detail=_unavailable_error_detail(suffix, "render", "dwg-adapter"),
+            ) from exc
         except DxfRenderUnavailable as exc:
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
+            logger.exception("CAD renderer unavailable")
+            raise HTTPException(
+                status_code=503,
+                detail=_unavailable_error_detail(suffix, "render", "renderer"),
+            ) from exc
         except Exception as exc:
-            raise HTTPException(status_code=422, detail=f"CAD render failed: {exc}") from exc
+            logger.exception("CAD %s render failed", suffix.removeprefix("."))
+            raise HTTPException(
+                status_code=422,
+                detail=_processing_error_detail(suffix, "render"),
+            ) from exc
 
 
 def _validated_cad_suffix(filename: str | None) -> str:
@@ -100,3 +122,44 @@ def _validated_cad_suffix(filename: str | None) -> str:
 
 def _temporary_upload_path(folder: Path, suffix: str) -> Path:
     return folder / f"{uuid4().hex}{suffix}"
+
+
+def _processing_error_detail(suffix: str, operation: str) -> dict[str, str]:
+    cad_format = suffix.removeprefix(".")
+    prefix = cad_format.upper()
+    if operation == "parse":
+        message = (
+            "DXF 文件结构无效或已损坏"
+            if cad_format == "dxf"
+            else "DWG 文件无法转换或结构无效"
+        )
+        code = f"CAD_{prefix}_INVALID"
+    else:
+        message = (
+            "DXF 文件无法渲染，文件结构无效或已损坏"
+            if cad_format == "dxf"
+            else "DWG 文件无法转换或渲染"
+        )
+        code = f"CAD_{prefix}_RENDER_INVALID"
+    return {
+        "code": code,
+        "message": message,
+        "operation": operation,
+        "format": cad_format,
+    }
+
+
+def _unavailable_error_detail(suffix: str, operation: str, dependency: str) -> dict[str, str]:
+    cad_format = suffix.removeprefix(".")
+    if dependency == "dwg-adapter":
+        code = "CAD_DWG_ADAPTER_UNAVAILABLE"
+        message = "DWG 转换服务不可用，请检查 LibreDWG 配置"
+    else:
+        code = "CAD_RENDERER_UNAVAILABLE"
+        message = "CAD 渲染服务不可用，请检查渲染依赖"
+    return {
+        "code": code,
+        "message": message,
+        "operation": operation,
+        "format": cad_format,
+    }

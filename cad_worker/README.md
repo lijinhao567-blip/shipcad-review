@@ -16,6 +16,23 @@ The response includes an `X-ShipCAD-Render-Metadata` base64url JSON header. Its 
 
 Rendering is an explicit CAD Worker capability, not a replacement for the official `dxf-viewer` preview path.
 
+## Error Contract
+
+CAD processing failures use a structured FastAPI `detail` object:
+
+```json
+{
+  "detail": {
+    "code": "CAD_DXF_INVALID",
+    "message": "DXF 文件结构无效或已损坏",
+    "operation": "parse",
+    "format": "dxf"
+  }
+}
+```
+
+Malformed files return HTTP 422. Missing LibreDWG or rendering dependencies return HTTP 503 with stable codes such as `CAD_DWG_ADAPTER_UNAVAILABLE` or `CAD_RENDERER_UNAVAILABLE`. Low-level exception messages, temporary paths, converter output, and stack traces remain in server logs and are not returned to clients.
+
 ## DWG
 
 DWG parsing and rendering use GNU LibreDWG command-line tools:
@@ -30,4 +47,4 @@ Runtime requirements:
 - Make sure `dwg2dxf` is available in PATH.
 - Or set `LIBREDWG_DWG2DXF_BIN` to the executable path.
 
-If LibreDWG is missing or conversion fails, the backend review task will enter `FAILED` and expose the error message.
+If LibreDWG is missing or conversion fails, the backend review task enters `FAILED` and records a stable CAD Worker error code without exposing converter paths or raw command output.

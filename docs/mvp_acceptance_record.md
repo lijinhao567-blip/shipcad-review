@@ -28,7 +28,7 @@
 
 | 类别 | 命令或脚本 | 结果 |
 | --- | --- | --- |
-| CAD Worker 单元测试 | `.\.venv\Scripts\python.exe -m pytest cad_worker\tests -q` | 11 passed |
+| CAD Worker 单元测试 | `.\.venv\Scripts\python.exe -m pytest cad_worker\tests -q` | 15 passed |
 | 后端测试 | `.\.tools\maven\bin\mvn.cmd -f backend-spring\pom.xml test -q` | 通过 |
 | 前端构建 | `npm run build` | 通过；存在大 chunk 警告 |
 | 工具测试 | `.\.venv\Scripts\python.exe -m pytest tools\tests -q` | 17 passed |
@@ -36,6 +36,7 @@
 | dxf-viewer parser 兼容 | `node tools\check_dxf_viewer_dataset.mjs` | 3 samples parsed |
 | 健康检查 | `.\deploy\test-health.ps1` | backend、OpenAPI、CAD Worker、capabilities、frontend 均 OK |
 | Golden E2E | `.\deploy\run-demo.ps1 -VisionPort 9110 -OcrPort 9220` | 14/14 cases passed |
+| 失败任务重试 E2E | `.\deploy\run-task-retry-e2e.ps1 -PollSeconds 60` | 通过；原任务、PARSE 步骤和重试任务均返回脱敏 `CAD_DXF_INVALID` |
 | 演示走查 | `.\deploy\run-demo-walkthrough.ps1` | 通过；两版审查任务均 FINISHED，6 个问题，3 条整改记录，报告与版本对比均生成 |
 | 正式预览 smoke | `.\deploy\run-dxf-viewer-smoke.ps1 -ReuseRunning -WaitSeconds 240 -BrowserDebugPort 9345` | 通过；13 layers，nonWhiteRatio=0.171807 |
 | 问题聚焦 smoke | `.\deploy\run-dxf-issue-focus-smoke.ps1 -ReuseRunning -WaitSeconds 240 -BrowserDebugPort 9346` | 通过；rule=LAYER_NAME_STANDARD，redIncrease=5308 |
@@ -52,6 +53,7 @@
 - `.run/dxf-viewer-webgl-smoke.png`
 - `.run/dxf-viewer-issue-focus-smoke.json`
 - `.run/dxf-viewer-issue-focus-smoke.png`
+- `.run/task-retry-e2e/task-retry-e2e-20260611-164751.md`
 
 其中 `tools/check_mvp_acceptance.py` 会检查 release preflight、demo walkthrough、正式 WebGL 预览 smoke 和问题聚焦 smoke 是否存在且通过。
 
@@ -79,6 +81,13 @@
 - 通过扩展名校验后，服务端使用 UUID 文件名在 `TemporaryDirectory` 内保存上传内容。
 - 原文件名不再参与本地路径拼接；DXF/DWG 类型和 20MB 限制保持不变。
 - `cad_worker/tests/test_api.py` 覆盖解析、渲染两个入口的路径拒绝和服务端临时文件名行为。
+
+损坏 CAD 文件的错误传播也已收口：
+
+- CAD Worker 对损坏 DXF 返回 HTTP 422 和 `CAD_DXF_INVALID` / `CAD_DXF_RENDER_INVALID` 结构化错误。
+- LibreDWG 或渲染依赖不可用返回 HTTP 503 和稳定依赖错误码。
+- Spring `CadWorkerClient` 只保存错误码和安全说明；非 JSON 或旧格式响应降级为仅包含 HTTP 状态的 `CAD_WORKER_ERROR`。
+- 任务重试 E2E 已证明原任务、PARSE 失败步骤和重试任务均记录 `CAD_DXF_INVALID: DXF 文件结构无效或已损坏`，未出现临时路径。
 
 ## 可演示功能范围
 

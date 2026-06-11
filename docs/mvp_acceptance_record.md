@@ -36,7 +36,7 @@
 | dxf-viewer parser 兼容 | `node tools\check_dxf_viewer_dataset.mjs` | 3 samples parsed |
 | 健康检查 | `.\deploy\test-health.ps1` | backend、OpenAPI、CAD Worker、capabilities、frontend 均 OK |
 | Golden E2E | `.\deploy\run-demo.ps1 -VisionPort 9110 -OcrPort 9220` | 14/14 cases passed |
-| 演示走查 | `.\deploy\run-demo-walkthrough.ps1` | 通过 |
+| 演示走查 | `.\deploy\run-demo-walkthrough.ps1` | 通过；两版审查任务均 FINISHED，6 个问题，3 条整改记录，报告与版本对比均生成 |
 | 正式预览 smoke | `.\deploy\run-dxf-viewer-smoke.ps1 -ReuseRunning -WaitSeconds 240 -BrowserDebugPort 9345` | 通过；13 layers，nonWhiteRatio=0.171807 |
 | 问题聚焦 smoke | `.\deploy\run-dxf-issue-focus-smoke.ps1 -ReuseRunning -WaitSeconds 240 -BrowserDebugPort 9346` | 通过；rule=LAYER_NAME_STANDARD，redIncrease=5308 |
 | Release preflight | `.\.venv\Scripts\python.exe tools\check_release_readiness.py` | ready=true；14 checks，1 warning |
@@ -47,13 +47,15 @@
 最新本地工件位于 `.run/`：
 
 - `.run/release-preflight.json`
-- `.run/demo-walkthrough-20260611-143257.md`
+- `.run/demo-walkthrough-20260611-162007.md`
 - `.run/dxf-viewer-webgl-smoke.json`
 - `.run/dxf-viewer-webgl-smoke.png`
 - `.run/dxf-viewer-issue-focus-smoke.json`
 - `.run/dxf-viewer-issue-focus-smoke.png`
 
 其中 `tools/check_mvp_acceptance.py` 会检查 release preflight、demo walkthrough、正式 WebGL 预览 smoke 和问题聚焦 smoke 是否存在且通过。
+
+最新 walkthrough 使用 `invalid_ship_section.dxf` 和 `valid_ship_section.dxf` 创建同一图纸的 V1/V2：两次审查任务均完成，V1 生成 6 个问题，问题整改经历开始整改、提交复核和关闭三个阶段；系统成功生成并下载审查报告，同时返回实体、图层、文字和风险提示组成的版本差异摘要。
 
 ## 本轮修复
 

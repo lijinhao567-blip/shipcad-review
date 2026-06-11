@@ -39,6 +39,15 @@
 常用运维脚本：
 
 ```powershell
+# 一键启动并验收完整 MVP 主链路，结束后自动停止本次启动的服务
+.\deploy\run-mvp-acceptance.ps1
+
+# 复用已经运行的服务，不接管其生命周期
+.\deploy\run-mvp-acceptance.ps1 -ReuseRunning
+
+# 验收后保留本次启动的服务，便于人工检查
+.\deploy\run-mvp-acceptance.ps1 -KeepRunning
+
 # 检查后端、OpenAPI、CAD Worker、前端和可选 Worker 健康状态
 .\deploy\test-health.ps1
 .\deploy\test-health.ps1 -IncludeVision -IncludeOcr
@@ -72,6 +81,8 @@
 ```
 
 `start-dev.ps1` 会把运行状态和日志写入 `.run/`，该目录仅用于本地运行，不进入仓库。
+
+`run-mvp-acceptance.ps1` 会依次验证 Golden 审查、双版本业务走查、正式 `dxf-viewer` 预览、问题定位高亮、失败任务重试和验收工件，并把 JSON/Markdown 汇总写入 `.run/mvp-acceptance/`。任一步失败都会阻止通过，不会用 Canvas 或其它兜底掩盖正式预览错误。该命令不替代 MinIO、Redis/Valkey、DM8、Docker Compose、真实 DWG 兼容性、真实 YOLO/OCR 模型和生产性能的独立验收。
 
 手动启动方式如下：
 
@@ -274,7 +285,7 @@ If Windows blocks `9100/9200`, start the backend with matching ports and pass th
 - MVP 收口计划：`docs/mvp_completion_plan.md`
 - MVP 本地验收记录：`docs/mvp_acceptance_record.md`
 - 演示讲解脚本：`docs/demo_storyboard.md`
-- 演示主链路验收：`.\deploy\run-demo.ps1`、`.\deploy\run-demo-walkthrough.ps1`
+- 演示主链路验收：`.\deploy\run-mvp-acceptance.ps1`；单项排查可使用 `.\deploy\run-demo.ps1`、`.\deploy\run-demo-walkthrough.ps1`
 - 正式预览验收：`.\deploy\run-dxf-viewer-smoke.ps1`、`.\deploy\run-dxf-issue-focus-smoke.ps1`
 - 质量门禁复核：CAD Worker 测试、后端测试、前端构建、规则 golden、复杂 DXF、release preflight 和 `tools\check_mvp_acceptance.py`
 - Vision/OCR 数据缺口补齐：`datasets/vision/`、`docs/yolov8_symbol_taxonomy.md`、后续 OCR regression dataset

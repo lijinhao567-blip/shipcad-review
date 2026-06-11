@@ -80,6 +80,21 @@ $env:SHIPCAD_BOOTSTRAP_ADMIN_DISPLAY_NAME="系统管理员"
 .\deploy\run-demo.ps1
 ```
 
+发布演示版本前，推荐运行完整的一键 MVP 验收：
+
+```powershell
+# 自动启动、验收、生成汇总并停止服务
+.\deploy\run-mvp-acceptance.ps1
+
+# 服务已经由你手动启动时使用，不会停止现有服务
+.\deploy\run-mvp-acceptance.ps1 -ReuseRunning
+
+# 验收结束后保留本次启动的服务，便于打开网页复查
+.\deploy\run-mvp-acceptance.ps1 -KeepRunning
+```
+
+结果写入 `.run/mvp-acceptance/`。这条命令覆盖核心本地 MVP 链路，正式 `dxf-viewer` 加载或问题高亮失败都会直接导致验收失败；MinIO、Redis/Valkey、DM8、Docker Compose、真实 DWG、真实 YOLO/OCR 模型和生产性能仍需运行各自的独立验收。
+
 验证角色权限、用户生命周期、会话撤销和审计日志：
 
 ```powershell

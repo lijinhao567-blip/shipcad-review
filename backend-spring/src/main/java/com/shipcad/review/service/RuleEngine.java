@@ -36,6 +36,7 @@ public class RuleEngine {
     private static final List<String> REQUIRED_TITLE_ATTRIBUTES = List.of("DRAWING_NO", "REVISION");
     private static final Pattern VERSION_PATTERN = Pattern.compile("^(V\\d+|[A-Z]|R\\d+)$");
     private static final Pattern DRAWING_NO_PATTERN = Pattern.compile("^[A-Z0-9]+(?:-[A-Z0-9]+)+$");
+    private static final List<String> SYMBOL_BLOCK_TOKENS = List.of("SYMBOL", "WELD", "SECTION_MARK", "REVISION_BLOCK");
     private static final List<String> PLACEHOLDERS = List.of("TBD", "TODO", "XXX", "待定", "未定");
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
@@ -84,6 +85,7 @@ public class RuleEngine {
         easyRules.register(new DimensionRequiredRule());
         easyRules.register(new DimensionLayerRule());
         easyRules.register(new TextLayerRule());
+        easyRules.register(new SymbolLayerRule());
         easyRules.register(new OcrPlaceholderTextRule());
         easyRules.register(new YoloTitleBlockCrossCheckRule());
         easyRules.register(new PenetrationReinforcementRule());
@@ -699,7 +701,38 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "OCR占位文本检查", priority = 13)
+    @Rule(name = "符号块图层规范检查", priority = 13)
+    public static class SymbolLayerRule extends BaseReviewRule {
+        @Condition
+        public boolean when(Facts facts) {
+            return enabled(facts, "SYMBOL_LAYER_STANDARD")
+                    && context(facts).entities().stream().anyMatch(this::invalidSymbolLayer);
+        }
+
+        @Action
+        public void then(Facts facts) {
+            context(facts).entities().stream()
+                    .filter(this::invalidSymbolLayer)
+                    .forEach(entity -> add(facts, "SYMBOL_LAYER_STANDARD", "符号块图层不规范：" + entity.blockName,
+                            "符号块 " + entity.blockName + " 应放在 SYM-* 图层，当前位于 " + entity.layerName + "。",
+                            entity.layerName, entity.id, "建议将焊接符号、剖面标记等符号块移动到 SYM-* 专用图层。"));
+        }
+
+        private boolean invalidSymbolLayer(ParsedEntity entity) {
+            if (!isType(entity, "INSERT") || !looksLikeSymbolBlock(entity.blockName)) {
+                return false;
+            }
+            String layer = entity.layerName == null ? "" : entity.layerName.toUpperCase(Locale.ROOT);
+            return !layer.startsWith("SYM-");
+        }
+
+        private boolean looksLikeSymbolBlock(String blockName) {
+            String name = blockName == null ? "" : blockName.toUpperCase(Locale.ROOT);
+            return SYMBOL_BLOCK_TOKENS.stream().anyMatch(name::contains);
+        }
+    }
+
+    @Rule(name = "OCR占位文本检查", priority = 14)
     public static class OcrPlaceholderTextRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {
@@ -724,7 +757,7 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "YOLO标题栏与CAD结构化解析交叉校验", priority = 14)
+    @Rule(name = "YOLO标题栏与CAD结构化解析交叉校验", priority = 15)
     public static class YoloTitleBlockCrossCheckRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {
@@ -743,7 +776,7 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "管路穿舱开孔加强证据检查", priority = 15)
+    @Rule(name = "管路穿舱开孔加强证据检查", priority = 16)
     public static class PenetrationReinforcementRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {

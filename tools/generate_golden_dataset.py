@@ -203,6 +203,19 @@ def build_text_wrong_layer(path: Path) -> None:
     save_deterministic(doc, path)
 
 
+def build_symbol_wrong_layer(path: Path) -> None:
+    doc = base_doc()
+    weld_symbol = doc.blocks.new("WELD_SYMBOL")
+    weld_symbol.add_line((0, 0), (10, 0), dxfattribs={"layer": "S-HULL"})
+    weld_symbol.add_line((4, 0), (2, -3), dxfattribs={"layer": "S-HULL"})
+    weld_symbol.add_line((4, 0), (6, -3), dxfattribs={"layer": "S-HULL"})
+    msp = doc.modelspace()
+    add_title(msp)
+    add_standard_geometry(msp)
+    msp.add_blockref("WELD_SYMBOL", (72, 28), dxfattribs={"layer": "S-HULL"})
+    save_deterministic(doc, path)
+
+
 def build_penetration_missing_reinforcement(path: Path) -> None:
     doc = base_doc()
     ensure_layer(doc, "S-BULKHEAD")
@@ -368,6 +381,19 @@ CASES = [
         description="Contains a TEXT annotation placed on S-HULL instead of TEXT-*, TITLE, DIM-* or A-* annotation layers.",
         required_entity_types=["TEXT", "DIMENSION", "ATTRIB"],
         expected_evidence={"TEXT_LAYER_STANDARD": {"layerName": "S-HULL", "requireEntityRef": True}},
+    ),
+    Case(
+        case_id="symbol_wrong_layer",
+        file_name="symbol_wrong_layer.dxf",
+        version_no="V1",
+        expected_rule_codes=["SYMBOL_LAYER_STANDARD"],
+        builder=build_symbol_wrong_layer,
+        min_entity_count=7,
+        required_layers=["TITLE", "S-HULL", "DIM-MAIN", "TEXT-NOTE"],
+        required_blocks=["TITLE_BLOCK", "WELD_SYMBOL"],
+        description="Contains a WELD_SYMBOL block reference placed on S-HULL instead of a SYM-* symbol layer.",
+        required_entity_types=["INSERT", "DIMENSION", "ATTRIB"],
+        expected_evidence={"SYMBOL_LAYER_STANDARD": {"layerName": "S-HULL", "requireEntityRef": True}},
     ),
     Case(
         case_id="penetration_missing_reinforcement",

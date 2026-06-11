@@ -8,7 +8,7 @@
 
 - Vue Web 工作台：项目、项目成员、图纸、版本、审图流程状态、当前上下文选择、系统状态、审查任务详情、dxf-viewer WebGL正式预览、基于 CAD 证据范围的问题聚焦与高亮、Canvas诊断视图、证据链分组、统计看板、报告导出、账号管理和管理员审计日志。
 - Spring Boot API：持久化会话鉴权、用户生命周期管理、集中式角色权限策略、项目数据范围授权、主数据管理、文件管理、异步审查任务、可切换 `ReviewTaskQueue`、Easy Rules规则审查、整改流转、分页审计查询和OpenAPI。
-- Python CAD Worker：基于 ezdxf 解析 DXF 文件，输出 CAD handle、图元结构和模型坐标范围，并通过 ezdxf drawing/matplotlib 将版本渲染为 PNG；渲染响应同时返回实际模型视口元数据。安装 LibreDWG 后，通过 `dwg2dxf` 转换 DWG 并复用 DXF 解析和渲染链路。
+- Python CAD Worker：基于 ezdxf 解析 DXF 文件，输出 CAD handle、图元结构和模型坐标范围；块属性通过 `geometry.parentHandle` 保留所属 `INSERT` 的原生句柄，使规则能够逐块参照关联属性证据。Worker 通过 ezdxf drawing/matplotlib 将版本渲染为 PNG，渲染响应同时返回实际模型视口元数据。安装 LibreDWG 后，通过 `dwg2dxf` 转换 DWG 并复用 DXF 解析和渲染链路。
 - Python Vision Worker：基于 Ultralytics YOLOv8 识别图纸渲染图中的符号目标，输出类别、置信度和检测框。
 - Python OCR Worker：基于 Tesseract OCR 提取图纸渲染图中的文字区域，输出文本、置信度和检测框；后续可替换或增强为 PaddleOCR。
 - AI Gateway：当前采用可审计的本地 evidence summarizer，只基于 `ReviewIssue` 与 evidence chain 生成解释；后续可替换为本地大模型或 OpenAI 兼容接口。

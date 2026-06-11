@@ -409,7 +409,7 @@
     "expectedIssueCount": 1,
     "allowUnexpectedRuleCodes": false,
     "parserExpectations": {
-      "minEntityCount": 7,
+      "minEntityCount": 9,
       "requiredLayers": [
         "TITLE",
         "S-HULL",
@@ -427,11 +427,13 @@
         "ATTRIB"
       ]
     },
-    "description": "Contains a WELD_SYMBOL block reference but no populated WELD_CODE attribute evidence.",
+    "description": "Contains two WELD_SYMBOL block references; one has a populated WELD_CODE and the other has no matching attribute.",
     "expectedEvidence": {
       "WELD_SYMBOL_CODE_REQUIRED": {
         "layerName": "SYM-WELD",
-        "requireEntityRef": true
+        "requireEntityRef": true,
+        "missingOwnedAttributeTag": "WELD_CODE",
+        "requireMatchedSibling": true
       }
     }
   },

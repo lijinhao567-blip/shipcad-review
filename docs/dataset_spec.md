@@ -218,6 +218,8 @@ The coverage checker parses the backend's default seeded rules and verifies that
 
 The E2E script uploads each DXF, creates a review task, polls until it finishes, verifies the ordered task steps for parse/render/vision/OCR/rules, checks the generated `ReviewIssue.ruleCode` set and exact `expectedIssueCount`, validates parser summary expectations, verifies issue evidence fields such as `layerName`, `entityRef`, required evidence types, and expected evidence coordinate spaces, creates an evidence-aware report, checks that report content cites the expected rules/evidence, checks report object-storage metadata and attachment download, and checks the authenticated version file endpoint used by the official preview path. With `--evict-upload-cache`, it deletes local version/report caches before download or review steps so S3-compatible object storage must restore the files.
 
+`expectedEvidence` may also use `missingOwnedAttributeTag` to assert that the issue entity's CAD handle has no populated attribute with a matching `geometry.parentHandle`. Setting `requireMatchedSibling` additionally proves that another block reference with the same block name does own that attribute, preventing a version-level check from masquerading as per-instance validation.
+
 Cases may include optional `reviewTask`, `mockVision`, and `mockOcr` sections. When any case enables `autoVision` or `autoOcr`, `tools/run_golden_e2e.py` starts deterministic mock Vision/OCR workers on `127.0.0.1:9100` and `127.0.0.1:9200` by default, unless different ports are passed with `--mock-vision-port` and `--mock-ocr-port`. The Spring Boot backend must be configured with matching `SHIPCAD_VISION_URL` and `SHIPCAD_OCR_URL`. These mocks validate orchestration and rule consumption; they do not measure real YOLO or OCR model accuracy.
 
 `tools/run_multimodal_evidence_e2e.py` remains the broader deterministic live API regression for OCR/YOLO evidence. It uses the missing-title-block DXF fixture plus mock Vision/OCR workers to verify review-task automatic CAD rendering, task-scoped `YOLO_SYMBOL`/`OCR_TEXT` evidence, version evidence endpoints, rule consumption, issue-level `sourceEvidenceId`, AI explanations, and report output.
@@ -237,12 +239,12 @@ Current deterministic rule coverage:
 - `DIMENSION_LAYER_STANDARD`: dimensions placed outside `DIM-*` layers.
 - `TEXT_LAYER_STANDARD`: `TEXT` or `MTEXT` annotations placed outside `TEXT-*`, `TITLE`, `DIM-*`, or `A-*` layers.
 - `SYMBOL_LAYER_STANDARD`: welding, section, revision, or other identifiable symbol block references placed outside `SYM-*` layers.
-- `WELD_SYMBOL_CODE_REQUIRED`: one or more `WELD_SYMBOL` block references exist, but the drawing version contains no populated `WELD_CODE` attribute evidence.
+- `WELD_SYMBOL_CODE_REQUIRED`: a `WELD_SYMBOL` block reference has no populated `WELD_CODE` attribute whose `geometry.parentHandle` matches the symbol's CAD handle.
 - `PENETRATION_REINFORCEMENT_REQUIRED`: pipe or bulkhead penetration evidence exists without parsed `REINF-*` reinforcement evidence.
 - `OCR_PLACEHOLDER_TEXT`: OCR text evidence contains unfinished placeholders such as `TBD`, `TODO`, `XXX`, `待定`, or `未定`.
 - `YOLO_TITLE_BLOCK_CAD_MISSING`: YOLO detects a visual title block while CAD structured parsing does not extract a title block.
 
-The current parsed entity contract records the block name on `ATTRIB` entities but does not retain the parent `INSERT` handle. Therefore `WELD_SYMBOL_CODE_REQUIRED` is deliberately version-scoped: it reports missing weld-code evidence only when the version has weld symbols and no populated `WELD_CODE` at all. Per-symbol completeness requires a future parser contract extension that preserves the parent block-reference handle.
+The parsed entity contract records the owning model-space `INSERT` handle in `ATTRIB.geometry.parentHandle`. This allows per-symbol completeness checks without coordinate inference. Legacy parsed records without parent handles retain the conservative version-level behavior: the rule reports missing evidence only when no populated `WELD_CODE` exists anywhere in that version.
 
 ## YOLOv8 Dataset
 

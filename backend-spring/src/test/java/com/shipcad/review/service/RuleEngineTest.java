@@ -398,6 +398,49 @@ class RuleEngineTest {
     }
 
     @Test
+    void flagsOnlyWeldSymbolWithoutMatchingCodeAttribute() {
+        DrawingVersion version = version("version_weld_code_mixed", "V1");
+        ParsedEntity codedSymbol = entity("entity_weld_coded", "INSERT", "SYM-WELD", "", "WELD_SYMBOL", "{}");
+        codedSymbol.cadHandle = "A1";
+        ParsedEntity missingSymbol = entity("entity_weld_missing", "INSERT", "SYM-WELD", "", "WELD_SYMBOL", "{}");
+        missingSymbol.cadHandle = "A2";
+        ParsedEntity weldCode = entity(
+                "entity_weld_code",
+                "ATTRIB",
+                "SYM-WELD",
+                "FW-6",
+                "WELD_SYMBOL",
+                "{\"geometry\":{\"tag\":\"WELD_CODE\",\"parentHandle\":\"A1\"}}"
+        );
+        WorkerSummary summary = summary(
+                9,
+                Map.of("INSERT", 3, "ATTRIB", 3, "DIMENSION", 1, "LINE", 2),
+                List.of("TITLE", "S-HULL", "SYM-WELD", "DIM-MAIN"),
+                List.of("TITLE_BLOCK", "WELD_SYMBOL")
+        );
+
+        List<ReviewIssue> issues = new RuleEngine().run(
+                "task_weld_code_mixed",
+                version,
+                summary,
+                List.of(
+                        attribute("entity_drawing_no", "DRAWING_NO", "A22-001"),
+                        attribute("entity_revision", "REVISION", "V1"),
+                        codedSymbol,
+                        missingSymbol,
+                        weldCode
+                ),
+                List.of(rule("WELD_SYMBOL_CODE_REQUIRED", Severity.MEDIUM))
+        );
+
+        assertThat(issues).singleElement().satisfies(issue -> {
+            assertThat(issue.ruleCode).isEqualTo("WELD_SYMBOL_CODE_REQUIRED");
+            assertThat(issue.entityRef).isEqualTo("entity_weld_missing");
+            assertThat(issue.layerName).isEqualTo("SYM-WELD");
+        });
+    }
+
+    @Test
     void detectsPipePenetrationsWithoutReinforcementEvidence() {
         DrawingVersion version = version("version_penetration", "V1");
         ParsedEntity penetration = entity("entity_penetration", "CIRCLE", "PIPE-PENETRATION", "", "", "{}");

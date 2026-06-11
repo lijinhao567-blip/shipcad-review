@@ -47,9 +47,11 @@ def test_parse_dimension_and_insert_attributes(tmp_path: Path) -> None:
     assert parsed["summary"]["typeCounts"]["DIMENSION"] == 1
 
     attribute = next(entity for entity in parsed["entities"] if entity["entityType"] == "ATTRIB")
+    block_reference = next(entity for entity in parsed["entities"] if entity["entityType"] == "INSERT")
     assert attribute["text"] == "A22-001"
     assert attribute["blockName"] == "TITLE_BLOCK"
     assert attribute["geometry"]["tag"] == "DRAWING_NO"
+    assert attribute["geometry"]["parentHandle"] == block_reference["handle"]
 
     dimension_entity = next(entity for entity in parsed["entities"] if entity["entityType"] == "DIMENSION")
     assert dimension_entity["text"] == "120.0"

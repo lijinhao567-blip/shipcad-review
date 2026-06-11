@@ -159,6 +159,10 @@ public class RuleEngine {
             return geometryString(entity, "tag").toUpperCase(Locale.ROOT);
         }
 
+        protected String attributeParentHandle(ParsedEntity entity) {
+            return geometryString(entity, "parentHandle").trim().toUpperCase(Locale.ROOT);
+        }
+
         protected String normalizeVersion(String value) {
             return value == null ? "" : value.trim().toUpperCase(Locale.ROOT);
         }
@@ -216,7 +220,7 @@ public class RuleEngine {
         }
 
         @SuppressWarnings("unchecked")
-        private String geometryString(ParsedEntity entity, String key) {
+        protected String geometryString(ParsedEntity entity, String key) {
             if (entity.rawJson == null || entity.rawJson.isBlank()) {
                 return "";
             }
@@ -738,18 +742,36 @@ public class RuleEngine {
         @Condition
         public boolean when(Facts facts) {
             return enabled(facts, "WELD_SYMBOL_CODE_REQUIRED")
-                    && !weldSymbols(facts).isEmpty()
-                    && !hasWeldCodeEvidence(facts);
+                    && !weldSymbolsMissingCode(facts).isEmpty();
         }
 
         @Action
         public void then(Facts facts) {
-            weldSymbols(facts).forEach(entity ->
+            weldSymbolsMissingCode(facts).forEach(entity ->
                     add(facts, "WELD_SYMBOL_CODE_REQUIRED", "焊接符号缺少焊接编码",
-                            "检测到 WELD_SYMBOL 块，但当前图纸版本未解析到 WELD_CODE 属性证据。",
+                            "检测到 WELD_SYMBOL 块，但未解析到属于该块参照的非空 WELD_CODE 属性证据。",
                             entity.layerName, entity.id,
                             "请在焊接符号块中补充 WELD_CODE 属性，并填写可追溯的焊接类型或工艺编码。")
             );
+        }
+
+        private List<ParsedEntity> weldSymbolsMissingCode(Facts facts) {
+            List<ParsedEntity> symbols = weldSymbols(facts);
+            List<ParsedEntity> codeAttributes = weldCodeAttributes(facts);
+            Set<String> codedParentHandles = codeAttributes.stream()
+                    .map(this::attributeParentHandle)
+                    .filter(handle -> !handle.isBlank())
+                    .collect(Collectors.toSet());
+
+            if (codedParentHandles.isEmpty()) {
+                return codeAttributes.isEmpty() ? symbols : List.of();
+            }
+            return symbols.stream()
+                    .filter(symbol -> {
+                        String handle = symbol.cadHandle == null ? "" : symbol.cadHandle.trim().toUpperCase(Locale.ROOT);
+                        return handle.isBlank() || !codedParentHandles.contains(handle);
+                    })
+                    .toList();
         }
 
         private List<ParsedEntity> weldSymbols(Facts facts) {
@@ -762,14 +784,16 @@ public class RuleEngine {
                     .toList();
         }
 
-        private boolean hasWeldCodeEvidence(Facts facts) {
+        private List<ParsedEntity> weldCodeAttributes(Facts facts) {
             return context(facts).entities().stream()
                     .filter(entity -> isType(entity, "ATTRIB"))
                     .filter(entity -> {
                         String blockName = entity.blockName == null ? "" : entity.blockName.toUpperCase(Locale.ROOT);
                         return blockName.contains("WELD_SYMBOL");
                     })
-                    .anyMatch(entity -> "WELD_CODE".equals(attributeTag(entity)) && entity.textValue != null && !entity.textValue.isBlank());
+                    .filter(entity -> "WELD_CODE".equals(attributeTag(entity)))
+                    .filter(entity -> entity.textValue != null && !entity.textValue.isBlank())
+                    .toList();
         }
     }
 

@@ -48,7 +48,7 @@
 - `OCR_PLACEHOLDER_TEXT` should generate an issue-level `OCR_TEXT` evidence reference with `sourceEvidenceId` when OCR text contains unfinished placeholders.
 - `YOLO_TITLE_BLOCK_CAD_MISSING` should generate an issue-level `YOLO_SYMBOL` evidence reference with `sourceEvidenceId` when visual title-block evidence conflicts with CAD structured parsing.
 - `SYMBOL_LAYER_STANDARD` should generate CAD entity evidence when identifiable welding, section, or revision symbol block references are placed outside `SYM-*` layers.
-- `WELD_SYMBOL_CODE_REQUIRED` should generate CAD entity evidence for a `WELD_SYMBOL` block reference when the drawing version has no populated `WELD_CODE` attribute evidence. Until the parser preserves parent insert handles on attributes, this check must remain version-scoped rather than claiming per-symbol association.
+- `WELD_SYMBOL_CODE_REQUIRED` should generate CAD entity evidence only for each `WELD_SYMBOL` block reference whose CAD handle has no matching populated `WELD_CODE` attribute `geometry.parentHandle`. Legacy records without parent handles must retain the conservative version-level fallback.
 - `PENETRATION_REINFORCEMENT_REQUIRED` should generate CAD entity evidence when `PIPE-PENETRATION` opening evidence exists without parsed `REINF-*` or doubler reinforcement entities.
 - CAD entity evidence should persist the version-scoped CAD handle, anchor, and geometry bounds in `ReviewEvidence.location`.
 - Rendered-version YOLO/OCR evidence should persist its top-left pixel bounds, image dimensions, render source, and raster-to-CAD transform. Issue-level evidence references must preserve the source location unchanged.

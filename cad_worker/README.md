@@ -6,7 +6,7 @@ CAD Worker parses CAD files, renders drawing versions to PNG, and returns normal
 
 DXF is parsed directly with `ezdxf`.
 
-Current normalized evidence includes layers, text entities, block references, block attributes, dimensions, basic geometry, entity counts, layer counts, empty layers, title-block names, drawing bounds, CAD handles, and per-entity geometry bounds.
+Current normalized evidence includes layers, text entities, block references, block attributes, dimensions, basic geometry, entity counts, layer counts, empty layers, title-block names, drawing bounds, CAD handles, per-entity geometry bounds, and the owning block-reference handle in `ATTRIB.geometry.parentHandle`.
 
 ## Rendering
 

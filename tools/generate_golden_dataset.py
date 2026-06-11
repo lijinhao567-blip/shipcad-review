@@ -229,7 +229,9 @@ def build_weld_symbol_missing_code(path: Path) -> None:
     msp = doc.modelspace()
     add_title(msp)
     add_standard_geometry(msp)
-    msp.add_blockref("WELD_SYMBOL", (72, 28), dxfattribs={"layer": "SYM-WELD"})
+    coded_insert = msp.add_blockref("WELD_SYMBOL", (52, 28), dxfattribs={"layer": "SYM-WELD"})
+    coded_insert.add_attrib("WELD_CODE", "FW-6", insert=(57, 30), dxfattribs={"layer": "SYM-WELD", "height": 2.0})
+    msp.add_blockref("WELD_SYMBOL", (82, 28), dxfattribs={"layer": "SYM-WELD"})
     save_deterministic(doc, path)
 
 
@@ -418,12 +420,19 @@ CASES = [
         version_no="V1",
         expected_rule_codes=["WELD_SYMBOL_CODE_REQUIRED"],
         builder=build_weld_symbol_missing_code,
-        min_entity_count=7,
+        min_entity_count=9,
         required_layers=["TITLE", "S-HULL", "SYM-WELD", "DIM-MAIN", "TEXT-NOTE"],
         required_blocks=["TITLE_BLOCK", "WELD_SYMBOL"],
-        description="Contains a WELD_SYMBOL block reference but no populated WELD_CODE attribute evidence.",
+        description="Contains two WELD_SYMBOL block references; one has a populated WELD_CODE and the other has no matching attribute.",
         required_entity_types=["INSERT", "DIMENSION", "ATTRIB"],
-        expected_evidence={"WELD_SYMBOL_CODE_REQUIRED": {"layerName": "SYM-WELD", "requireEntityRef": True}},
+        expected_evidence={
+            "WELD_SYMBOL_CODE_REQUIRED": {
+                "layerName": "SYM-WELD",
+                "requireEntityRef": True,
+                "missingOwnedAttributeTag": "WELD_CODE",
+                "requireMatchedSibling": True,
+            }
+        },
     ),
     Case(
         case_id="penetration_missing_reinforcement",

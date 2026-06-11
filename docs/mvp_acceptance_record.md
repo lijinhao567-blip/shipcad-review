@@ -138,7 +138,7 @@
 - `datasets/external/dwg_manifest.json` 当前记录 3 个官方 LibreDWG DWG 回归文件，覆盖 DWG 解码、`dwg2dxf` 转换和结构化解析。
 - 这组外部样例是兼容性回归输入，不是“合规/违规”标注数据；规则真值仍以 `datasets/rules/expected.json` 为准。
 
-当前规则 golden dataset 已扩展到 18 个样例。本轮新增 `weld_symbol_missing_code.dxf` 用于验证 `WELD_SYMBOL_CODE_REQUIRED`：当 CAD 结构化解析发现 `WELD_SYMBOL` 块，但整个图纸版本没有非空 `WELD_CODE` 属性证据时，生成可定位到焊接符号块参照的问题。该规则当前按版本保守判断，不会在缺少父块句柄关联时伪造逐符号结论。上一轮新增的 `symbol_wrong_layer.dxf` 继续验证 `SYMBOL_LAYER_STANDARD`：当符号块引用位于结构图层而不是 `SYM-*` 专用图层时，生成可定位问题。
+当前规则 golden dataset 已扩展到 18 个样例。`weld_symbol_missing_code.dxf` 现在包含两个 `WELD_SYMBOL` 块参照：一个具有通过 `geometry.parentHandle` 精确关联的非空 `WELD_CODE`，另一个故意缺失编码。`WELD_SYMBOL_CODE_REQUIRED` 只应为缺失编码的块参照生成一个可定位问题，从而验证逐符号审查而不是整图放行。旧解析记录没有父块句柄时仍使用保守版本级兼容逻辑。`symbol_wrong_layer.dxf` 继续验证 `SYMBOL_LAYER_STANDARD`：当符号块引用位于结构图层而不是 `SYM-*` 专用图层时，生成可定位问题。
 
 ## 不能承诺的范围
 

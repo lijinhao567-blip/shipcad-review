@@ -2,7 +2,7 @@
 
 ## 必测场景
 
-- Worker：正常 DXF 和异常 DXF 解析。
+- Worker：正常 DXF 和异常 DXF 解析；`/parse` 与 `/render` 必须把上传文件名视为非可信输入，拒绝包含 `/` 或 `\` 的目录型名称，并使用服务端 UUID 临时文件名，不能将客户端文件名直接拼接到本地路径。
 - CAD rendering：`POST /render` 和 `/api/versions/{versionId}/rendered-image` 应返回真实 PNG；渲染失败必须暴露明确错误，不能伪造空图片。
 - DWG：安装 LibreDWG 后，验证 DWG 转 DXF 的失败和成功路径。
 - Vision Worker：未配置模型时返回明确错误；配置模型后能返回检测框结构。
@@ -19,7 +19,7 @@
 - 版本对比：`GET /api/versions/compare` 应返回结构化版本差异，包括实体数量变化、图层新增/删除、图层实体数量变化、实体类型变化、块参照变化、文本变化、风险提示和复核重点；前端应以摘要、指标和表格展示，而不是只输出原始 JSON。
 - Vision evidence：配置模型后，`POST /api/versions/{versionId}/vision-detect` 和 `POST /api/versions/{versionId}/vision-detect-rendered` 应能保存 `YOLO_SYMBOL` evidence；未配置模型时应返回明确错误，不能伪造检测结果。
 - OCR evidence：配置 Tesseract 后，`POST /api/versions/{versionId}/ocr-recognize` 和 `POST /api/versions/{versionId}/ocr-recognize-rendered` 应能保存 `OCR_TEXT` evidence；未安装 OCR 引擎时应返回明确错误，不能伪造识别文本。
-- 安全：数据库持久化且仅存摘要的 Token 会话、过期与主动撤销、禁用账号拒绝登录、密码策略、四角色操作级权限矩阵、项目级数据隔离、图纸文件及下游资源范围校验、403 越权拒绝、越权与登录失败审计、文件类型限制、20MB 限制、审计日志分页查询。
+- 安全：数据库持久化且仅存摘要的 Token 会话、过期与主动撤销、禁用账号拒绝登录、密码策略、四角色操作级权限矩阵、项目级数据隔离、图纸文件及下游资源范围校验、403 越权拒绝、越权与登录失败审计、文件类型限制、20MB 限制、CAD Worker 上传路径隔离、审计日志分页查询。
 - 开源合规：依赖许可证记录、模型权重不入库、真实图纸不入库。
 - 数据库迁移：空 H2 数据库应从零执行全部 Flyway 脚本；非空历史 H2 数据库应基线到版本 `0` 后完成加固迁移；迁移完成后 JPA 结构校验必须通过。H2 与 DM8 迁移脚本版本号必须保持同步，且每个 DM8 脚本必须写入 `shipcad_schema_version`。DM8 脚本必须在独立测试实例验证版本记录、后端启动、核心 CRUD 和 E2E 后才能标记为生产认证。
 - DM8 兼容性基线：2026 年 6 月 7 日在 DM8 Pack8 `03134284404-20250930-295335-20164` 完成 V1/V2、Hibernate `validate`、健康检查和 Golden E2E 11/11；2026 年 6 月 8 日在同一本地隔离实例完成 V3/V4/V5 DIsql 执行、版本记录、新增列、当前后端 `prod` Profile Hibernate `validate`、数据库/队列/本地对象存储健康检查，并连接真实 CAD Worker 再次通过 DM8 Golden E2E 11/11。对象存储改造另已在 H2/local 和 H2/MinIO S3 链路通过 11/11。生产压测、备份恢复与高可用仍是独立验收项。

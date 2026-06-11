@@ -28,7 +28,7 @@
 
 | 类别 | 命令或脚本 | 结果 |
 | --- | --- | --- |
-| CAD Worker 单元测试 | `.\.venv\Scripts\python.exe -m pytest cad_worker\tests -q` | 7 passed |
+| CAD Worker 单元测试 | `.\.venv\Scripts\python.exe -m pytest cad_worker\tests -q` | 11 passed |
 | 后端测试 | `.\.tools\maven\bin\mvn.cmd -f backend-spring\pom.xml test -q` | 通过 |
 | 前端构建 | `npm run build` | 通过；存在大 chunk 警告 |
 | 工具测试 | `.\.venv\Scripts\python.exe -m pytest tools\tests -q` | 17 passed |
@@ -72,6 +72,13 @@
 .\deploy\start-dev.ps1 -Force -VisionPort 9110 -OcrPort 9220 -WaitSeconds 240
 .\deploy\run-demo.ps1 -VisionPort 9110 -OcrPort 9220
 ```
+
+本轮安全复查还发现 CAD Worker 曾将客户端上传文件名直接拼接到临时目录。现已统一加固 `/parse` 和 `/render`：
+
+- 包含 `/` 或 `\` 的目录型文件名返回 HTTP 400。
+- 通过扩展名校验后，服务端使用 UUID 文件名在 `TemporaryDirectory` 内保存上传内容。
+- 原文件名不再参与本地路径拼接；DXF/DWG 类型和 20MB 限制保持不变。
+- `cad_worker/tests/test_api.py` 覆盖解析、渲染两个入口的路径拒绝和服务端临时文件名行为。
 
 ## 可演示功能范围
 

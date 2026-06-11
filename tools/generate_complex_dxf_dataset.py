@@ -111,6 +111,21 @@ def add_frame_mark_block(doc: ezdxf.EzDxf) -> None:
     block.add_attdef("FRAME_NO", (-2, -1), dxfattribs={"layer": "S-FRAME", "height": 1.6})
 
 
+def add_penetration_tag_block(doc: ezdxf.EzDxf) -> None:
+    block = doc.blocks.new("PENETRATION_TAG")
+    block.add_circle((0, 0), 4, dxfattribs={"layer": "PIPE-PENETRATION"})
+    block.add_line((-5, 0), (5, 0), dxfattribs={"layer": "PIPE-CL"})
+    block.add_line((0, -5), (0, 5), dxfattribs={"layer": "PIPE-CL"})
+    block.add_attdef("PEN_ID", (6, -1), dxfattribs={"layer": "PIPE-PENETRATION", "height": 1.8})
+
+
+def add_section_mark_block(doc: ezdxf.EzDxf) -> None:
+    block = doc.blocks.new("SECTION_MARK")
+    block.add_lwpolyline([(0, 0), (8, 3), (8, -3), (0, 0)], dxfattribs={"layer": "SYM-SECTION"})
+    block.add_line((8, 0), (18, 0), dxfattribs={"layer": "SYM-SECTION"})
+    block.add_attdef("SEC_ID", (20, -1.5), dxfattribs={"layer": "SYM-SECTION", "height": 2.0})
+
+
 def add_title(msp: ezdxf.layouts.Modelspace, drawing_no: str, revision: str = "V1", scale: str = "1:50") -> None:
     insert = msp.add_blockref("TITLE_BLOCK", (250, -45), dxfattribs={"layer": "TITLE"})
     insert.add_attrib("DRAWING_NO", drawing_no, insert=(274, -24), dxfattribs={"layer": "TITLE", "height": 2.5})
@@ -137,6 +152,16 @@ def add_weld_symbol(msp: ezdxf.layouts.Modelspace, insert: tuple[float, float], 
 def add_frame_mark(msp: ezdxf.layouts.Modelspace, insert: tuple[float, float], frame_no: str) -> None:
     ref = msp.add_blockref("FRAME_MARK", insert, dxfattribs={"layer": "S-FRAME"})
     ref.add_attrib("FRAME_NO", frame_no, insert=(insert[0] - 2, insert[1] - 1), dxfattribs={"layer": "S-FRAME", "height": 1.6})
+
+
+def add_penetration_tag(msp: ezdxf.layouts.Modelspace, insert: tuple[float, float], tag: str) -> None:
+    ref = msp.add_blockref("PENETRATION_TAG", insert, dxfattribs={"layer": "PIPE-PENETRATION"})
+    ref.add_attrib("PEN_ID", tag, insert=(insert[0] + 6, insert[1] - 1), dxfattribs={"layer": "PIPE-PENETRATION", "height": 1.8})
+
+
+def add_section_mark(msp: ezdxf.layouts.Modelspace, insert: tuple[float, float], section_id: str, rotation: float = 0) -> None:
+    ref = msp.add_blockref("SECTION_MARK", insert, dxfattribs={"layer": "SYM-SECTION", "rotation": rotation})
+    ref.add_attrib("SEC_ID", section_id, insert=(insert[0] + 20, insert[1] - 1.5), dxfattribs={"layer": "SYM-SECTION", "height": 2.0})
 
 
 def build_complex_ship_section(path: Path) -> None:
@@ -207,6 +232,80 @@ def build_dense_deck_grid(path: Path) -> None:
     save_deterministic(doc, path)
 
 
+def build_bulkhead_penetration_plan(path: Path) -> None:
+    doc = base_doc()
+    for name, color in {
+        "PIPE-PENETRATION": 30,
+        "PIPE-CL": 6,
+        "SYM-SECTION": 2,
+        "REINF-DOUBLER": 4,
+    }.items():
+        ensure_layer(doc, name, color)
+    add_penetration_tag_block(doc)
+    add_section_mark_block(doc)
+    msp = doc.modelspace()
+
+    msp.add_lwpolyline([(0, 0), (320, 0), (320, 180), (0, 180), (0, 0)], dxfattribs={"layer": "S-BULKHEAD"})
+    msp.add_line((160, 0), (160, 180), dxfattribs={"layer": "S-CENTER"})
+    msp.add_line((0, 90), (320, 90), dxfattribs={"layer": "S-CENTER"})
+
+    for x in range(20, 321, 30):
+        layer = "S-FRAME" if x % 60 == 20 else "S-STIFFENER"
+        msp.add_line((x, 0), (x, 180), dxfattribs={"layer": layer})
+        if x % 60 == 20:
+            add_frame_mark(msp, (x, 190), f"B{x:03d}")
+    for y in range(20, 181, 20):
+        layer = "S-BULKHEAD" if y % 40 == 20 else "S-STIFFENER"
+        msp.add_line((0, y), (320, y), dxfattribs={"layer": layer})
+
+    penetrations = [
+        (50, 45, 8, "P01"),
+        (95, 72, 6, "P02"),
+        (130, 122, 10, "P03"),
+        (178, 52, 7, "P04"),
+        (218, 110, 9, "P05"),
+        (268, 72, 6, "P06"),
+        (288, 138, 8, "P07"),
+        (68, 138, 7, "P08"),
+    ]
+    for x, y, radius, tag in penetrations:
+        msp.add_circle((x, y), radius, dxfattribs={"layer": "PIPE-PENETRATION"})
+        msp.add_circle((x, y), radius + 5, dxfattribs={"layer": "REINF-DOUBLER"})
+        msp.add_line((x - radius - 6, y - radius - 6), (x - radius - 1, y - radius - 1), dxfattribs={"layer": "REINF-DOUBLER"})
+        msp.add_line((x + radius + 1, y + radius + 1), (x + radius + 6, y + radius + 6), dxfattribs={"layer": "REINF-DOUBLER"})
+        msp.add_line((x - radius - 10, y), (x + radius + 10, y), dxfattribs={"layer": "PIPE-CL"})
+        msp.add_line((x, y - radius - 10), (x, y + radius + 10), dxfattribs={"layer": "PIPE-CL"})
+        add_hatch(
+            msp,
+            [
+                (x - radius - 8, y - radius - 8),
+                (x + radius + 8, y - radius - 8),
+                (x + radius + 8, y + radius + 8),
+                (x - radius - 8, y + radius + 8),
+            ],
+        )
+        add_penetration_tag(msp, (x + radius + 14, y + radius + 6), tag)
+        add_weld_symbol(msp, (x - radius - 14, y - radius - 8), "FW", rotation=0)
+
+    for y in (42, 90, 138):
+        msp.add_lwpolyline([(15, y - 6), (305, y - 6), (305, y + 6), (15, y + 6), (15, y - 6)], dxfattribs={"layer": "PIPE-CL"})
+    add_section_mark(msp, (-18, 90), "A-A", rotation=0)
+    add_section_mark(msp, (338, 90), "A-A", rotation=180)
+    add_section_mark(msp, (160, 204), "B-B", rotation=270)
+
+    add_dimension(msp, (0, -22), (0, 0), (320, 0), 0)
+    add_dimension(msp, (-24, 0), (0, 0), (0, 180), 90)
+    add_dimension(msp, (0, 202), (0, 180), (320, 180), 0)
+    add_dimension(msp, (344, 0), (320, 0), (320, 180), 90)
+    add_dimension(msp, (50, 24), (50, 45), (95, 72), 0)
+
+    msp.add_text("W.T. BULKHEAD PENETRATION PLAN", dxfattribs={"layer": "TEXT-NOTE", "height": 3.0}).set_placement((70, 188))
+    msp.add_text("PIPE SLEEVE COLLARS TO BE CONTINUOUS WELDED", dxfattribs={"layer": "TEXT-NOTE", "height": 2.4}).set_placement((18, -35))
+    msp.add_mtext("Synthetic bulkhead fixture: penetrations, reinforcement collars, pipe centerlines, section marks and weld symbols", dxfattribs={"layer": "TEXT-NOTE", "char_height": 2.2}).set_location((20, -48))
+    add_title(msp, "SYN-BULKHEAD-003", scale="1:75")
+    save_deterministic(doc, path)
+
+
 CASES = [
     ParserCase(
         case_id="complex_ship_section",
@@ -249,6 +348,28 @@ CASES = [
             "dxfViewerParser": "required",
             "minDxfViewerEntities": 130,
             "minLayerCount": 10,
+            "requiresWebglSmoke": True,
+        },
+    ),
+    ParserCase(
+        case_id="bulkhead_penetration_plan",
+        file_name="bulkhead_penetration_plan.dxf",
+        title="Bulkhead Penetration Plan",
+        description="Synthetic watertight bulkhead plan with pipe penetrations, reinforcement collars, centerlines, section marks, dimensions, title attributes and weld symbols.",
+        builder=build_bulkhead_penetration_plan,
+        parser_expectations={
+            "minEntityCount": 100,
+            "requiredLayers": ["TITLE", "S-BULKHEAD", "S-FRAME", "S-STIFFENER", "S-CENTER", "DIM-MAIN", "TEXT-NOTE", "HATCH-SECTION", "SYM-WELD", "PIPE-PENETRATION", "PIPE-CL", "SYM-SECTION", "REINF-DOUBLER"],
+            "requiredBlocks": ["TITLE_BLOCK", "FRAME_MARK", "WELD_SYMBOL", "PENETRATION_TAG", "SECTION_MARK"],
+            "requiredEntityTypes": ["LINE", "LWPOLYLINE", "CIRCLE", "HATCH", "INSERT", "ATTRIB", "DIMENSION", "TEXT", "MTEXT"],
+            "minTypeCounts": {"LINE": 45, "CIRCLE": 16, "INSERT": 23, "ATTRIB": 25, "DIMENSION": 5, "HATCH": 8},
+            "requiredTexts": ["W.T. BULKHEAD", "PIPE SLEEVE", "Synthetic bulkhead"],
+            "bounds": {"minWidth": 380, "minHeight": 240},
+        },
+        preview_expectations={
+            "dxfViewerParser": "required",
+            "minDxfViewerEntities": 100,
+            "minLayerCount": 13,
             "requiresWebglSmoke": True,
         },
     ),

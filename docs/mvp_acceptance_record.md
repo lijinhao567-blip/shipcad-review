@@ -31,7 +31,9 @@
 | CAD Worker 单元测试 | `.\.venv\Scripts\python.exe -m pytest cad_worker\tests -q` | 7 passed |
 | 后端测试 | `.\.tools\maven\bin\mvn.cmd -f backend-spring\pom.xml test -q` | 通过 |
 | 前端构建 | `npm run build` | 通过；存在大 chunk 警告 |
-| 工具测试 | `.\.venv\Scripts\python.exe -m pytest tools\tests -q` | 13 passed |
+| 工具测试 | `.\.venv\Scripts\python.exe -m pytest tools\tests -q` | 17 passed |
+| 复杂 DXF parser/render | `.\.venv\Scripts\python.exe tools\check_complex_dxf_dataset.py` | 3 samples validated |
+| dxf-viewer parser 兼容 | `node tools\check_dxf_viewer_dataset.mjs` | 3 samples parsed |
 | 健康检查 | `.\deploy\test-health.ps1` | backend、OpenAPI、CAD Worker、capabilities、frontend 均 OK |
 | Golden E2E | `.\deploy\run-demo.ps1 -VisionPort 9110 -OcrPort 9220` | 13/13 cases passed |
 | 演示走查 | `.\deploy\run-demo-walkthrough.ps1` | 通过 |
@@ -84,6 +86,16 @@
 - 版本差异摘要、风险提示和复核重点。
 - 统计看板、管理员用户管理和审计日志。
 
+## 数据集扩充记录
+
+当前复杂 DXF parser/render 基线已包含 3 个自造合成样例：
+
+- `complex_ship_section.dxf`：船体剖面、肋位、纵骨、剖面填充、尺寸、标题栏属性和焊接符号。
+- `dense_deck_grid.dxf`：密集甲板网格、重复肋位、纵向构件、设备开孔、HATCH 面板和重复符号。
+- `bulkhead_penetration_plan.dxf`：水密舱壁、管路穿舱开孔、加强圈、管路中心线、剖面标记、尺寸和焊接符号。
+
+这些样例用于验证解析、渲染和正式预览兼容性，不作为规则合规/违规真值。
+
 ## 不能承诺的范围
 
 - 真实 YOLOv8 模型精度尚未建立，因为 `datasets/vision/` 当前为 `0 images / 0 boxes`。
@@ -97,6 +109,6 @@
 
 1. 保持主链路稳定，不再随意扩大范围。
 2. 使用 `docs/demo_storyboard.md` 准备演示讲解，把用户故事、架构图、证据链和验收结果串起来。
-3. 继续扩充公开授权或自造 DXF/DWG 样例，提高解析和预览覆盖。
+3. 继续扩充公开授权或自造 DXF/DWG 样例，提高解析、预览和性能覆盖。
 4. 为 YOLOv8 准备首批可公开标注数据，而不是急于训练无来源的数据。
 5. 主链路和材料确认后，再回到 GitHub 发布清单。

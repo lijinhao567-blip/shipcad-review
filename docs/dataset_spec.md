@@ -118,6 +118,12 @@ datasets/parser/cases/*.dxf
 datasets/parser/manifest.json
 ```
 
+Current generated parser cases:
+
+- `complex_ship_section.dxf`: hull contour, frames, stiffeners, hatches, dimensions, title attributes and weld symbols.
+- `dense_deck_grid.dxf`: dense deck grid with repeated frames, longitudinal members, equipment openings, hatch panels and repeated symbols.
+- `bulkhead_penetration_plan.dxf`: watertight bulkhead plan with pipe penetrations, reinforcement collars, pipe centerlines, section marks, dimensions and weld symbols.
+
 Generation and acceptance commands:
 
 ```powershell

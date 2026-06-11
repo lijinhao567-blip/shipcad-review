@@ -12,7 +12,7 @@
       "license": "AGPL-3.0-only",
       "generatedBy": "tools/generate_complex_dxf_dataset.py",
       "generationProfile": "complex_ship_section",
-      "sha256": "8832d926a9bccf4d3ac2bbb07be9e15aae74632c9b5dbab3c55554fc6e7b352f",
+      "sha256": "f09115a3556e839a98c514754b8a75b78ff2d52f7dd644cda9593ea26ab55ff7",
       "parserExpectations": {
         "minEntityCount": 70,
         "requiredLayers": [
@@ -78,7 +78,7 @@
       "license": "AGPL-3.0-only",
       "generatedBy": "tools/generate_complex_dxf_dataset.py",
       "generationProfile": "dense_deck_grid",
-      "sha256": "1e69b02c77f388e391dfc069eb5b431790bf23c6e1c186ffbd41e59d2027232d",
+      "sha256": "b22f769dc2dd1d6501c37e7e9a9bf41d3cd5ed8265f9a0e8ca1b330c1016ec7a",
       "parserExpectations": {
         "minEntityCount": 150,
         "requiredLayers": [
@@ -130,6 +130,77 @@
         "dxfViewerParser": "required",
         "minDxfViewerEntities": 130,
         "minLayerCount": 10,
+        "requiresWebglSmoke": true
+      }
+    },
+    {
+      "id": "bulkhead_penetration_plan",
+      "file": "cases/bulkhead_penetration_plan.dxf",
+      "format": "dxf",
+      "title": "Bulkhead Penetration Plan",
+      "description": "Synthetic watertight bulkhead plan with pipe penetrations, reinforcement collars, centerlines, section marks, dimensions, title attributes and weld symbols.",
+      "source": "Self-created synthetic CAD fixture generated inside this repository.",
+      "license": "AGPL-3.0-only",
+      "generatedBy": "tools/generate_complex_dxf_dataset.py",
+      "generationProfile": "bulkhead_penetration_plan",
+      "sha256": "9f57d49e2679905cddefb14cd77d0759f9816c88dc39b41ebd284664fd531fee",
+      "parserExpectations": {
+        "minEntityCount": 100,
+        "requiredLayers": [
+          "TITLE",
+          "S-BULKHEAD",
+          "S-FRAME",
+          "S-STIFFENER",
+          "S-CENTER",
+          "DIM-MAIN",
+          "TEXT-NOTE",
+          "HATCH-SECTION",
+          "SYM-WELD",
+          "PIPE-PENETRATION",
+          "PIPE-CL",
+          "SYM-SECTION",
+          "REINF-DOUBLER"
+        ],
+        "requiredBlocks": [
+          "TITLE_BLOCK",
+          "FRAME_MARK",
+          "WELD_SYMBOL",
+          "PENETRATION_TAG",
+          "SECTION_MARK"
+        ],
+        "requiredEntityTypes": [
+          "LINE",
+          "LWPOLYLINE",
+          "CIRCLE",
+          "HATCH",
+          "INSERT",
+          "ATTRIB",
+          "DIMENSION",
+          "TEXT",
+          "MTEXT"
+        ],
+        "minTypeCounts": {
+          "LINE": 45,
+          "CIRCLE": 16,
+          "INSERT": 23,
+          "ATTRIB": 25,
+          "DIMENSION": 5,
+          "HATCH": 8
+        },
+        "requiredTexts": [
+          "W.T. BULKHEAD",
+          "PIPE SLEEVE",
+          "Synthetic bulkhead"
+        ],
+        "bounds": {
+          "minWidth": 380,
+          "minHeight": 240
+        }
+      },
+      "previewExpectations": {
+        "dxfViewerParser": "required",
+        "minDxfViewerEntities": 100,
+        "minLayerCount": 13,
         "requiresWebglSmoke": true
       }
     }

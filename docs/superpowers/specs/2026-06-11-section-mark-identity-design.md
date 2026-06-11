@@ -8,6 +8,12 @@ Require every `SECTION_MARK` block-reference instance to own a non-empty section
 
 DXF `ATTRIB` entities are text values associated with tags and are normally attached to an `INSERT`. The tag is defined by the block template rather than by a universal section-mark standard. Therefore the rule must use a controlled semantic alias list instead of assuming one globally fixed tag.
 
+Primary references:
+
+- [ezdxf ATTRIB documentation](https://ezdxf.readthedocs.io/en/stable/blocks/attrib.html)
+- [ezdxf block attribute concepts](https://ezdxf.readthedocs.io/en/stable/concepts/blocks.html)
+- [Autodesk attribute definition reference](https://help.autodesk.com/view/OARX/2024/ITA/?caas=caas%2Fdocumentation%2FCIV3D%2F2014%2FITA%2FfilesACD%2FGUID-63FE1010-F9D4-46CF-A246-CAAAFA60560B-htm.html)
+
 ## Accepted Tags
 
 The canonical semantic field is "section identifier". The first supported aliases are:
@@ -47,4 +53,3 @@ This helper remains deterministic and does not infer relationships from coordina
 - A new golden DXF contains two `SECTION_MARK` instances, one with `SEC_ID` and one without an identifier.
 - Golden E2E verifies the issue points to the unmatched instance and that a matched sibling exists.
 - The full MVP acceptance runner remains the final release gate.
-

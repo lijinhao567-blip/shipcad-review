@@ -38,6 +38,8 @@ public class RuleEngine {
     private static final Pattern DRAWING_NO_PATTERN = Pattern.compile("^[A-Z0-9]+(?:-[A-Z0-9]+)+$");
     private static final List<String> SYMBOL_BLOCK_TOKENS = List.of("SYMBOL", "WELD", "SECTION_MARK", "REVISION_BLOCK");
     private static final List<String> PLACEHOLDERS = List.of("TBD", "TODO", "XXX", "待定", "未定");
+    private static final Set<String> WELD_CODE_TAGS = Set.of("WELD_CODE");
+    private static final Set<String> SECTION_ID_TAGS = Set.of("SEC_ID", "SECTION_ID", "SEC_NO", "SECTION_NO");
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     public List<ReviewIssue> run(String taskId, DrawingVersion version, WorkerSummary summary, List<ParsedEntity> entities, List<ReviewRule> rules) {
@@ -87,6 +89,7 @@ public class RuleEngine {
         easyRules.register(new TextLayerRule());
         easyRules.register(new SymbolLayerRule());
         easyRules.register(new WeldSymbolCodeRule());
+        easyRules.register(new SectionMarkIdentityRule());
         easyRules.register(new OcrPlaceholderTextRule());
         easyRules.register(new YoloTitleBlockCrossCheckRule());
         easyRules.register(new PenetrationReinforcementRule());
@@ -161,6 +164,50 @@ public class RuleEngine {
 
         protected String attributeParentHandle(ParsedEntity entity) {
             return geometryString(entity, "parentHandle").trim().toUpperCase(Locale.ROOT);
+        }
+
+        protected String normalizeAttributeTag(String tag) {
+            return tag == null ? "" : tag.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]", "");
+        }
+
+        protected List<ParsedEntity> blockReferencesMissingOwnedAttributes(
+                Facts facts,
+                String blockToken,
+                Set<String> acceptedTags
+        ) {
+            String normalizedBlockToken = blockToken.toUpperCase(Locale.ROOT);
+            Set<String> normalizedTags = acceptedTags.stream()
+                    .map(this::normalizeAttributeTag)
+                    .collect(Collectors.toSet());
+            List<ParsedEntity> blockReferences = context(facts).entities().stream()
+                    .filter(entity -> isType(entity, "INSERT"))
+                    .filter(entity -> {
+                        String blockName = entity.blockName == null ? "" : entity.blockName.toUpperCase(Locale.ROOT);
+                        return blockName.contains(normalizedBlockToken);
+                    })
+                    .toList();
+            List<ParsedEntity> populatedAttributes = context(facts).entities().stream()
+                    .filter(entity -> isType(entity, "ATTRIB"))
+                    .filter(entity -> {
+                        String blockName = entity.blockName == null ? "" : entity.blockName.toUpperCase(Locale.ROOT);
+                        return blockName.contains(normalizedBlockToken);
+                    })
+                    .filter(entity -> normalizedTags.contains(normalizeAttributeTag(attributeTag(entity))))
+                    .filter(entity -> entity.textValue != null && !entity.textValue.isBlank())
+                    .toList();
+
+            if (populatedAttributes.stream().anyMatch(entity -> attributeParentHandle(entity).isBlank())) {
+                return populatedAttributes.isEmpty() ? blockReferences : List.of();
+            }
+            Set<String> populatedParentHandles = populatedAttributes.stream()
+                    .map(this::attributeParentHandle)
+                    .collect(Collectors.toSet());
+            return blockReferences.stream()
+                    .filter(entity -> {
+                        String handle = entity.cadHandle == null ? "" : entity.cadHandle.trim().toUpperCase(Locale.ROOT);
+                        return handle.isBlank() || !populatedParentHandles.contains(handle);
+                    })
+                    .toList();
         }
 
         protected String normalizeVersion(String value) {
@@ -742,12 +789,12 @@ public class RuleEngine {
         @Condition
         public boolean when(Facts facts) {
             return enabled(facts, "WELD_SYMBOL_CODE_REQUIRED")
-                    && !weldSymbolsMissingCode(facts).isEmpty();
+                    && !missingCodes(facts).isEmpty();
         }
 
         @Action
         public void then(Facts facts) {
-            weldSymbolsMissingCode(facts).forEach(entity ->
+            missingCodes(facts).forEach(entity ->
                     add(facts, "WELD_SYMBOL_CODE_REQUIRED", "焊接符号缺少焊接编码",
                             "检测到 WELD_SYMBOL 块，但未解析到属于该块参照的非空 WELD_CODE 属性证据。",
                             entity.layerName, entity.id,
@@ -755,49 +802,35 @@ public class RuleEngine {
             );
         }
 
-        private List<ParsedEntity> weldSymbolsMissingCode(Facts facts) {
-            List<ParsedEntity> symbols = weldSymbols(facts);
-            List<ParsedEntity> codeAttributes = weldCodeAttributes(facts);
-            Set<String> codedParentHandles = codeAttributes.stream()
-                    .map(this::attributeParentHandle)
-                    .filter(handle -> !handle.isBlank())
-                    .collect(Collectors.toSet());
-
-            if (codedParentHandles.isEmpty()) {
-                return codeAttributes.isEmpty() ? symbols : List.of();
-            }
-            return symbols.stream()
-                    .filter(symbol -> {
-                        String handle = symbol.cadHandle == null ? "" : symbol.cadHandle.trim().toUpperCase(Locale.ROOT);
-                        return handle.isBlank() || !codedParentHandles.contains(handle);
-                    })
-                    .toList();
-        }
-
-        private List<ParsedEntity> weldSymbols(Facts facts) {
-            return context(facts).entities().stream()
-                    .filter(entity -> isType(entity, "INSERT"))
-                    .filter(entity -> {
-                        String blockName = entity.blockName == null ? "" : entity.blockName.toUpperCase(Locale.ROOT);
-                        return blockName.contains("WELD_SYMBOL");
-                    })
-                    .toList();
-        }
-
-        private List<ParsedEntity> weldCodeAttributes(Facts facts) {
-            return context(facts).entities().stream()
-                    .filter(entity -> isType(entity, "ATTRIB"))
-                    .filter(entity -> {
-                        String blockName = entity.blockName == null ? "" : entity.blockName.toUpperCase(Locale.ROOT);
-                        return blockName.contains("WELD_SYMBOL");
-                    })
-                    .filter(entity -> "WELD_CODE".equals(attributeTag(entity)))
-                    .filter(entity -> entity.textValue != null && !entity.textValue.isBlank())
-                    .toList();
+        private List<ParsedEntity> missingCodes(Facts facts) {
+            return blockReferencesMissingOwnedAttributes(facts, "WELD_SYMBOL", WELD_CODE_TAGS);
         }
     }
 
-    @Rule(name = "OCR占位文本检查", priority = 15)
+    @Rule(name = "剖面标记编号完整性检查", priority = 15)
+    public static class SectionMarkIdentityRule extends BaseReviewRule {
+        @Condition
+        public boolean when(Facts facts) {
+            return enabled(facts, "SECTION_MARK_ID_REQUIRED")
+                    && !missingIdentifiers(facts).isEmpty();
+        }
+
+        @Action
+        public void then(Facts facts) {
+            missingIdentifiers(facts).forEach(entity ->
+                    add(facts, "SECTION_MARK_ID_REQUIRED", "剖面标记缺少剖面编号",
+                            "检测到 SECTION_MARK 块，但未解析到属于该块参照的非空剖面标识属性。",
+                            entity.layerName, entity.id,
+                            "请在剖面标记块中补充 SEC_ID、SECTION_ID、SEC_NO 或 SECTION_NO 属性，并填写可追溯的剖面编号。")
+            );
+        }
+
+        private List<ParsedEntity> missingIdentifiers(Facts facts) {
+            return blockReferencesMissingOwnedAttributes(facts, "SECTION_MARK", SECTION_ID_TAGS);
+        }
+    }
+
+    @Rule(name = "OCR占位文本检查", priority = 16)
     public static class OcrPlaceholderTextRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {
@@ -822,7 +855,7 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "YOLO标题栏与CAD结构化解析交叉校验", priority = 16)
+    @Rule(name = "YOLO标题栏与CAD结构化解析交叉校验", priority = 17)
     public static class YoloTitleBlockCrossCheckRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {
@@ -841,7 +874,7 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "管路穿舱开孔加强证据检查", priority = 17)
+    @Rule(name = "管路穿舱开孔加强证据检查", priority = 18)
     public static class PenetrationReinforcementRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {

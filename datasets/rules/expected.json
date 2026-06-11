@@ -438,6 +438,47 @@
     }
   },
   {
+    "id": "section_mark_missing_id",
+    "file": "cases/section_mark_missing_id.dxf",
+    "format": "dxf",
+    "drawingNo": "GOLDEN-SECTION_MARK_MISSING_ID",
+    "title": "Section Mark Missing Id",
+    "versionNo": "V1",
+    "expectedRuleCodes": [
+      "SECTION_MARK_ID_REQUIRED"
+    ],
+    "expectedIssueCount": 1,
+    "allowUnexpectedRuleCodes": false,
+    "parserExpectations": {
+      "minEntityCount": 9,
+      "requiredLayers": [
+        "TITLE",
+        "S-HULL",
+        "SYM-SECTION",
+        "DIM-MAIN",
+        "TEXT-NOTE"
+      ],
+      "requiredBlocks": [
+        "TITLE_BLOCK",
+        "SECTION_MARK"
+      ],
+      "requiredEntityTypes": [
+        "INSERT",
+        "DIMENSION",
+        "ATTRIB"
+      ]
+    },
+    "description": "Contains two SECTION_MARK block references; one has a populated SEC_ID and the other has no matching section identifier.",
+    "expectedEvidence": {
+      "SECTION_MARK_ID_REQUIRED": {
+        "layerName": "SYM-SECTION",
+        "requireEntityRef": true,
+        "missingOwnedAttributeTag": "SEC_ID",
+        "requireMatchedSibling": true
+      }
+    }
+  },
+  {
     "id": "penetration_missing_reinforcement",
     "file": "cases/penetration_missing_reinforcement.dxf",
     "format": "dxf",

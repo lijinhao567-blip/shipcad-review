@@ -240,11 +240,12 @@ Current deterministic rule coverage:
 - `TEXT_LAYER_STANDARD`: `TEXT` or `MTEXT` annotations placed outside `TEXT-*`, `TITLE`, `DIM-*`, or `A-*` layers.
 - `SYMBOL_LAYER_STANDARD`: welding, section, revision, or other identifiable symbol block references placed outside `SYM-*` layers.
 - `WELD_SYMBOL_CODE_REQUIRED`: a `WELD_SYMBOL` block reference has no populated `WELD_CODE` attribute whose `geometry.parentHandle` matches the symbol's CAD handle.
+- `SECTION_MARK_ID_REQUIRED`: a `SECTION_MARK` block reference has no populated section identifier attached to its CAD handle. Accepted normalized tags are `SEC_ID`, `SECTION_ID`, `SEC_NO`, and `SECTION_NO`.
 - `PENETRATION_REINFORCEMENT_REQUIRED`: pipe or bulkhead penetration evidence exists without parsed `REINF-*` reinforcement evidence.
 - `OCR_PLACEHOLDER_TEXT`: OCR text evidence contains unfinished placeholders such as `TBD`, `TODO`, `XXX`, `待定`, or `未定`.
 - `YOLO_TITLE_BLOCK_CAD_MISSING`: YOLO detects a visual title block while CAD structured parsing does not extract a title block.
 
-The parsed entity contract records the owning model-space `INSERT` handle in `ATTRIB.geometry.parentHandle`. This allows per-symbol completeness checks without coordinate inference. Legacy parsed records without parent handles retain the conservative version-level behavior: the rule reports missing evidence only when no populated `WELD_CODE` exists anywhere in that version.
+The parsed entity contract records the owning model-space `INSERT` handle in `ATTRIB.geometry.parentHandle`. This allows per-symbol completeness checks without coordinate inference. Attribute tags are normalized to uppercase alphanumeric characters before controlled-alias matching. Legacy parsed records without parent handles retain conservative version-level behavior: a populated accepted attribute suppresses per-instance claims rather than being assigned by guesswork.
 
 ## YOLOv8 Dataset
 

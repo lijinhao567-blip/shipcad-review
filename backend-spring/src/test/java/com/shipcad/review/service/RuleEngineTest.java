@@ -441,6 +441,85 @@ class RuleEngineTest {
     }
 
     @Test
+    void flagsOnlySectionMarkWithoutMatchingIdentifier() {
+        DrawingVersion version = version("version_section_mark_mixed", "V1");
+        ParsedEntity codedSection = entity("entity_section_coded", "INSERT", "SYM-SECTION", "", "SECTION_MARK", "{}");
+        codedSection.cadHandle = "B1";
+        ParsedEntity missingSection = entity("entity_section_missing", "INSERT", "SYM-SECTION", "", "SECTION_MARK", "{}");
+        missingSection.cadHandle = "B2";
+        ParsedEntity sectionId = entity(
+                "entity_section_id",
+                "ATTRIB",
+                "SYM-SECTION",
+                "A-A",
+                "SECTION_MARK",
+                "{\"geometry\":{\"tag\":\"SEC_ID\",\"parentHandle\":\"B1\"}}"
+        );
+        WorkerSummary summary = summary(
+                9,
+                Map.of("INSERT", 3, "ATTRIB", 3, "DIMENSION", 1, "LINE", 2),
+                List.of("TITLE", "S-HULL", "SYM-SECTION", "DIM-MAIN"),
+                List.of("TITLE_BLOCK", "SECTION_MARK")
+        );
+
+        List<ReviewIssue> issues = new RuleEngine().run(
+                "task_section_mark_mixed",
+                version,
+                summary,
+                List.of(
+                        attribute("entity_drawing_no", "DRAWING_NO", "A22-001"),
+                        attribute("entity_revision", "REVISION", "V1"),
+                        codedSection,
+                        missingSection,
+                        sectionId
+                ),
+                List.of(rule("SECTION_MARK_ID_REQUIRED", Severity.MEDIUM))
+        );
+
+        assertThat(issues).singleElement().satisfies(issue -> {
+            assertThat(issue.ruleCode).isEqualTo("SECTION_MARK_ID_REQUIRED");
+            assertThat(issue.entityRef).isEqualTo("entity_section_missing");
+            assertThat(issue.layerName).isEqualTo("SYM-SECTION");
+        });
+    }
+
+    @Test
+    void acceptsSectionMarkIdentifierAlias() {
+        DrawingVersion version = version("version_section_mark_alias", "V1");
+        ParsedEntity section = entity("entity_section", "INSERT", "SYM-SECTION", "", "SECTION_MARK", "{}");
+        section.cadHandle = "B1";
+        ParsedEntity sectionNo = entity(
+                "entity_section_no",
+                "ATTRIB",
+                "SYM-SECTION",
+                "B-B",
+                "SECTION_MARK",
+                "{\"geometry\":{\"tag\":\"Section-No\",\"parentHandle\":\"B1\"}}"
+        );
+        WorkerSummary summary = summary(
+                8,
+                Map.of("INSERT", 2, "ATTRIB", 3, "DIMENSION", 1, "LINE", 2),
+                List.of("TITLE", "S-HULL", "SYM-SECTION", "DIM-MAIN"),
+                List.of("TITLE_BLOCK", "SECTION_MARK")
+        );
+
+        List<ReviewIssue> issues = new RuleEngine().run(
+                "task_section_mark_alias",
+                version,
+                summary,
+                List.of(
+                        attribute("entity_drawing_no", "DRAWING_NO", "A22-001"),
+                        attribute("entity_revision", "REVISION", "V1"),
+                        section,
+                        sectionNo
+                ),
+                List.of(rule("SECTION_MARK_ID_REQUIRED", Severity.MEDIUM))
+        );
+
+        assertThat(issues).isEmpty();
+    }
+
+    @Test
     void detectsPipePenetrationsWithoutReinforcementEvidence() {
         DrawingVersion version = version("version_penetration", "V1");
         ParsedEntity penetration = entity("entity_penetration", "CIRCLE", "PIPE-PENETRATION", "", "", "{}");

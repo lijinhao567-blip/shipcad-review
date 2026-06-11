@@ -235,6 +235,22 @@ def build_weld_symbol_missing_code(path: Path) -> None:
     save_deterministic(doc, path)
 
 
+def build_section_mark_missing_id(path: Path) -> None:
+    doc = base_doc()
+    ensure_layer(doc, "SYM-SECTION")
+    section_mark = doc.blocks.new("SECTION_MARK")
+    section_mark.add_lwpolyline([(0, 0), (8, 3), (8, -3), (0, 0)], dxfattribs={"layer": "SYM-SECTION"})
+    section_mark.add_line((8, 0), (18, 0), dxfattribs={"layer": "SYM-SECTION"})
+    section_mark.add_attdef("SEC_ID", (20, -1.5), dxfattribs={"layer": "SYM-SECTION", "height": 2.0})
+    msp = doc.modelspace()
+    add_title(msp)
+    add_standard_geometry(msp)
+    coded_insert = msp.add_blockref("SECTION_MARK", (42, 28), dxfattribs={"layer": "SYM-SECTION"})
+    coded_insert.add_attrib("SEC_ID", "A-A", insert=(62, 26.5), dxfattribs={"layer": "SYM-SECTION", "height": 2.0})
+    msp.add_blockref("SECTION_MARK", (92, 28), dxfattribs={"layer": "SYM-SECTION"})
+    save_deterministic(doc, path)
+
+
 def build_penetration_missing_reinforcement(path: Path) -> None:
     doc = base_doc()
     ensure_layer(doc, "S-BULKHEAD")
@@ -430,6 +446,26 @@ CASES = [
                 "layerName": "SYM-WELD",
                 "requireEntityRef": True,
                 "missingOwnedAttributeTag": "WELD_CODE",
+                "requireMatchedSibling": True,
+            }
+        },
+    ),
+    Case(
+        case_id="section_mark_missing_id",
+        file_name="section_mark_missing_id.dxf",
+        version_no="V1",
+        expected_rule_codes=["SECTION_MARK_ID_REQUIRED"],
+        builder=build_section_mark_missing_id,
+        min_entity_count=9,
+        required_layers=["TITLE", "S-HULL", "SYM-SECTION", "DIM-MAIN", "TEXT-NOTE"],
+        required_blocks=["TITLE_BLOCK", "SECTION_MARK"],
+        description="Contains two SECTION_MARK block references; one has a populated SEC_ID and the other has no matching section identifier.",
+        required_entity_types=["INSERT", "DIMENSION", "ATTRIB"],
+        expected_evidence={
+            "SECTION_MARK_ID_REQUIRED": {
+                "layerName": "SYM-SECTION",
+                "requireEntityRef": True,
+                "missingOwnedAttributeTag": "SEC_ID",
                 "requireMatchedSibling": True,
             }
         },

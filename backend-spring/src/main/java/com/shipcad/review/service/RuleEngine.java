@@ -31,7 +31,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class RuleEngine {
-    private static final List<String> ALLOWED_LAYER_PREFIXES = List.of("S-", "P-", "E-", "H-", "M-", "A-", "DIM-", "TEXT-", "TITLE", "0");
+    private static final List<String> ALLOWED_LAYER_PREFIXES = List.of("S-", "P-", "PIPE-", "REINF-", "SYM-", "E-", "H-", "M-", "A-", "DIM-", "TEXT-", "TITLE", "0");
     private static final Set<String> SYSTEM_LAYERS = Set.of("0", "Defpoints");
     private static final List<String> REQUIRED_TITLE_ATTRIBUTES = List.of("DRAWING_NO", "REVISION");
     private static final Pattern VERSION_PATTERN = Pattern.compile("^(V\\d+|[A-Z]|R\\d+)$");
@@ -83,6 +83,7 @@ public class RuleEngine {
         easyRules.register(new DimensionLayerRule());
         easyRules.register(new OcrPlaceholderTextRule());
         easyRules.register(new YoloTitleBlockCrossCheckRule());
+        easyRules.register(new PenetrationReinforcementRule());
 
         RulesEngine engine = new DefaultRulesEngine();
         engine.fire(easyRules, facts);
@@ -686,6 +687,43 @@ public class RuleEngine {
                             "YOLO视觉证据识别到 title_block，但CAD结构化解析摘要中未发现标题栏块，可能存在块命名不规范、导出方式异常或解析遗漏。",
                             "", "", "请复核标题栏块命名和DXF导出方式，必要时补充标准标题栏块或调整解析适配。", evidence)
             );
+        }
+    }
+
+    @Rule(name = "管路穿舱开孔加强证据检查", priority = 13)
+    public static class PenetrationReinforcementRule extends BaseReviewRule {
+        @Condition
+        public boolean when(Facts facts) {
+            return enabled(facts, "PENETRATION_REINFORCEMENT_REQUIRED")
+                    && firstPenetrationEntity(facts) != null
+                    && !hasReinforcementEvidence(facts);
+        }
+
+        @Action
+        public void then(Facts facts) {
+            ParsedEntity penetration = firstPenetrationEntity(facts);
+            add(facts, "PENETRATION_REINFORCEMENT_REQUIRED", "管路穿舱开孔缺少加强圈证据",
+                    "检测到管路/舱壁开孔实体，但未解析到 REINF-* 加强圈或补强板实体，可能缺少开孔补强表达。",
+                    penetration.layerName, penetration.id, "请复核开孔周边是否已有加强圈、补强板或等效结构说明，并在图纸中使用 REINF-* 图层表达。");
+        }
+
+        private ParsedEntity firstPenetrationEntity(Facts facts) {
+            return context(facts).entities().stream()
+                    .filter(entity -> layerContains(entity, "PIPE-PENETRATION") || layerContains(entity, "PENETRATION"))
+                    .findFirst()
+                    .orElse(null);
+        }
+
+        private boolean hasReinforcementEvidence(Facts facts) {
+            return context(facts).entities().stream()
+                    .anyMatch(entity -> {
+                        String layer = entity.layerName == null ? "" : entity.layerName.toUpperCase(Locale.ROOT);
+                        return layer.startsWith("REINF-") || layer.contains("DOUBLER");
+                    });
+        }
+
+        private boolean layerContains(ParsedEntity entity, String token) {
+            return entity.layerName != null && entity.layerName.toUpperCase(Locale.ROOT).contains(token);
         }
     }
 }

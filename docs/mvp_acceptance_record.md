@@ -35,7 +35,7 @@
 | 复杂 DXF parser/render | `.\.venv\Scripts\python.exe tools\check_complex_dxf_dataset.py` | 3 samples validated |
 | dxf-viewer parser 兼容 | `node tools\check_dxf_viewer_dataset.mjs` | 3 samples parsed |
 | 健康检查 | `.\deploy\test-health.ps1` | backend、OpenAPI、CAD Worker、capabilities、frontend 均 OK |
-| Golden E2E | `.\deploy\run-demo.ps1 -VisionPort 9110 -OcrPort 9220` | 13/13 cases passed |
+| Golden E2E | `.\deploy\run-demo.ps1 -VisionPort 9110 -OcrPort 9220` | 14/14 cases passed |
 | 演示走查 | `.\deploy\run-demo-walkthrough.ps1` | 通过 |
 | 正式预览 smoke | `.\deploy\run-dxf-viewer-smoke.ps1 -ReuseRunning -WaitSeconds 240 -BrowserDebugPort 9345` | 通过；13 layers，nonWhiteRatio=0.171807 |
 | 问题聚焦 smoke | `.\deploy\run-dxf-issue-focus-smoke.ps1 -ReuseRunning -WaitSeconds 240 -BrowserDebugPort 9346` | 通过；rule=LAYER_NAME_STANDARD，redIncrease=5308 |
@@ -95,6 +95,8 @@
 - `bulkhead_penetration_plan.dxf`：水密舱壁、管路穿舱开孔、加强圈、管路中心线、剖面标记、尺寸和焊接符号。
 
 这些样例用于验证解析、渲染和正式预览兼容性，不作为规则合规/违规真值。
+
+当前规则 golden dataset 已扩展到 14 个样例，新增 `penetration_missing_reinforcement.dxf` 用于验证 `PENETRATION_REINFORCEMENT_REQUIRED`。该规则基于 CAD 结构化证据判断：存在 `PIPE-PENETRATION` 开孔实体且缺少 `REINF-*` 或 doubler 加强实体时，生成可定位的 CAD 实体问题。
 
 ## 不能承诺的范围
 

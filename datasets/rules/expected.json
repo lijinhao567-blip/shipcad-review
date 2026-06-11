@@ -286,6 +286,46 @@
     }
   },
   {
+    "id": "penetration_missing_reinforcement",
+    "file": "cases/penetration_missing_reinforcement.dxf",
+    "format": "dxf",
+    "drawingNo": "GOLDEN-PENETRATION_MISSING_REINFORCEMENT",
+    "title": "Penetration Missing Reinforcement",
+    "versionNo": "V1",
+    "expectedRuleCodes": [
+      "PENETRATION_REINFORCEMENT_REQUIRED"
+    ],
+    "expectedIssueCount": 1,
+    "allowUnexpectedRuleCodes": false,
+    "parserExpectations": {
+      "minEntityCount": 10,
+      "requiredLayers": [
+        "TITLE",
+        "S-HULL",
+        "S-BULKHEAD",
+        "PIPE-PENETRATION",
+        "PIPE-CL",
+        "DIM-MAIN",
+        "TEXT-NOTE"
+      ],
+      "requiredBlocks": [
+        "TITLE_BLOCK"
+      ],
+      "requiredEntityTypes": [
+        "CIRCLE",
+        "DIMENSION",
+        "ATTRIB"
+      ]
+    },
+    "description": "Contains a pipe penetration opening on PIPE-PENETRATION without a REINF-* reinforcement entity.",
+    "expectedEvidence": {
+      "PENETRATION_REINFORCEMENT_REQUIRED": {
+        "layerName": "PIPE-PENETRATION",
+        "requireEntityRef": true
+      }
+    }
+  },
+  {
     "id": "low_entity_density",
     "file": "cases/low_entity_density.dxf",
     "format": "dxf",

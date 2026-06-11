@@ -250,6 +250,60 @@ class RuleEngineTest {
     }
 
     @Test
+    void detectsPipePenetrationsWithoutReinforcementEvidence() {
+        DrawingVersion version = version("version_penetration", "V1");
+        ParsedEntity penetration = entity("entity_penetration", "CIRCLE", "PIPE-PENETRATION", "", "", "{}");
+        WorkerSummary summary = summary(
+                8,
+                Map.of("INSERT", 1, "ATTRIB", 2, "DIMENSION", 1, "CIRCLE", 1, "LINE", 3),
+                List.of("TITLE", "S-BULKHEAD", "PIPE-PENETRATION", "PIPE-CL", "DIM-MAIN"),
+                List.of("TITLE_BLOCK")
+        );
+
+        List<ReviewIssue> issues = new RuleEngine().run(
+                "task_penetration",
+                version,
+                summary,
+                List.of(attribute("entity_drawing_no", "DRAWING_NO", "A22-001"), attribute("entity_revision", "REVISION", "V1"), penetration),
+                List.of(rule("PENETRATION_REINFORCEMENT_REQUIRED", Severity.HIGH))
+        );
+
+        assertThat(issues).singleElement().satisfies(issue -> {
+            assertThat(issue.ruleCode).isEqualTo("PENETRATION_REINFORCEMENT_REQUIRED");
+            assertThat(issue.layerName).isEqualTo("PIPE-PENETRATION");
+            assertThat(issue.entityRef).isEqualTo("entity_penetration");
+            assertThat(issue.evidences).extracting(evidence -> evidence.evidenceType)
+                    .contains(EvidenceType.CAD_ENTITY, EvidenceType.RULE_RESULT);
+        });
+    }
+
+    @Test
+    void acceptsPipePenetrationsWithReinforcementAndDomainLayers() {
+        DrawingVersion version = version("version_penetration_clean", "V1");
+        ParsedEntity penetration = entity("entity_penetration", "CIRCLE", "PIPE-PENETRATION", "", "", "{}");
+        ParsedEntity reinforcement = entity("entity_reinf", "CIRCLE", "REINF-DOUBLER", "", "", "{}");
+        WorkerSummary summary = summary(
+                9,
+                Map.of("INSERT", 1, "ATTRIB", 2, "DIMENSION", 1, "CIRCLE", 2, "LINE", 3),
+                List.of("TITLE", "S-BULKHEAD", "PIPE-PENETRATION", "PIPE-CL", "REINF-DOUBLER", "SYM-SECTION", "DIM-MAIN"),
+                List.of("TITLE_BLOCK")
+        );
+
+        List<ReviewIssue> issues = new RuleEngine().run(
+                "task_penetration_clean",
+                version,
+                summary,
+                List.of(attribute("entity_drawing_no", "DRAWING_NO", "A22-001"), attribute("entity_revision", "REVISION", "V1"), penetration, reinforcement),
+                List.of(
+                        rule("PENETRATION_REINFORCEMENT_REQUIRED", Severity.HIGH),
+                        rule("LAYER_NAME_STANDARD", Severity.MEDIUM)
+                )
+        );
+
+        assertThat(issues).isEmpty();
+    }
+
+    @Test
     void consumesOcrPlaceholderEvidence() {
         DrawingVersion version = version("version_ocr_placeholder", "V1");
         ReviewRule rule = rule("OCR_PLACEHOLDER_TEXT", Severity.MEDIUM);

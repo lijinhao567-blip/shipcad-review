@@ -186,6 +186,22 @@ def build_dimension_wrong_layer(path: Path) -> None:
     save_deterministic(doc, path)
 
 
+def build_penetration_missing_reinforcement(path: Path) -> None:
+    doc = base_doc()
+    ensure_layer(doc, "S-BULKHEAD")
+    ensure_layer(doc, "PIPE-PENETRATION")
+    ensure_layer(doc, "PIPE-CL")
+    msp = doc.modelspace()
+    add_title(msp)
+    add_standard_geometry(msp)
+    msp.add_lwpolyline([(10, 12), (132, 12), (132, 72), (10, 72), (10, 12)], dxfattribs={"layer": "S-BULKHEAD"})
+    msp.add_circle((62, 42), 8, dxfattribs={"layer": "PIPE-PENETRATION"})
+    msp.add_line((46, 42), (78, 42), dxfattribs={"layer": "PIPE-CL"})
+    msp.add_line((62, 26), (62, 58), dxfattribs={"layer": "PIPE-CL"})
+    msp.add_text("PIPE PENETRATION P01", dxfattribs={"layer": "TEXT-NOTE", "height": 2.0}).set_placement((82, 45))
+    save_deterministic(doc, path)
+
+
 def build_low_density(path: Path) -> None:
     doc = ezdxf.new("R2010")
     ensure_layer(doc, "TITLE")
@@ -309,6 +325,19 @@ CASES = [
         description="Contains a DIMENSION entity placed on S-HULL instead of a DIM-* layer.",
         required_entity_types=["DIMENSION", "ATTRIB"],
         expected_evidence={"DIMENSION_LAYER_STANDARD": {"layerName": "S-HULL", "requireEntityRef": True}},
+    ),
+    Case(
+        case_id="penetration_missing_reinforcement",
+        file_name="penetration_missing_reinforcement.dxf",
+        version_no="V1",
+        expected_rule_codes=["PENETRATION_REINFORCEMENT_REQUIRED"],
+        builder=build_penetration_missing_reinforcement,
+        min_entity_count=10,
+        required_layers=["TITLE", "S-HULL", "S-BULKHEAD", "PIPE-PENETRATION", "PIPE-CL", "DIM-MAIN", "TEXT-NOTE"],
+        required_blocks=["TITLE_BLOCK"],
+        description="Contains a pipe penetration opening on PIPE-PENETRATION without a REINF-* reinforcement entity.",
+        required_entity_types=["CIRCLE", "DIMENSION", "ATTRIB"],
+        expected_evidence={"PENETRATION_REINFORCEMENT_REQUIRED": {"layerName": "PIPE-PENETRATION", "requireEntityRef": True}},
     ),
     Case(
         case_id="low_entity_density",

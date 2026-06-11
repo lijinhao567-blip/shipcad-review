@@ -230,6 +230,7 @@ Current deterministic rule coverage:
 - `VERSION_TITLE_CONSISTENCY`: title block revision inconsistent with uploaded version number.
 - `DIMENSION_REQUIRED`: structured drawings without parsed `DIMENSION` entities.
 - `DIMENSION_LAYER_STANDARD`: dimensions placed outside `DIM-*` layers.
+- `PENETRATION_REINFORCEMENT_REQUIRED`: pipe or bulkhead penetration evidence exists without parsed `REINF-*` reinforcement evidence.
 - `OCR_PLACEHOLDER_TEXT`: OCR text evidence contains unfinished placeholders such as `TBD`, `TODO`, `XXX`, `待定`, or `未定`.
 - `YOLO_TITLE_BLOCK_CAD_MISSING`: YOLO detects a visual title block while CAD structured parsing does not extract a title block.
 

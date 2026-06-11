@@ -25,7 +25,7 @@ AI、YOLOv8、OCR 和知识图谱在当前阶段的定位是“证据来源和�
 - 后端服务：鉴权、角色权限、项目成员隔离、上传、审查任务、问题、整改、报告、版本对比、健康检查和 OpenAPI。
 - CAD Worker：DXF 结构化解析、DXF 渲染 PNG、DWG 经 LibreDWG `dwg2dxf` 转换后的复用解析链路。
 - 正式预览：`dxf-viewer` WebGL 作为正式 DXF 预览路径，支持图层展示、问题聚焦和 CAD 范围高亮；Canvas 仅保留为人工诊断视图。
-- 规则审查：已覆盖图层命名、空图层、标题栏、标题栏属性、版本号、占位文字、尺寸、实体密度、OCR 占位文本、YOLO/CAD 标题栏冲突等默认规则。
+- 规则审查：已覆盖图层命名、空图层、标题栏、标题栏属性、版本号、占位文字、尺寸、开孔补强、实体密度、OCR 占位文本、YOLO/CAD 标题栏冲突等默认规则。
 - 证据模型：规则、CAD 图元、CAD 图层、知识条款、YOLO 符号、OCR 文字统一进入 `ReviewEvidence`，问题和报告引用证据链。
 - 部署边界：本地开发脚本、Docker Compose 骨架、Redis/Valkey 队列适配、MinIO/S3 对象存储适配、DM8 脚本和验证记录。
 - 验证资产：规则 golden dataset、复杂 DXF parser/render 基线、外部 DXF manifest-only 候选、正式预览 smoke、问题聚焦 smoke、多模态 mock E2E。

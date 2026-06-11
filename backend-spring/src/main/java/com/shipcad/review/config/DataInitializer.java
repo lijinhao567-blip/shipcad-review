@@ -102,6 +102,10 @@ public class DataInitializer {
                 "项目内部审查依据：视觉识别与CAD结构化解析结果不一致时，应暴露为复核提示，避免单一证据源遗漏标题栏、符号或关键标注。",
                 "MVP_INTERNAL_RULE_BASIS", "vision,cad,cross-check",
                 "复核视觉检测区域、CAD块命名和DXF导出方式，必要时完善解析适配。");
+        addClauseIfMissing("BASIS_PENETRATION_REINFORCEMENT", "开孔补强审查依据",
+                "项目内部审查依据：舱壁或管路穿舱开孔应能追溯到加强圈、补强板或等效结构说明；CAD结构化解析发现开孔但缺少补强证据时，应提示审图人员复核。",
+                "MVP_INTERNAL_RULE_BASIS", "penetration,reinforcement,bulkhead",
+                "复核开孔周边加强圈、补强板或结构说明，并使用 REINF-* 图层表达补强实体。");
 
         addRuleIfMissing("LAYER_NAME_STANDARD", "图层命名规范检查", "检查图层是否使用推荐前缀。", Severity.MEDIUM, "BASIS_LAYER_NAMING");
         addRuleIfMissing("EMPTY_LAYER_CHECK", "空图层检查", "发现没有任何实体的非系统图层。", Severity.LOW, "BASIS_EMPTY_LAYER");
@@ -115,6 +119,7 @@ public class DataInitializer {
         addRuleIfMissing("DIMENSION_LAYER_STANDARD", "尺寸标注图层规范检查", "检查尺寸标注是否位于 DIM-* 图层。", Severity.MEDIUM, "BASIS_DIMENSION_EVIDENCE");
         addRuleIfMissing("OCR_PLACEHOLDER_TEXT", "OCR占位文本检查", "检查OCR文字证据中是否存在 TBD、待定、XXX 等未完成标注。", Severity.MEDIUM, "BASIS_OCR_TEXT_EVIDENCE");
         addRuleIfMissing("YOLO_TITLE_BLOCK_CAD_MISSING", "视觉标题栏与CAD解析交叉校验", "检查YOLO识别到标题栏但CAD解析未提取标题栏块的证据冲突。", Severity.MEDIUM, "BASIS_VISUAL_CAD_CROSS_CHECK");
+        addRuleIfMissing("PENETRATION_REINFORCEMENT_REQUIRED", "管路穿舱开孔加强证据检查", "检查管路/舱壁开孔是否具有加强圈或补强板CAD证据。", Severity.HIGH, "BASIS_PENETRATION_REINFORCEMENT");
     }
 
     private void addUserIfMissing(String id, String username, String displayName, UserRole role, String password) {

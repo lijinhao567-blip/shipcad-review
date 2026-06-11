@@ -89,11 +89,11 @@ When adding a dependency:
 
 The next integration work should follow this order:
 
-1. CAD viewer integration: improve user-visible drawing preview and issue positioning.
-2. Evidence model: make all parser, vision, OCR, and knowledge graph outputs traceable.
-3. CVAT + YOLOv8 pipeline: build the first symbol detection workflow.
+1. MVP completion: stabilize the upload, parsing, review, official preview, issue focus, remediation, report, and version comparison demo chain described in `docs/mvp_completion_plan.md`.
+2. CAD viewer hardening: keep `dxf-viewer` as the official DXF preview path, improve issue positioning and large-drawing behavior, and keep Canvas as a manual diagnostic view only.
+3. CVAT + YOLOv8 pipeline: build the first symbol detection dataset and model evaluation workflow.
 4. OCR pipeline: extract title block, revision, dimension, and note text.
-5. Knowledge graph: connect rules and issues to standard clauses.
+5. Knowledge graph: connect rules and issues to standard clauses while continuing to emit traceable evidence.
 6. Rule engine migration: move from Easy Rules to Drools only when rule complexity justifies it.
 
 ## Success Criteria

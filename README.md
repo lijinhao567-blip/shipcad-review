@@ -271,12 +271,12 @@ If Windows blocks `9100/9200`, start the backend with matching ports and pass th
 
 ## 下一阶段重点
 
-- GitHub 首次发布清单：`docs/github_publication.md`
-- YOLO 首批数据集结构：`datasets/vision/`
-- 开源工具集成策略：`docs/integration_strategy.md`
-- 多来源证据模型：`docs/evidence_model.md`
-- CAD Viewer 预研：`docs/experiment_cad_viewer_integration.md`
-- 工具调研清单：`docs/open_source_tools_survey.md`
+- MVP 收口计划：`docs/mvp_completion_plan.md`
+- 演示主链路验收：`.\deploy\run-demo.ps1`、`.\deploy\run-demo-walkthrough.ps1`
+- 正式预览验收：`.\deploy\run-dxf-viewer-smoke.ps1`、`.\deploy\run-dxf-issue-focus-smoke.ps1`
+- 质量门禁复核：CAD Worker 测试、后端测试、前端构建、规则 golden、复杂 DXF 和 release preflight
+- Vision/OCR 数据缺口补齐：`datasets/vision/`、`docs/yolov8_symbol_taxonomy.md`、后续 OCR regression dataset
+- 开源发布准备后置：主链路和本地验收稳定后，再回到 `docs/github_publication.md`
 
 ## 容器部署骨架
 

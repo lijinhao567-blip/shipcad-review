@@ -86,7 +86,13 @@ $env:SHIPCAD_BOOTSTRAP_ADMIN_DISPLAY_NAME="系统管理员"
 .\deploy\run-access-control-e2e.ps1
 ```
 
-该脚本会检查核心服务健康状态，然后执行 golden dataset 端到端验收。需要关闭脚本启动的服务时运行：
+该脚本会检查核心服务健康状态，然后验证角色权限、项目成员隔离、越权拒绝、管理员审计、用户创建、密码修改、账号禁用和会话失效。
+
+验证规则 golden dataset 端到端链路：
+
+```powershell
+.\.venv\Scripts\python.exe tools\run_golden_e2e.py --keep-going
+```
 
 如果需要生成一份可人工查阅的演示走查摘要，可在后端和 CAD Worker 启动后运行：
 
@@ -95,6 +101,8 @@ $env:SHIPCAD_BOOTSTRAP_ADMIN_DISPLAY_NAME="系统管理员"
 ```
 
 摘要会写入 `.run/demo-walkthrough-*.md`，记录本次真实创建的项目、图纸、两个图纸版本、审查任务、问题、证据类型、整改时间线、报告预览、服务端报告下载校验结果和版本对比摘要。
+
+需要关闭开发脚本启动的服务时运行：
 
 ```powershell
 .\deploy\stop-dev.ps1

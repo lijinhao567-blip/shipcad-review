@@ -28,10 +28,11 @@
 
 | 类别 | 命令或脚本 | 结果 |
 | --- | --- | --- |
+| 一键 MVP 验收 | `.\deploy\run-mvp-acceptance.ps1 -WaitSeconds 240` | 8/8 steps passed；75.86 秒；结束后服务自动清理 |
 | CAD Worker 单元测试 | `.\.venv\Scripts\python.exe -m pytest cad_worker\tests -q` | 15 passed |
 | 后端测试 | `.\.tools\maven\bin\mvn.cmd -f backend-spring\pom.xml test -q` | 通过 |
 | 前端构建 | `npm run build` | 通过；存在大 chunk 警告 |
-| 工具测试 | `.\.venv\Scripts\python.exe -m pytest tools\tests -q` | 17 passed |
+| 工具测试 | `.\.venv\Scripts\python.exe -m pytest tools\tests -q` | 21 passed |
 | 复杂 DXF parser/render | `.\.venv\Scripts\python.exe tools\check_complex_dxf_dataset.py` | 3 samples validated |
 | dxf-viewer parser 兼容 | `node tools\check_dxf_viewer_dataset.mjs` | 3 samples parsed |
 | 健康检查 | `.\deploy\test-health.ps1` | backend、OpenAPI、CAD Worker、capabilities、frontend 均 OK |
@@ -47,15 +48,19 @@
 
 最新本地工件位于 `.run/`：
 
+- `.run/mvp-acceptance/mvp-acceptance-20260611-172644.json`
+- `.run/mvp-acceptance/mvp-acceptance-20260611-172644.md`
 - `.run/release-preflight.json`
-- `.run/demo-walkthrough-20260611-162007.md`
+- `.run/demo-walkthrough-20260611-172721.md`
 - `.run/dxf-viewer-webgl-smoke.json`
 - `.run/dxf-viewer-webgl-smoke.png`
 - `.run/dxf-viewer-issue-focus-smoke.json`
 - `.run/dxf-viewer-issue-focus-smoke.png`
-- `.run/task-retry-e2e/task-retry-e2e-20260611-164751.md`
+- `.run/task-retry-e2e/task-retry-e2e-20260611-172735.md`
 
 其中 `tools/check_mvp_acceptance.py` 会检查 release preflight、demo walkthrough、正式 WebGL 预览 smoke 和问题聚焦 smoke 是否存在且通过。
+
+`deploy/run-mvp-acceptance.ps1` 现作为本地 MVP 总门禁：默认自行启动并停止核心服务，按顺序执行 Golden E2E、完整业务走查、正式预览、问题聚焦、失败任务重试、release preflight 和工件总检。本次运行的 8 个步骤全部通过，仅保留“当前分支不是默认分支”的 1 条 release preflight 警告。该结果不替代 MinIO、Redis/Valkey、DM8、Docker Compose、真实 DWG、真实 YOLO/OCR 模型和生产性能的独立验收。
 
 最新 walkthrough 使用 `invalid_ship_section.dxf` 和 `valid_ship_section.dxf` 创建同一图纸的 V1/V2：两次审查任务均完成，V1 生成 6 个问题，问题整改经历开始整改、提交复核和关闭三个阶段；系统成功生成并下载审查报告，同时返回实体、图层、文字和风险提示组成的版本差异摘要。
 

@@ -549,7 +549,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-61
+63
   9
 $SURFTAB1
  70
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1797,7 +1797,7 @@ ACAD
   0
 APPID
   5
-5E
+60
 330
 3
 100
@@ -1811,7 +1811,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-5F
+61
 330
 3
 100
@@ -2071,7 +2071,7 @@ WELD_SYMBOL
   0
 BLOCK_RECORD
   5
-49
+4A
 330
 9
 100
@@ -2091,7 +2091,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-4E
+4F
 330
 9
 100
@@ -2305,7 +2305,7 @@ AcDbBlockBegin
   2
 WELD_SYMBOL
  70
-0
+2
  10
 0.0
  20
@@ -2389,6 +2389,36 @@ AcDbLine
  31
 0.0
   0
+ATTDEF
+  5
+3E
+330
+38
+100
+AcDbEntity
+  8
+S-HULL
+100
+AcDbText
+ 10
+5.0
+ 20
+2.0
+ 30
+0.0
+ 40
+2.0
+  1
+
+100
+AcDbAttributeDefinition
+  3
+
+  2
+WELD_CODE
+ 70
+0
+  0
 ENDBLK
   5
 3A
@@ -2403,9 +2433,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-4A
+4B
 330
-49
+4A
 100
 AcDbEntity
   8
@@ -2429,9 +2459,9 @@ AcDbBlockBegin
   0
 LINE
   5
-4C
+4D
 330
-49
+4A
 100
 AcDbEntity
   8
@@ -2453,9 +2483,9 @@ AcDbLine
   0
 LINE
   5
-4D
+4E
 330
-49
+4A
 100
 AcDbEntity
   8
@@ -2477,9 +2507,9 @@ AcDbLine
   0
 INSERT
   5
-52
+53
 330
-49
+4A
 100
 AcDbEntity
   8
@@ -2503,9 +2533,9 @@ _CLOSEDFILLED
   0
 INSERT
   5
-54
+55
 330
-49
+4A
 100
 AcDbEntity
   8
@@ -2527,9 +2557,9 @@ _CLOSEDFILLED
   0
 LINE
   5
-56
+57
 330
-49
+4A
 100
 AcDbEntity
   8
@@ -2551,9 +2581,9 @@ AcDbLine
   0
 LINE
   5
-57
+58
 330
-49
+4A
 100
 AcDbEntity
   8
@@ -2575,9 +2605,9 @@ AcDbLine
   0
 MTEXT
   5
-58
+59
 330
-49
+4A
 100
 AcDbEntity
   8
@@ -2599,9 +2629,9 @@ AcDbMText
   0
 POINT
   5
-59
+5A
 330
-49
+4A
 100
 AcDbEntity
   8
@@ -2617,9 +2647,9 @@ AcDbPoint
   0
 POINT
   5
-5A
+5B
 330
-49
+4A
 100
 AcDbEntity
   8
@@ -2635,9 +2665,9 @@ AcDbPoint
   0
 POINT
   5
-5B
+5C
 330
-49
+4A
 100
 AcDbEntity
   8
@@ -2653,9 +2683,9 @@ AcDbPoint
   0
 ENDBLK
   5
-4B
+4C
 330
-49
+4A
 100
 AcDbEntity
   8
@@ -2665,9 +2695,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-4F
+50
 330
-4E
+4F
 100
 AcDbEntity
   8
@@ -2691,9 +2721,9 @@ _CLOSEDFILLED
   0
 SOLID
   5
-51
+52
 330
-4E
+4F
 100
 AcDbEntity
   8
@@ -2731,9 +2761,9 @@ AcDbTrace
   0
 ENDBLK
   5
-50
+51
 330
-4E
+4F
 100
 AcDbEntity
   8
@@ -2749,7 +2779,7 @@ ENTITIES
   0
 INSERT
   5
-3E
+3F
 330
 17
 100
@@ -2771,7 +2801,7 @@ TITLE_BLOCK
   0
 ATTRIB
   5
-40
+41
 330
 17
 100
@@ -2799,7 +2829,7 @@ DRAWING_NO
   0
 ATTRIB
   5
-41
+42
 330
 17
 100
@@ -2827,9 +2857,9 @@ REVISION
   0
 SEQEND
   5
-3F
+40
 330
-3E
+3F
 100
 AcDbEntity
   8
@@ -2837,7 +2867,7 @@ TITLE
   0
 TEXT
   5
-42
+43
 330
 17
 100
@@ -2867,7 +2897,7 @@ AcDbText
   0
 LINE
   5
-43
+44
 330
 17
 100
@@ -2891,7 +2921,7 @@ AcDbLine
   0
 LINE
   5
-44
+45
 330
 17
 100
@@ -2915,7 +2945,7 @@ AcDbLine
   0
 CIRCLE
   5
-45
+46
 330
 17
 100
@@ -2935,7 +2965,7 @@ AcDbCircle
   0
 TEXT
   5
-46
+47
 330
 17
 100
@@ -2965,7 +2995,7 @@ AcDbText
   0
 TEXT
   5
-47
+48
 330
 17
 100
@@ -2995,7 +3025,7 @@ AcDbText
   0
 DIMENSION
   5
-48
+49
 330
 17
 100
@@ -3049,7 +3079,7 @@ AcDbRotatedDimension
   0
 INSERT
   5
-5C
+5D
 330
 17
 100
@@ -3058,6 +3088,8 @@ AcDbEntity
 S-HULL
 100
 AcDbBlockReference
+ 66
+1
   2
 WELD_SYMBOL
  10
@@ -3066,6 +3098,44 @@ WELD_SYMBOL
 28.0
  30
 0.0
+  0
+ATTRIB
+  5
+5F
+330
+17
+100
+AcDbEntity
+  8
+S-HULL
+100
+AcDbText
+ 10
+77.0
+ 20
+30.0
+ 30
+0.0
+ 40
+2.0
+  1
+FW-6
+100
+AcDbAttribute
+  2
+WELD_CODE
+ 70
+0
+  0
+SEQEND
+  5
+5E
+330
+5D
+100
+AcDbEntity
+  8
+S-HULL
   0
 ENDSEC
   0
@@ -4057,7 +4127,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-60
+62
   0
 DICTIONARYVAR
   5
@@ -4073,7 +4143,7 @@ DictionaryVariables
   0
 DICTIONARYVAR
   5
-60
+62
 330
 2D
 100

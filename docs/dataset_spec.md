@@ -237,9 +237,12 @@ Current deterministic rule coverage:
 - `DIMENSION_LAYER_STANDARD`: dimensions placed outside `DIM-*` layers.
 - `TEXT_LAYER_STANDARD`: `TEXT` or `MTEXT` annotations placed outside `TEXT-*`, `TITLE`, `DIM-*`, or `A-*` layers.
 - `SYMBOL_LAYER_STANDARD`: welding, section, revision, or other identifiable symbol block references placed outside `SYM-*` layers.
+- `WELD_SYMBOL_CODE_REQUIRED`: one or more `WELD_SYMBOL` block references exist, but the drawing version contains no populated `WELD_CODE` attribute evidence.
 - `PENETRATION_REINFORCEMENT_REQUIRED`: pipe or bulkhead penetration evidence exists without parsed `REINF-*` reinforcement evidence.
 - `OCR_PLACEHOLDER_TEXT`: OCR text evidence contains unfinished placeholders such as `TBD`, `TODO`, `XXX`, `待定`, or `未定`.
 - `YOLO_TITLE_BLOCK_CAD_MISSING`: YOLO detects a visual title block while CAD structured parsing does not extract a title block.
+
+The current parsed entity contract records the block name on `ATTRIB` entities but does not retain the parent `INSERT` handle. Therefore `WELD_SYMBOL_CODE_REQUIRED` is deliberately version-scoped: it reports missing weld-code evidence only when the version has weld symbols and no populated `WELD_CODE` at all. Per-symbol completeness requires a future parser contract extension that preserves the parent block-reference handle.
 
 ## YOLOv8 Dataset
 

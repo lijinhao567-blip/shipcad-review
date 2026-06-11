@@ -397,6 +397,45 @@
     }
   },
   {
+    "id": "weld_symbol_missing_code",
+    "file": "cases/weld_symbol_missing_code.dxf",
+    "format": "dxf",
+    "drawingNo": "GOLDEN-WELD_SYMBOL_MISSING_CODE",
+    "title": "Weld Symbol Missing Code",
+    "versionNo": "V1",
+    "expectedRuleCodes": [
+      "WELD_SYMBOL_CODE_REQUIRED"
+    ],
+    "expectedIssueCount": 1,
+    "allowUnexpectedRuleCodes": false,
+    "parserExpectations": {
+      "minEntityCount": 7,
+      "requiredLayers": [
+        "TITLE",
+        "S-HULL",
+        "SYM-WELD",
+        "DIM-MAIN",
+        "TEXT-NOTE"
+      ],
+      "requiredBlocks": [
+        "TITLE_BLOCK",
+        "WELD_SYMBOL"
+      ],
+      "requiredEntityTypes": [
+        "INSERT",
+        "DIMENSION",
+        "ATTRIB"
+      ]
+    },
+    "description": "Contains a WELD_SYMBOL block reference but no populated WELD_CODE attribute evidence.",
+    "expectedEvidence": {
+      "WELD_SYMBOL_CODE_REQUIRED": {
+        "layerName": "SYM-WELD",
+        "requireEntityRef": true
+      }
+    }
+  },
+  {
     "id": "penetration_missing_reinforcement",
     "file": "cases/penetration_missing_reinforcement.dxf",
     "format": "dxf",

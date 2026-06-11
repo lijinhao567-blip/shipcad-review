@@ -106,6 +106,10 @@ public class DataInitializer {
                 "项目内部审查依据：焊接符号、剖面标记和修订标记等符号块应使用专用符号图层，避免与结构实体混放而影响符号提取、审查定位和版本对比。",
                 "MVP_INTERNAL_RULE_BASIS", "symbol,weld,section,layer",
                 "将焊接符号、剖面标记等符号块移动到 SYM-* 专用图层，并保持块命名可识别。");
+        addClauseIfMissing("BASIS_WELD_SYMBOL_TRACEABILITY", "焊接符号可追溯性审查依据",
+                "项目内部审查依据：焊接符号应保留可解析的焊接类型或工艺编码，使审查问题、整改记录和后续知识规则能够追溯到明确的焊接表达。",
+                "MVP_INTERNAL_RULE_BASIS", "symbol,weld,attribute,traceability",
+                "在 WELD_SYMBOL 块中保留 WELD_CODE 属性，并填写可追溯的焊接类型或工艺编码。");
         addClauseIfMissing("BASIS_VISUAL_CAD_CROSS_CHECK", "视觉证据与CAD解析交叉校验依据",
                 "项目内部审查依据：视觉识别与CAD结构化解析结果不一致时，应暴露为复核提示，避免单一证据源遗漏标题栏、符号或关键标注。",
                 "MVP_INTERNAL_RULE_BASIS", "vision,cad,cross-check",
@@ -128,6 +132,7 @@ public class DataInitializer {
         addRuleIfMissing("DIMENSION_LAYER_STANDARD", "尺寸标注图层规范检查", "检查尺寸标注是否位于 DIM-* 图层。", Severity.MEDIUM, "BASIS_DIMENSION_EVIDENCE");
         addRuleIfMissing("TEXT_LAYER_STANDARD", "文字标注图层规范检查", "检查说明文字和批注文字是否位于文字或标注图层。", Severity.MEDIUM, "BASIS_TEXT_LAYER_STANDARD");
         addRuleIfMissing("SYMBOL_LAYER_STANDARD", "符号块图层规范检查", "检查焊接符号、剖面标记等符号块是否位于 SYM-* 图层。", Severity.MEDIUM, "BASIS_SYMBOL_LAYER_STANDARD");
+        addRuleIfMissing("WELD_SYMBOL_CODE_REQUIRED", "焊接符号编码完整性检查", "检查 WELD_SYMBOL 块是否具有非空的 WELD_CODE 属性证据。", Severity.MEDIUM, "BASIS_WELD_SYMBOL_TRACEABILITY");
         addRuleIfMissing("OCR_PLACEHOLDER_TEXT", "OCR占位文本检查", "检查OCR文字证据中是否存在 TBD、待定、XXX 等未完成标注。", Severity.MEDIUM, "BASIS_OCR_TEXT_EVIDENCE");
         addRuleIfMissing("YOLO_TITLE_BLOCK_CAD_MISSING", "视觉标题栏与CAD解析交叉校验", "检查YOLO识别到标题栏但CAD解析未提取标题栏块的证据冲突。", Severity.MEDIUM, "BASIS_VISUAL_CAD_CROSS_CHECK");
         addRuleIfMissing("PENETRATION_REINFORCEMENT_REQUIRED", "管路穿舱开孔加强证据检查", "检查管路/舱壁开孔是否具有加强圈或补强板CAD证据。", Severity.HIGH, "BASIS_PENETRATION_REINFORCEMENT");

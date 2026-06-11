@@ -335,6 +335,69 @@ class RuleEngineTest {
     }
 
     @Test
+    void flagsWeldSymbolsWhenNoWeldCodeEvidenceExists() {
+        DrawingVersion version = version("version_weld_code", "V1");
+        ParsedEntity weldSymbol = entity("entity_weld_symbol", "INSERT", "SYM-WELD", "", "WELD_SYMBOL", "{}");
+        WorkerSummary summary = summary(
+                7,
+                Map.of("INSERT", 2, "ATTRIB", 2, "DIMENSION", 1, "LINE", 2),
+                List.of("TITLE", "S-HULL", "SYM-WELD", "DIM-MAIN"),
+                List.of("TITLE_BLOCK", "WELD_SYMBOL")
+        );
+
+        List<ReviewIssue> issues = new RuleEngine().run(
+                "task_weld_code",
+                version,
+                summary,
+                List.of(attribute("entity_drawing_no", "DRAWING_NO", "A22-001"), attribute("entity_revision", "REVISION", "V1"), weldSymbol),
+                List.of(rule("WELD_SYMBOL_CODE_REQUIRED", Severity.MEDIUM))
+        );
+
+        assertThat(issues).singleElement().satisfies(issue -> {
+            assertThat(issue.ruleCode).isEqualTo("WELD_SYMBOL_CODE_REQUIRED");
+            assertThat(issue.layerName).isEqualTo("SYM-WELD");
+            assertThat(issue.entityRef).isEqualTo("entity_weld_symbol");
+            assertThat(issue.evidences).extracting(evidence -> evidence.evidenceType)
+                    .contains(EvidenceType.CAD_ENTITY, EvidenceType.RULE_RESULT);
+        });
+    }
+
+    @Test
+    void acceptsWeldSymbolsWhenWeldCodeEvidenceExists() {
+        DrawingVersion version = version("version_weld_code_clean", "V1");
+        ParsedEntity weldSymbol = entity("entity_weld_symbol", "INSERT", "SYM-WELD", "", "WELD_SYMBOL", "{}");
+        ParsedEntity weldCode = entity(
+                "entity_weld_code",
+                "ATTRIB",
+                "SYM-WELD",
+                "FW-6",
+                "WELD_SYMBOL",
+                "{\"geometry\":{\"tag\":\"WELD_CODE\"}}"
+        );
+        WorkerSummary summary = summary(
+                8,
+                Map.of("INSERT", 2, "ATTRIB", 3, "DIMENSION", 1, "LINE", 2),
+                List.of("TITLE", "S-HULL", "SYM-WELD", "DIM-MAIN"),
+                List.of("TITLE_BLOCK", "WELD_SYMBOL")
+        );
+
+        List<ReviewIssue> issues = new RuleEngine().run(
+                "task_weld_code_clean",
+                version,
+                summary,
+                List.of(
+                        attribute("entity_drawing_no", "DRAWING_NO", "A22-001"),
+                        attribute("entity_revision", "REVISION", "V1"),
+                        weldSymbol,
+                        weldCode
+                ),
+                List.of(rule("WELD_SYMBOL_CODE_REQUIRED", Severity.MEDIUM))
+        );
+
+        assertThat(issues).isEmpty();
+    }
+
+    @Test
     void detectsPipePenetrationsWithoutReinforcementEvidence() {
         DrawingVersion version = version("version_penetration", "V1");
         ParsedEntity penetration = entity("entity_penetration", "CIRCLE", "PIPE-PENETRATION", "", "", "{}");

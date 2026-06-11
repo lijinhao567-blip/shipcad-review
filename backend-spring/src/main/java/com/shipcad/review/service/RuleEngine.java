@@ -86,6 +86,7 @@ public class RuleEngine {
         easyRules.register(new DimensionLayerRule());
         easyRules.register(new TextLayerRule());
         easyRules.register(new SymbolLayerRule());
+        easyRules.register(new WeldSymbolCodeRule());
         easyRules.register(new OcrPlaceholderTextRule());
         easyRules.register(new YoloTitleBlockCrossCheckRule());
         easyRules.register(new PenetrationReinforcementRule());
@@ -732,7 +733,47 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "OCR占位文本检查", priority = 14)
+    @Rule(name = "焊接符号编码完整性检查", priority = 14)
+    public static class WeldSymbolCodeRule extends BaseReviewRule {
+        @Condition
+        public boolean when(Facts facts) {
+            return enabled(facts, "WELD_SYMBOL_CODE_REQUIRED")
+                    && !weldSymbols(facts).isEmpty()
+                    && !hasWeldCodeEvidence(facts);
+        }
+
+        @Action
+        public void then(Facts facts) {
+            weldSymbols(facts).forEach(entity ->
+                    add(facts, "WELD_SYMBOL_CODE_REQUIRED", "焊接符号缺少焊接编码",
+                            "检测到 WELD_SYMBOL 块，但当前图纸版本未解析到 WELD_CODE 属性证据。",
+                            entity.layerName, entity.id,
+                            "请在焊接符号块中补充 WELD_CODE 属性，并填写可追溯的焊接类型或工艺编码。")
+            );
+        }
+
+        private List<ParsedEntity> weldSymbols(Facts facts) {
+            return context(facts).entities().stream()
+                    .filter(entity -> isType(entity, "INSERT"))
+                    .filter(entity -> {
+                        String blockName = entity.blockName == null ? "" : entity.blockName.toUpperCase(Locale.ROOT);
+                        return blockName.contains("WELD_SYMBOL");
+                    })
+                    .toList();
+        }
+
+        private boolean hasWeldCodeEvidence(Facts facts) {
+            return context(facts).entities().stream()
+                    .filter(entity -> isType(entity, "ATTRIB"))
+                    .filter(entity -> {
+                        String blockName = entity.blockName == null ? "" : entity.blockName.toUpperCase(Locale.ROOT);
+                        return blockName.contains("WELD_SYMBOL");
+                    })
+                    .anyMatch(entity -> "WELD_CODE".equals(attributeTag(entity)) && entity.textValue != null && !entity.textValue.isBlank());
+        }
+    }
+
+    @Rule(name = "OCR占位文本检查", priority = 15)
     public static class OcrPlaceholderTextRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {
@@ -757,7 +798,7 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "YOLO标题栏与CAD结构化解析交叉校验", priority = 15)
+    @Rule(name = "YOLO标题栏与CAD结构化解析交叉校验", priority = 16)
     public static class YoloTitleBlockCrossCheckRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {
@@ -776,7 +817,7 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "管路穿舱开孔加强证据检查", priority = 16)
+    @Rule(name = "管路穿舱开孔加强证据检查", priority = 17)
     public static class PenetrationReinforcementRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {

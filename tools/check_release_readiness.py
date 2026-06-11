@@ -27,6 +27,7 @@ REQUIRED_FILES = [
     "datasets/vision/data.yaml",
     "datasets/vision/manifest.json",
     "datasets/external/manifest.json",
+    "datasets/external/dwg_manifest.json",
 ]
 PROHIBITED_SUFFIXES = {
     ".env",
@@ -210,6 +211,7 @@ def main() -> int:
     checks.append(run_python_check(repo, "tools/check_rule_golden_coverage.py"))
     checks.append(run_python_check(repo, "tools/check_complex_dxf_dataset.py"))
     checks.append(run_python_check(repo, "tools/check_external_dxf_candidates.py", "--manifest-only"))
+    checks.append(run_python_check(repo, "tools/check_external_dwg_candidates.py", "--manifest-only"))
     checks.append(
         run_python_check(repo, "tools/validate_vision_dataset.py")
     )

@@ -30,7 +30,7 @@ def convert_dwg_to_dxf(path: Path, output_dir: Path) -> Path:
         )
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    command = [executable, "--overwrite", "--minimal", str(path)]
+    command = [executable, "--overwrite", str(path)]
     result = subprocess.run(command, cwd=output_dir, capture_output=True, text=True, check=False)
     if result.returncode != 0:
         detail = (result.stderr or result.stdout or "unknown LibreDWG error").strip()

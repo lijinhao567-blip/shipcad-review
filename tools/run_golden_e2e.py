@@ -47,6 +47,30 @@ class MockEvidenceProfile:
     ocr: dict[str, Any] = {"regions": [], "imageWidth": 640, "imageHeight": 480, "engine": "mock-ocr", "language": "eng"}
 
 
+def consume_http_request_body(handler: BaseHTTPRequestHandler) -> None:
+    transfer_encoding = (handler.headers.get("Transfer-Encoding") or "").lower()
+    if "chunked" in transfer_encoding:
+        while True:
+            size_line = handler.rfile.readline()
+            if not size_line:
+                return
+            size_text = size_line.split(b";", 1)[0].strip()
+            if not size_text:
+                continue
+            chunk_size = int(size_text, 16)
+            if chunk_size == 0:
+                while True:
+                    trailer_line = handler.rfile.readline()
+                    if trailer_line in {b"", b"\r\n", b"\n"}:
+                        return
+            handler.rfile.read(chunk_size)
+            handler.rfile.read(2)
+    else:
+        length = int(handler.headers.get("Content-Length") or 0)
+        if length:
+            handler.rfile.read(length)
+
+
 class MockVisionHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         if self.path.startswith("/health"):
@@ -68,9 +92,7 @@ class MockVisionHandler(BaseHTTPRequestHandler):
         return
 
     def consume_body(self) -> None:
-        length = int(self.headers.get("Content-Length") or 0)
-        if length:
-            self.rfile.read(length)
+        consume_http_request_body(self)
 
     def write_json(self, payload: dict[str, Any]) -> None:
         body = json.dumps(payload).encode("utf-8")
@@ -105,9 +127,7 @@ class MockOcrHandler(BaseHTTPRequestHandler):
         return
 
     def consume_body(self) -> None:
-        length = int(self.headers.get("Content-Length") or 0)
-        if length:
-            self.rfile.read(length)
+        consume_http_request_body(self)
 
     def write_json(self, payload: dict[str, Any]) -> None:
         body = json.dumps(payload).encode("utf-8")

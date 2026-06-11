@@ -1,0 +1,153 @@
+{
+  "datasetVersion": "0.1.0",
+  "storagePolicy": "Remote DWG files are not vendored. Validation downloads pinned copies into .run/external-dwg-candidates/.",
+  "tooling": {
+    "converter": "LibreDWG dwg2dxf",
+    "validatedVersion": "0.13.4",
+    "validatedReleaseDate": "2026-03-18",
+    "validatedCommit": "e3774bd4020fcfebb68150361db74b8b34d170fe",
+    "note": "These official LibreDWG regression files validate DWG decode, conversion and structured parsing. They are not rule-compliance ground truth and may contain layers disabled in the source drawing."
+  },
+  "samples": [
+    {
+      "id": "libredwg_example_2000",
+      "title": "LibreDWG Example R2000",
+      "description": "Official LibreDWG R2000 regression drawing used to validate full DWG-to-DXF conversion and structured parsing of blocks, dimensions, hatch and mixed entity types.",
+      "format": "dwg",
+      "cacheFile": "libredwg_example_2000.dwg",
+      "sourceRepository": "https://github.com/LibreDWG/libredwg",
+      "sourcePath": "test/test-data/example_2000.dwg",
+      "sourceCommit": "e3774bd4020fcfebb68150361db74b8b34d170fe",
+      "sourceUrl": "https://raw.githubusercontent.com/LibreDWG/libredwg/e3774bd4020fcfebb68150361db74b8b34d170fe/test/test-data/example_2000.dwg",
+      "sourcePage": "https://github.com/LibreDWG/libredwg/blob/e3774bd4020fcfebb68150361db74b8b34d170fe/test/test-data/example_2000.dwg",
+      "license": "GPL-3.0-or-later",
+      "licenseUrl": "https://github.com/LibreDWG/libredwg/blob/e3774bd4020fcfebb68150361db74b8b34d170fe/COPYING",
+      "attribution": "Official LibreDWG regression data, GNU GPL-3.0-or-later. The cached validation copy is unmodified and not vendored.",
+      "repositoryInclusion": "remote-cache-only",
+      "sha256": "34574244d7556d1ef7b437443d9b3d1ad8662e1c669c42d80cff6a8a19799be9",
+      "fileSize": 582572,
+      "parserExpectations": {
+        "minEntityCount": 60,
+        "requiredLayers": [
+          "Tavolo 2",
+          "Tavolo 3"
+        ],
+        "requiredEntityTypes": [
+          "LINE",
+          "LWPOLYLINE",
+          "ARC",
+          "INSERT",
+          "ATTRIB",
+          "DIMENSION",
+          "HATCH",
+          "TEXT",
+          "MTEXT"
+        ],
+        "minTypeCounts": {
+          "LINE": 8,
+          "LWPOLYLINE": 10,
+          "INSERT": 10,
+          "DIMENSION": 8
+        },
+        "requiredTexts": [
+          "teksto simpla",
+          "valoro"
+        ],
+        "bounds": {
+          "minWidth": 300000,
+          "minHeight": 900000
+        }
+      }
+    },
+    {
+      "id": "libredwg_example_2013",
+      "title": "LibreDWG Example R2013",
+      "description": "Official LibreDWG R2013 regression drawing used to validate modern DWG decode, conversion and structured parsing.",
+      "format": "dwg",
+      "cacheFile": "libredwg_example_2013.dwg",
+      "sourceRepository": "https://github.com/LibreDWG/libredwg",
+      "sourcePath": "test/test-data/example_2013.dwg",
+      "sourceCommit": "e3774bd4020fcfebb68150361db74b8b34d170fe",
+      "sourceUrl": "https://raw.githubusercontent.com/LibreDWG/libredwg/e3774bd4020fcfebb68150361db74b8b34d170fe/test/test-data/example_2013.dwg",
+      "sourcePage": "https://github.com/LibreDWG/libredwg/blob/e3774bd4020fcfebb68150361db74b8b34d170fe/test/test-data/example_2013.dwg",
+      "license": "GPL-3.0-or-later",
+      "licenseUrl": "https://github.com/LibreDWG/libredwg/blob/e3774bd4020fcfebb68150361db74b8b34d170fe/COPYING",
+      "attribution": "Official LibreDWG regression data, GNU GPL-3.0-or-later. The cached validation copy is unmodified and not vendored.",
+      "repositoryInclusion": "remote-cache-only",
+      "sha256": "ce80953e4881899cde8c42b97919feb2697259554ca54dc4005b19068a12c18f",
+      "fileSize": 146906,
+      "parserExpectations": {
+        "minEntityCount": 60,
+        "requiredLayers": [
+          "Tavolo 2",
+          "Tavolo 3"
+        ],
+        "requiredEntityTypes": [
+          "LINE",
+          "LWPOLYLINE",
+          "ARC",
+          "INSERT",
+          "ATTRIB",
+          "DIMENSION",
+          "HATCH",
+          "TEXT",
+          "MTEXT"
+        ],
+        "minTypeCounts": {
+          "LINE": 8,
+          "LWPOLYLINE": 10,
+          "INSERT": 10,
+          "DIMENSION": 8
+        },
+        "requiredTexts": [
+          "teksto simpla",
+          "valoro"
+        ],
+        "bounds": {
+          "minWidth": 300000,
+          "minHeight": 900000
+        }
+      }
+    },
+    {
+      "id": "libredwg_sample_2018",
+      "title": "LibreDWG Sample R2018",
+      "description": "Official small LibreDWG R2018 sample used as a lightweight latest-version DWG smoke candidate.",
+      "format": "dwg",
+      "cacheFile": "libredwg_sample_2018.dwg",
+      "sourceRepository": "https://github.com/LibreDWG/libredwg",
+      "sourcePath": "test/test-data/sample_2018.dwg",
+      "sourceCommit": "e3774bd4020fcfebb68150361db74b8b34d170fe",
+      "sourceUrl": "https://raw.githubusercontent.com/LibreDWG/libredwg/e3774bd4020fcfebb68150361db74b8b34d170fe/test/test-data/sample_2018.dwg",
+      "sourcePage": "https://github.com/LibreDWG/libredwg/blob/e3774bd4020fcfebb68150361db74b8b34d170fe/test/test-data/sample_2018.dwg",
+      "license": "GPL-3.0-or-later",
+      "licenseUrl": "https://github.com/LibreDWG/libredwg/blob/e3774bd4020fcfebb68150361db74b8b34d170fe/COPYING",
+      "attribution": "Official LibreDWG regression data, GNU GPL-3.0-or-later. The cached validation copy is unmodified and not vendored.",
+      "repositoryInclusion": "remote-cache-only",
+      "sha256": "cbbac87415e5fc90ab8b0fad2df7cdbf6dda55907c7bf58694a7606d008ad4ef",
+      "fileSize": 19848,
+      "parserExpectations": {
+        "minEntityCount": 6,
+        "requiredLayers": [
+          "Tavolo 1"
+        ],
+        "requiredEntityTypes": [
+          "LINE",
+          "LWPOLYLINE",
+          "CIRCLE",
+          "TEXT"
+        ],
+        "minTypeCounts": {
+          "LINE": 3
+        },
+        "requiredTexts": [
+          "teksto simpla"
+        ],
+        "bounds": {
+          "minWidth": 200,
+          "minHeight": 200
+        }
+      }
+    }
+  ]
+}

@@ -160,9 +160,9 @@ Issue focus smoke command:
 
 This command uploads `datasets/rules/cases/invalid_layer_name.dxf`, creates a real review task, waits for the generated `LAYER_NAME_STANDARD` issue, clicks the issue card in the Vue "问题闭环" view, and verifies that the official `dxf-viewer` WebGL canvas gains a red selected-issue highlight. It proves that rule evidence can drive preview positioning; it is not a model-accuracy benchmark.
 
-## External DXF Candidate Registry
+## External CAD Candidate Registry
 
-`datasets/external/manifest.json` records real open-source DXF candidates without vendoring the third-party files. Every entry must include:
+`datasets/external/manifest.json` records real open-source DXF candidates without vendoring the third-party files. `datasets/external/dwg_manifest.json` records pinned official LibreDWG DWG regression files without vendoring DWG binaries. Every entry must include:
 
 - immutable source URL pinned to a 40-character Git commit
 - source repository, source path, and human-readable source page
@@ -183,9 +183,13 @@ Commands:
 
 # Validate the cached copies with the official dxf-viewer parser.
 node tools\check_external_dxf_viewer_candidates.mjs
+
+# Validate pinned official DWG candidates through LibreDWG dwg2dxf and CAD structured parsing.
+.\.venv\Scripts\python.exe tools\check_external_dwg_candidates.py --manifest-only
+.\.venv\Scripts\python.exe tools\check_external_dwg_candidates.py
 ```
 
-The external candidates are compatibility inputs, not rule ground truth. A drawing from an open repository cannot be labeled compliant or non-compliant without a separate reviewed rule annotation. Files under CC BY-SA must preserve attribution and share-alike obligations if they are ever redistributed; the default project policy therefore keeps them as pinned remote cache entries.
+The external candidates are compatibility inputs, not rule ground truth. A drawing from an open repository cannot be labeled compliant or non-compliant without a separate reviewed rule annotation. Files under CC BY-SA or GPL must preserve their license obligations if they are ever redistributed; the default project policy therefore keeps them as pinned remote cache entries. The official LibreDWG DWG samples validate decode, conversion and structured parsing; they do not guarantee visible default-layer rendering because some source layers are intentionally disabled.
 
 For `datasets/rules/expected.json`, parser expectations use these machine-checkable keys:
 

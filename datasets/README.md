@@ -27,25 +27,27 @@ node tools\check_dxf_viewer_dataset.mjs
 
 `check_complex_dxf_dataset.py` 会用 CAD Worker parser 和 renderer 校验结构化解析、HATCH bounds、PNG 渲染和非空图像。`check_dxf_viewer_dataset.mjs` 会用 `dxf-viewer` 自带 parser 校验正式预览链路可接受这些 DXF；WebGL 预览 smoke 仍需在本地浏览器或演示环境中确认。
 
-## External DXF Candidates
+## External CAD Candidates
 
-真实开源 DXF 候选清单位于：
+真实开源 DXF/DWG 候选清单位于：
 
 ```text
 datasets/
   external/
     manifest.json
+    dwg_manifest.json
     README.md
 ```
 
-仓库只保存来源、固定 Git commit、许可证、署名、SHA-256、文件大小和验收期望，不直接提交第三方 DXF。本地验证会下载到 `.run/external-dxf-candidates/`：
+仓库只保存来源、固定 Git commit、许可证、署名、SHA-256、文件大小和验收期望，不直接提交第三方 DXF/DWG。本地验证会下载到 `.run/`：
 
 ```powershell
 .\.venv\Scripts\python.exe tools\check_external_dxf_candidates.py
 node tools\check_external_dxf_viewer_candidates.mjs
+.\.venv\Scripts\python.exe tools\check_external_dwg_candidates.py
 ```
 
-当前候选包括 Baby AUV 复杂机械图（CC BY-SA 4.0）和 RC boat tunnel hull（MIT）。它们用于真实文件兼容性、性能和预览回归，不是船级社规则合规真值。
+当前 DXF 候选包括 Baby AUV 复杂机械图（CC BY-SA 4.0）和 RC boat tunnel hull（MIT）。DWG 候选包括 LibreDWG 官方 R2000/R2013/R2018 回归文件（GPL-3.0-or-later，远程缓存）。它们用于真实文件兼容性、性能和预览/解析回归，不是船级社规则合规真值。
 
 ## Rule Golden Dataset
 

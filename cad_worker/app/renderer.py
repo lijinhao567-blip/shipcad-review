@@ -23,6 +23,7 @@ def render_dxf_to_png(path: Path, output_path: Path, width: int = 1600, height: 
         import matplotlib.pyplot as plt
         from ezdxf.addons.drawing import Frontend, RenderContext
         from ezdxf.addons.drawing.matplotlib import MatplotlibBackend
+        from ezdxf.addons.drawing.properties import LayoutProperties
     except ImportError as exc:
         raise DxfRenderUnavailable("DXF rendering requires matplotlib. Install cad_worker requirements.") from exc
 
@@ -41,8 +42,14 @@ def render_dxf_to_png(path: Path, output_path: Path, width: int = 1600, height: 
 
     try:
         context = RenderContext(doc)
+        layout_properties = LayoutProperties.from_layout(modelspace)
+        layout_properties.set_colors("#ffffff")
         backend = MatplotlibBackend(ax)
-        Frontend(context, backend).draw_layout(modelspace, finalize=True)
+        Frontend(context, backend).draw_layout(
+            modelspace,
+            finalize=True,
+            layout_properties=layout_properties,
+        )
         x_min, x_max = ax.get_xlim()
         y_min, y_max = ax.get_ylim()
         fig.savefig(output_path, dpi=dpi, facecolor="white", edgecolor="white")

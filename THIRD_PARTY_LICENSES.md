@@ -59,12 +59,13 @@ This project is licensed under GNU AGPL-3.0. Third-party dependencies keep their
 
 ## External Dataset Candidates
 
-The following DXF files are referenced by immutable URLs in `datasets/external/manifest.json` but are not distributed in this repository. Validation downloads them only into the ignored `.run/` cache.
+The following CAD files are referenced by immutable URLs in `datasets/external/manifest.json` and `datasets/external/dwg_manifest.json` but are not distributed in this repository. Validation downloads them only into the ignored `.run/` cache.
 
 | Candidate | Purpose | License Notes |
 |---|---|---|
 | Baby AUV `mech/baby.dxf` | Dense real-world CAD parser and preview compatibility candidate | CC-BY-SA-4.0; attribution and share-alike obligations apply if redistributed |
 | rc_boat_hull `dxf/03__tunnel_hull.dxf` | Small real-world hull profile compatibility candidate | MIT; retain copyright and permission notice if redistributed |
+| LibreDWG `test/test-data/*.dwg` | Official DWG decode/conversion regression candidates | GPL-3.0-or-later; remote-cache-only, do not vendor without explicit release review |
 
 ## Repository Policy
 

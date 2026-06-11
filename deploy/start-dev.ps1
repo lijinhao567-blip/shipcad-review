@@ -137,7 +137,12 @@ if ($WithVision) {
 if ($WithOcr) {
     $processes += Start-ManagedProcess "ocr-worker" $python @("-m", "uvicorn", "ocr_worker.app.main:app", "--host", "127.0.0.1", "--port", "$OcrPort") $root $OcrPort "http://127.0.0.1:$OcrPort"
 }
-$processes += Start-ManagedProcess "backend" $maven @("-f", "backend-spring\pom.xml", "spring-boot:run") $root $BackendPort "http://127.0.0.1:$BackendPort"
+$processes += Start-ManagedProcess "backend" $maven @(
+    "-f",
+    "backend-spring\pom.xml",
+    "spring-boot:run",
+    "-Dspring-boot.run.arguments=--server.port=$BackendPort"
+) $root $BackendPort "http://127.0.0.1:$BackendPort"
 if (-not $NoFrontend) {
     $npm = "npm.cmd"
     $processes += Start-ManagedProcess "frontend" $npm @("run", "dev", "--", "--host", "127.0.0.1", "--port", "$FrontendPort") (Join-Path $root "frontend-vue") $FrontendPort "http://127.0.0.1:$FrontendPort"

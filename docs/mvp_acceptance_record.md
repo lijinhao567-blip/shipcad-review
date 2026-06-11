@@ -29,19 +29,22 @@
 | 类别 | 命令或脚本 | 结果 |
 | --- | --- | --- |
 | 一键 MVP 验收 | `.\deploy\run-mvp-acceptance.ps1 -WaitSeconds 240` | 8/8 steps passed；75.86 秒；结束后服务自动清理 |
-| CAD Worker 单元测试 | `.\.venv\Scripts\python.exe -m pytest cad_worker\tests -q` | 15 passed |
+| CAD Worker 单元测试 | `.\.venv\Scripts\python.exe -m pytest cad_worker\tests -q` | 17 passed |
 | 后端测试 | `.\.tools\maven\bin\mvn.cmd -f backend-spring\pom.xml test -q` | 通过 |
 | 前端构建 | `npm run build` | 通过；存在大 chunk 警告 |
-| 工具测试 | `.\.venv\Scripts\python.exe -m pytest tools\tests -q` | 21 passed |
+| 工具测试 | `.\.venv\Scripts\python.exe -m pytest tools\tests -q` | 26 passed |
 | 复杂 DXF parser/render | `.\.venv\Scripts\python.exe tools\check_complex_dxf_dataset.py` | 3 samples validated |
 | dxf-viewer parser 兼容 | `node tools\check_dxf_viewer_dataset.mjs` | 3 samples parsed |
+| 外部 DXF 候选 | `.\.venv\Scripts\python.exe tools\check_external_dxf_candidates.py --refresh` 和 `node tools\check_external_dxf_viewer_candidates.mjs` | 2 samples validated；Baby AUV 与 RC boat hull 均完成解析、渲染和 parser 兼容检查 |
+| 外部 DWG 候选 | `.\.venv\Scripts\python.exe tools\check_external_dwg_candidates.py --refresh` | 3 official LibreDWG samples validated；覆盖 DWG 解码、`dwg2dxf` 转换和结构化解析 |
 | 健康检查 | `.\deploy\test-health.ps1` | backend、OpenAPI、CAD Worker、capabilities、frontend 均 OK |
 | Golden E2E | `.\deploy\run-demo.ps1 -VisionPort 9110 -OcrPort 9220` | 14/14 cases passed |
 | 失败任务重试 E2E | `.\deploy\run-task-retry-e2e.ps1 -PollSeconds 60` | 通过；原任务、PARSE 步骤和重试任务均返回脱敏 `CAD_DXF_INVALID` |
 | 演示走查 | `.\deploy\run-demo-walkthrough.ps1` | 通过；两版审查任务均 FINISHED，6 个问题，3 条整改记录，报告与版本对比均生成 |
+| DWG 演示走查 | `.\deploy\run-demo-walkthrough.ps1 -Sample '.run\external-dwg-candidates\sample_2018.dwg' -RightSample '.run\external-dwg-candidates\example_2013.dwg'` | 通过；两版 DWG 均经 LibreDWG 进入审查链路，3 个问题，3 条整改记录，报告和版本对比均生成 |
 | 正式预览 smoke | `.\deploy\run-dxf-viewer-smoke.ps1 -ReuseRunning -WaitSeconds 240 -BrowserDebugPort 9345` | 通过；13 layers，nonWhiteRatio=0.171807 |
 | 问题聚焦 smoke | `.\deploy\run-dxf-issue-focus-smoke.ps1 -ReuseRunning -WaitSeconds 240 -BrowserDebugPort 9346` | 通过；rule=LAYER_NAME_STANDARD，redIncrease=5308 |
-| Release preflight | `.\.venv\Scripts\python.exe tools\check_release_readiness.py` | ready=true；14 checks，1 warning |
+| Release preflight | `.\.venv\Scripts\python.exe tools\check_release_readiness.py` | ready=true；15 checks，1 warning |
 | MVP 工件检查 | `.\.venv\Scripts\python.exe tools\check_mvp_acceptance.py` | 4/4 checks passed |
 
 ## 验收工件
@@ -94,6 +97,16 @@
 - Spring `CadWorkerClient` 只保存错误码和安全说明；非 JSON 或旧格式响应降级为仅包含 HTTP 状态的 `CAD_WORKER_ERROR`。
 - 任务重试 E2E 已证明原任务、PARSE 失败步骤和重试任务均记录 `CAD_DXF_INVALID: DXF 文件结构无效或已损坏`，未出现临时路径。
 
+本轮 DWG 基线也完成了加固：
+
+- LibreDWG 0.13.4 官方 Windows 包已下载到 `.tools/downloads/libredwg-0.13.4/` 并校验 SHA-256，解压后的运行路径为 `.tools/libredwg-0.13.4/`。
+- `cad_worker/app/dwg_adapter.py` 不再使用 `dwg2dxf --minimal`，避免转换后丢失仍被 `INSERT` 引用的块定义。
+- `cad_worker/app/renderer.py` 显式按白色背景设置 DXF 布局颜色，避免 ACI 7 实体在白底渲染中变成不可见白线。
+- `deploy/start-dev.ps1` 现在会把 `-BackendPort` 显式传给 Spring Boot，避免脚本指定端口但后端仍启动在默认 8080。
+- `datasets/external/dwg_manifest.json` 和 `tools/check_external_dwg_candidates.py` 固化官方 LibreDWG DWG 样例的来源、许可证、SHA-256 和解析期望。
+
+本轮一键验收复跑时还暴露了 mock Vision/OCR Worker 的稳定性问题：Java `RestClient` 上传渲染 PNG 时可能使用 chunked multipart body，旧 mock handler 只消费 `Content-Length`，在 Windows 下会偶发连接重置。现已让 `tools/run_golden_e2e.py` 和 `tools/run_multimodal_evidence_e2e.py` 的 mock worker 完整消费 chunked 请求体，并用 `tools/tests/test_mock_worker_body_consumption.py` 固化回归。
+
 ## 可演示功能范围
 
 - 登录与角色权限。
@@ -119,6 +132,12 @@
 
 这些样例用于验证解析、渲染和正式预览兼容性，不作为规则合规/违规真值。
 
+外部 CAD 候选采用“只记录元数据，不提交第三方图纸文件”的方式管理：
+
+- `datasets/external/manifest.json` 当前记录 2 个开源 DXF 候选，覆盖较复杂图层、实体类型和 `dxf-viewer` parser 兼容。
+- `datasets/external/dwg_manifest.json` 当前记录 3 个官方 LibreDWG DWG 回归文件，覆盖 DWG 解码、`dwg2dxf` 转换和结构化解析。
+- 这组外部样例是兼容性回归输入，不是“合规/违规”标注数据；规则真值仍以 `datasets/rules/expected.json` 为准。
+
 当前规则 golden dataset 已扩展到 14 个样例，新增 `penetration_missing_reinforcement.dxf` 用于验证 `PENETRATION_REINFORCEMENT_REQUIRED`。该规则基于 CAD 结构化证据判断：存在 `PIPE-PENETRATION` 开孔实体且缺少 `REINF-*` 或 doubler 加强实体时，生成可定位的 CAD 实体问题。
 
 ## 不能承诺的范围
@@ -127,7 +146,7 @@
 - 当前 Vision/OCR 自动 E2E 使用 deterministic mock worker 验证编排，不验证真实模型准确率。
 - 当前规则库不是完整船级社规范库。
 - 未完成百兆级图纸、多人高并发、备份恢复和高可用压测。
-- DWG 能力受 LibreDWG 安装状态和 DWG 文件版本影响。
+- DWG 能力受 LibreDWG 安装状态和 DWG 文件版本影响；官方 LibreDWG 回归样例中的关闭图层不用于承诺非空视觉预览覆盖。
 - GitHub 发布、Release、CodeQL 托管结果、Dependency Review 和线上安全状态仍是发布阶段事项。
 
 ## 下一步

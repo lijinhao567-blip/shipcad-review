@@ -203,6 +203,13 @@ node tools\check_dxf_viewer_dataset.mjs
 node tools\check_external_dxf_viewer_candidates.mjs
 ```
 
+真实开源 DWG 候选只在 `datasets/external/dwg_manifest.json` 中记录，不直接进入仓库。以下命令会下载固定 LibreDWG commit 的官方回归 DWG 到 `.run/external-dwg-candidates/`，通过 LibreDWG `dwg2dxf` 转换后复用 CAD Worker 结构化解析链路。该验证用于证明 DWG 解码、转换和解析兼容性，不代表所有 DWG 版本、关闭图层可视化或船级社规范合规性：
+
+```powershell
+.\.venv\Scripts\python.exe tools\check_external_dwg_candidates.py --manifest-only
+.\.venv\Scripts\python.exe tools\check_external_dwg_candidates.py
+```
+
 Golden dataset 端到端验收需要后端和 CAD Worker 已启动。`tools/run_golden_e2e.py` 会按 `datasets/rules/expected.json` 逐个上传合成 DXF，校验问题数量、规则代码、解析摘要、证据链、报告和版本文件下载；包含自动 Vision/OCR 的样例会启动确定性 mock Worker，用来验证编排和规则消费，不代表真实 YOLO/OCR 精度：
 
 ```powershell

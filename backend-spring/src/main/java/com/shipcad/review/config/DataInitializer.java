@@ -118,6 +118,7 @@ public class DataInitializer {
         addRuleIfMissing("TEXT_PLACEHOLDER", "占位文本检查", "检查 TBD、待定、XXX 等未完成标注。", Severity.MEDIUM, "BASIS_TEXT_COMPLETENESS");
         addRuleIfMissing("ENTITY_DENSITY", "实体数量异常检查", "检查图纸实体数量是否异常偏少。", Severity.HIGH, "BASIS_ENTITY_DENSITY");
         addRuleIfMissing("TITLE_ATTRIBUTE_REQUIRED", "标题栏属性完整性检查", "检查标题栏块属性是否包含图号和版次。", Severity.HIGH, "BASIS_TITLE_TRACEABILITY");
+        addRuleIfMissing("TITLE_DRAWING_NO_FORMAT", "标题栏图号格式检查", "检查标题栏图号是否采用可追溯的分段格式。", Severity.MEDIUM, "BASIS_TITLE_TRACEABILITY");
         addRuleIfMissing("VERSION_TITLE_CONSISTENCY", "标题栏版次一致性检查", "检查标题栏版次是否与系统上传版次一致。", Severity.MEDIUM, "BASIS_VERSION_TRACEABILITY");
         addRuleIfMissing("DIMENSION_REQUIRED", "尺寸标注存在性检查", "检查结构图纸是否包含尺寸标注。", Severity.MEDIUM, "BASIS_DIMENSION_EVIDENCE");
         addRuleIfMissing("DIMENSION_LAYER_STANDARD", "尺寸标注图层规范检查", "检查尺寸标注是否位于 DIM-* 图层。", Severity.MEDIUM, "BASIS_DIMENSION_EVIDENCE");

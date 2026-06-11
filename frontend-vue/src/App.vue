@@ -283,7 +283,9 @@ const compareRiskCount = computed(() => compareResult.value?.riskHints.length ??
 
 function versionLabel(version: DrawingVersion): string {
   const drawing = drawings.value.find((item) => item.id === version.drawingId)
-  return `${drawing?.drawingNo ?? '图纸'} ${version.versionNo}`
+  const drawingNo = drawing?.drawingNo ?? '图纸'
+  const fileName = version.fileName ? ` / ${version.fileName}` : ''
+  return `${drawingNo} ${version.versionNo} / ${parseStatusLabel(version.parseStatus)} / 版本号 ${shortId(version.id)}${fileName}`
 }
 
 function projectOptionLabel(project: Project): string {
@@ -294,6 +296,15 @@ function projectOptionLabel(project: Project): string {
 function drawingOptionLabel(drawing: Drawing): string {
   const project = projects.value.find((item) => item.id === drawing.projectId)
   return `${drawing.drawingNo} ${drawing.title} / 项目 ${shortId(drawing.projectId)} / 记录号 ${shortId(drawing.id)}${project ? ` / ${project.name}` : ''}`
+}
+
+function parseStatusLabel(status: string): string {
+  const labels: Record<string, string> = {
+    PENDING: '待解析',
+    SUCCESS: '解析成功',
+    FAILED: '解析失败'
+  }
+  return labels[status] ?? status
 }
 
 function parseSummary(version: DrawingVersion): Record<string, unknown> {
@@ -501,7 +512,7 @@ function formatReportText(value: string): string {
 }
 
 function taskLabel(task: ReviewTask): string {
-  return `${task.id} / ${task.status} / ${task.issueCount}个问题`
+  return `任务 ${shortId(task.id)} / ${taskStageLabel(task)} / ${task.issueCount}个问题 / ${taskVersionLabel(task)}`
 }
 
 function issueStatusLabel(status: string): string {
@@ -2064,6 +2075,7 @@ onMounted(() => {
           <form v-if="can('REPORT_GENERATE')" class="panel" @submit.prevent="createReport">
             <h2>审查报告</h2>
             <label>任务<select v-model="selectedTask"><option v-for="t in tasks" :key="t.id" :value="t.id">{{ taskLabel(t) }}</option></select></label>
+            <p class="hint">当前报告任务：{{ selectedReportTask ? taskLabel(selectedReportTask) : '请选择一个已完成审查任务' }}</p>
             <button>生成报告</button>
           </form>
           <div v-else class="panel access-note">
@@ -2072,6 +2084,7 @@ onMounted(() => {
           </div>
           <form class="panel" @submit.prevent="compareVersions">
             <h2>版本对比</h2>
+            <p class="hint">当前图纸：{{ selectedDrawing ? `${selectedDrawing.drawingNo} / ${selectedDrawing.title}` : '请先选择图纸' }}</p>
             <label>旧版本<select v-model="compare.leftId"><option v-for="v in selectedDrawingVersions" :key="v.id" :value="v.id">{{ versionLabel(v) }}</option></select></label>
             <label>新版本<select v-model="compare.rightId"><option v-for="v in selectedDrawingVersions" :key="v.id" :value="v.id">{{ versionLabel(v) }}</option></select></label>
             <button>对比</button>

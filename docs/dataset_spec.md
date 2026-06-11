@@ -231,6 +231,7 @@ Current deterministic rule coverage:
 - `TEXT_PLACEHOLDER`: unfinished placeholder text such as `TBD`.
 - `ENTITY_DENSITY`: abnormally sparse drawings.
 - `TITLE_ATTRIBUTE_REQUIRED`: missing title block attributes such as `DRAWING_NO` or `REVISION`.
+- `TITLE_DRAWING_NO_FORMAT`: title block `DRAWING_NO` does not use a traceable uppercase alphanumeric plus hyphen segmented format.
 - `VERSION_TITLE_CONSISTENCY`: title block revision inconsistent with uploaded version number.
 - `DIMENSION_REQUIRED`: structured drawings without parsed `DIMENSION` entities.
 - `DIMENSION_LAYER_STANDARD`: dimensions placed outside `DIM-*` layers.

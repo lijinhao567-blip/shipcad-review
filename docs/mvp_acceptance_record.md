@@ -38,7 +38,7 @@
 | 外部 DXF 候选 | `.\.venv\Scripts\python.exe tools\check_external_dxf_candidates.py --refresh` 和 `node tools\check_external_dxf_viewer_candidates.mjs` | 2 samples validated；Baby AUV 与 RC boat hull 均完成解析、渲染和 parser 兼容检查 |
 | 外部 DWG 候选 | `.\.venv\Scripts\python.exe tools\check_external_dwg_candidates.py --refresh` | 3 official LibreDWG samples validated；覆盖 DWG 解码、`dwg2dxf` 转换和结构化解析 |
 | 健康检查 | `.\deploy\test-health.ps1` | backend、OpenAPI、CAD Worker、capabilities、frontend 均 OK |
-| Golden E2E | `.\deploy\run-demo.ps1 -VisionPort 9110 -OcrPort 9220` | 15/15 cases passed |
+| Golden E2E | `.\deploy\run-demo.ps1 -VisionPort 9110 -OcrPort 9220` | 16/16 cases passed |
 | 失败任务重试 E2E | `.\deploy\run-task-retry-e2e.ps1 -PollSeconds 60` | 通过；原任务、PARSE 步骤和重试任务均返回脱敏 `CAD_DXF_INVALID` |
 | 演示走查 | `.\deploy\run-demo-walkthrough.ps1` | 通过；两版审查任务均 FINISHED，6 个问题，3 条整改记录，报告与版本对比均生成 |
 | DWG 演示走查 | `.\deploy\run-demo-walkthrough.ps1 -Sample '.run\external-dwg-candidates\sample_2018.dwg' -RightSample '.run\external-dwg-candidates\example_2013.dwg'` | 通过；两版 DWG 均经 LibreDWG 进入审查链路，3 个问题，3 条整改记录，报告和版本对比均生成 |
@@ -138,7 +138,7 @@
 - `datasets/external/dwg_manifest.json` 当前记录 3 个官方 LibreDWG DWG 回归文件，覆盖 DWG 解码、`dwg2dxf` 转换和结构化解析。
 - 这组外部样例是兼容性回归输入，不是“合规/违规”标注数据；规则真值仍以 `datasets/rules/expected.json` 为准。
 
-当前规则 golden dataset 已扩展到 15 个样例。本轮新增 `text_wrong_layer.dxf` 用于验证 `TEXT_LAYER_STANDARD`：当 CAD 结构化解析发现 `TEXT` 或 `MTEXT` 标注位于 `S-HULL` 等结构实体图层，而不是 `TEXT-*`、`TITLE`、`DIM-*` 或 `A-*` 图层时，生成可定位的 CAD 实体问题。上一轮新增的 `penetration_missing_reinforcement.dxf` 继续验证 `PENETRATION_REINFORCEMENT_REQUIRED`：存在 `PIPE-PENETRATION` 开孔实体且缺少 `REINF-*` 或 doubler 加强实体时，生成可定位的 CAD 实体问题。
+当前规则 golden dataset 已扩展到 16 个样例。本轮新增 `invalid_drawing_no_format.dxf` 用于验证 `TITLE_DRAWING_NO_FORMAT`：当 CAD 结构化解析发现标题栏 `DRAWING_NO` 使用 `TEMP001` 这类不可分段追溯的临时图号时，生成可定位到标题栏属性实体的问题。上一轮新增的 `text_wrong_layer.dxf` 继续验证 `TEXT_LAYER_STANDARD`：当 CAD 结构化解析发现 `TEXT` 或 `MTEXT` 标注位于 `S-HULL` 等结构实体图层，而不是 `TEXT-*`、`TITLE`、`DIM-*` 或 `A-*` 图层时，生成可定位的 CAD 实体问题。
 
 ## 不能承诺的范围
 

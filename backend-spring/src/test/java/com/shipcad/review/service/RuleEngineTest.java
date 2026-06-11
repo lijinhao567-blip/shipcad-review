@@ -156,6 +156,35 @@ class RuleEngineTest {
     }
 
     @Test
+    void flagsInvalidTitleDrawingNumberFormat() {
+        DrawingVersion version = version("version_drawing_no", "V1");
+        ParsedEntity drawingNo = attribute("entity_drawing_no", "DRAWING_NO", "TEMP001");
+        ParsedEntity revision = attribute("entity_revision", "REVISION", "V1");
+        WorkerSummary summary = summary(
+                6,
+                Map.of("INSERT", 1, "ATTRIB", 2, "DIMENSION", 1, "LINE", 2),
+                List.of("TITLE", "S-HULL", "DIM-MAIN"),
+                List.of("TITLE_BLOCK")
+        );
+
+        List<ReviewIssue> issues = new RuleEngine().run(
+                "task_drawing_no",
+                version,
+                summary,
+                List.of(drawingNo, revision),
+                List.of(rule("TITLE_DRAWING_NO_FORMAT", Severity.MEDIUM))
+        );
+
+        assertThat(issues).singleElement().satisfies(issue -> {
+            assertThat(issue.ruleCode).isEqualTo("TITLE_DRAWING_NO_FORMAT");
+            assertThat(issue.entityRef).isEqualTo("entity_drawing_no");
+            assertThat(issue.layerName).isEqualTo("TITLE");
+            assertThat(issue.evidences).extracting(evidence -> evidence.evidenceType)
+                    .contains(EvidenceType.CAD_ENTITY, EvidenceType.RULE_RESULT);
+        });
+    }
+
+    @Test
     void requiresDimensionsForStructuredDrawing() {
         DrawingVersion version = version("version_missing_dimension", "V1");
         ParsedEntity drawingNo = attribute("entity_drawing_no", "DRAWING_NO", "A22-001");

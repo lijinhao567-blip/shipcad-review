@@ -180,6 +180,42 @@
     }
   },
   {
+    "id": "invalid_drawing_no_format",
+    "file": "cases/invalid_drawing_no_format.dxf",
+    "format": "dxf",
+    "drawingNo": "GOLDEN-INVALID_DRAWING_NO_FORMAT",
+    "title": "Invalid Drawing No Format",
+    "versionNo": "V1",
+    "expectedRuleCodes": [
+      "TITLE_DRAWING_NO_FORMAT"
+    ],
+    "expectedIssueCount": 1,
+    "allowUnexpectedRuleCodes": false,
+    "parserExpectations": {
+      "minEntityCount": 6,
+      "requiredLayers": [
+        "TITLE",
+        "S-HULL",
+        "DIM-MAIN",
+        "TEXT-NOTE"
+      ],
+      "requiredBlocks": [
+        "TITLE_BLOCK"
+      ],
+      "requiredEntityTypes": [
+        "DIMENSION",
+        "ATTRIB"
+      ]
+    },
+    "description": "Title block exists, but DRAWING_NO uses a temporary unsegmented value instead of a traceable drawing number.",
+    "expectedEvidence": {
+      "TITLE_DRAWING_NO_FORMAT": {
+        "layerName": "TITLE",
+        "requireEntityRef": true
+      }
+    }
+  },
+  {
     "id": "version_mismatch",
     "file": "cases/version_mismatch.dxf",
     "format": "dxf",

@@ -162,6 +162,14 @@ def build_missing_title_attribute(path: Path) -> None:
     save_deterministic(doc, path)
 
 
+def build_invalid_drawing_no_format(path: Path) -> None:
+    doc = base_doc()
+    msp = doc.modelspace()
+    add_title(msp, drawing_no="TEMP001")
+    add_standard_geometry(msp)
+    save_deterministic(doc, path)
+
+
 def build_version_mismatch(path: Path) -> None:
     doc = base_doc()
     msp = doc.modelspace()
@@ -295,6 +303,19 @@ CASES = [
         description="Title block exists, but the inserted block reference omits the REVISION attribute.",
         required_entity_types=["DIMENSION", "ATTRIB"],
         expected_evidence={"TITLE_ATTRIBUTE_REQUIRED": {"layerName": "TITLE", "requireEntityRef": False}},
+    ),
+    Case(
+        case_id="invalid_drawing_no_format",
+        file_name="invalid_drawing_no_format.dxf",
+        version_no="V1",
+        expected_rule_codes=["TITLE_DRAWING_NO_FORMAT"],
+        builder=build_invalid_drawing_no_format,
+        min_entity_count=6,
+        required_layers=["TITLE", "S-HULL", "DIM-MAIN", "TEXT-NOTE"],
+        required_blocks=["TITLE_BLOCK"],
+        description="Title block exists, but DRAWING_NO uses a temporary unsegmented value instead of a traceable drawing number.",
+        required_entity_types=["DIMENSION", "ATTRIB"],
+        expected_evidence={"TITLE_DRAWING_NO_FORMAT": {"layerName": "TITLE", "requireEntityRef": True}},
     ),
     Case(
         case_id="version_mismatch",

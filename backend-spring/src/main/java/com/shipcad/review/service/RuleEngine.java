@@ -35,6 +35,7 @@ public class RuleEngine {
     private static final Set<String> SYSTEM_LAYERS = Set.of("0", "Defpoints");
     private static final List<String> REQUIRED_TITLE_ATTRIBUTES = List.of("DRAWING_NO", "REVISION");
     private static final Pattern VERSION_PATTERN = Pattern.compile("^(V\\d+|[A-Z]|R\\d+)$");
+    private static final Pattern DRAWING_NO_PATTERN = Pattern.compile("^[A-Z0-9]+(?:-[A-Z0-9]+)+$");
     private static final List<String> PLACEHOLDERS = List.of("TBD", "TODO", "XXX", "待定", "未定");
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
@@ -78,6 +79,7 @@ public class RuleEngine {
         easyRules.register(new PlaceholderTextRule());
         easyRules.register(new EntityDensityRule());
         easyRules.register(new TitleAttributeRule());
+        easyRules.register(new TitleDrawingNoFormatRule());
         easyRules.register(new VersionTitleConsistencyRule());
         easyRules.register(new DimensionRequiredRule());
         easyRules.register(new DimensionLayerRule());
@@ -160,6 +162,11 @@ public class RuleEngine {
 
         protected boolean validVersion(String value) {
             return VERSION_PATTERN.matcher(normalizeVersion(value)).matches();
+        }
+
+        protected boolean validDrawingNo(String value) {
+            String drawingNo = value == null ? "" : value.trim().toUpperCase(Locale.ROOT);
+            return DRAWING_NO_PATTERN.matcher(drawingNo).matches();
         }
 
         protected List<ReviewEvidence> versionEvidences(Facts facts, EvidenceType type) {
@@ -588,7 +595,27 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "标题栏版次一致性检查", priority = 8)
+    @Rule(name = "标题栏图号格式检查", priority = 8)
+    public static class TitleDrawingNoFormatRule extends BaseReviewRule {
+        @Condition
+        public boolean when(Facts facts) {
+            if (!enabled(facts, "TITLE_DRAWING_NO_FORMAT") || !hasTitleBlock(facts)) {
+                return false;
+            }
+            ParsedEntity drawingNo = titleAttributesByTag(facts).get("DRAWING_NO");
+            return drawingNo != null && !validDrawingNo(drawingNo.textValue);
+        }
+
+        @Action
+        public void then(Facts facts) {
+            ParsedEntity drawingNo = titleAttributesByTag(facts).get("DRAWING_NO");
+            add(facts, "TITLE_DRAWING_NO_FORMAT", "标题栏图号格式不规范",
+                    "标题栏 DRAWING_NO 为 " + drawingNo.textValue + "，不符合可追溯图号格式。",
+                    drawingNo.layerName, drawingNo.id, "建议使用大写字母/数字和短横线分段的图号，例如 A22-SEC-001。");
+        }
+    }
+
+    @Rule(name = "标题栏版次一致性检查", priority = 9)
     public static class VersionTitleConsistencyRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {
@@ -608,7 +635,7 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "尺寸标注存在性检查", priority = 9)
+    @Rule(name = "尺寸标注存在性检查", priority = 10)
     public static class DimensionRequiredRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {
@@ -625,7 +652,7 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "尺寸标注图层规范检查", priority = 10)
+    @Rule(name = "尺寸标注图层规范检查", priority = 11)
     public static class DimensionLayerRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {
@@ -647,7 +674,7 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "OCR占位文本检查", priority = 11)
+    @Rule(name = "文字标注图层规范检查", priority = 12)
     public static class TextLayerRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {
@@ -672,7 +699,7 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "OCR占位文本检查", priority = 12)
+    @Rule(name = "OCR占位文本检查", priority = 13)
     public static class OcrPlaceholderTextRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {
@@ -697,7 +724,7 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "YOLO标题栏与CAD结构化解析交叉校验", priority = 13)
+    @Rule(name = "YOLO标题栏与CAD结构化解析交叉校验", priority = 14)
     public static class YoloTitleBlockCrossCheckRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {
@@ -716,7 +743,7 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "管路穿舱开孔加强证据检查", priority = 14)
+    @Rule(name = "管路穿舱开孔加强证据检查", priority = 15)
     public static class PenetrationReinforcementRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {

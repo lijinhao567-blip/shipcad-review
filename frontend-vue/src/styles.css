@@ -35,8 +35,17 @@ nav button.active { background: #fff; color: #102a43; }
 .workflow-panel { border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 16px; background: #fff; }
 .workflow-head { display: flex; justify-content: space-between; gap: 16px; align-items: start; margin-bottom: 12px; }
 .workflow-head h2 { margin: 0; }
-.context-strip { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.context-strip span { border: 1px solid var(--line); border-radius: 999px; padding: 5px 9px; color: #475467; background: #f8fafc; font-size: 12px; }
+.context-strip { display: grid; grid-template-columns: repeat(4, minmax(128px, 1fr)); gap: 8px; width: min(760px, 100%); }
+.context-card-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.context-card { display: grid; gap: 3px; min-width: 0; min-height: 70px; border: 1px solid var(--line); border-left: 4px solid #94a3b8; border-radius: 8px; padding: 9px 10px; background: #fbfcfe; color: var(--ink); text-align: left; }
+.context-card:hover { background: #f8fafc; }
+.context-card span { color: var(--muted); font-size: 12px; font-weight: 700; }
+.context-card strong { overflow-wrap: anywhere; font-size: 15px; line-height: 1.25; }
+.context-card small, .context-card em { overflow-wrap: anywhere; color: var(--muted); font-size: 12px; font-style: normal; line-height: 1.35; }
+.context-card.ready { border-left-color: #0f766e; }
+.context-card.running { border-left-color: #0ea5e9; background: #f0f9ff; }
+.context-card.failed { border-left-color: #b42318; background: #fff5f5; }
+.context-card.empty { border-left-color: #94a3b8; }
 .workflow-steps { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .workflow-step { display: grid; grid-template-columns: 28px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; row-gap: 2px; min-height: 74px; padding: 10px; border: 1px solid var(--line); border-left-width: 4px; border-radius: 8px; color: var(--ink); background: #fbfcfe; text-align: left; }
 .workflow-step:hover { background: #f8fafc; }
@@ -110,6 +119,18 @@ textarea { min-height: 80px; resize: vertical; }
 .task-row p { margin: 6px 0 0; color: var(--muted); }
 .task-row .error { color: var(--danger); }
 .task-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.task-status-panel { border: 1px solid var(--line); border-left: 5px solid #94a3b8; border-radius: 8px; padding: 16px; margin-bottom: 16px; background: #fff; }
+.task-status-panel .section-title { margin-bottom: 12px; }
+.task-status-panel .section-title strong { color: var(--muted); overflow-wrap: anywhere; }
+.task-status-panel.idle { background: #fbfcfe; }
+.task-status-panel.queued { border-left-color: #64748b; background: #f8fafc; }
+.task-status-panel.running { border-left-color: #0ea5e9; background: #f0f9ff; }
+.task-status-panel.success { border-left-color: #0f766e; background: #f0fdfa; }
+.task-status-panel.failed { border-left-color: #b42318; background: #fff5f5; }
+.task-status-summary { display: grid; grid-template-columns: 160px 1fr 1fr; gap: 10px; }
+.task-status-summary div { min-width: 0; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: rgba(255,255,255,.72); }
+.task-status-summary span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+.task-status-summary strong { display: block; overflow-wrap: anywhere; line-height: 1.35; }
 .task-steps { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .task-step { display: grid; gap: 2px; min-width: 112px; max-width: 180px; border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; background: #fff; color: #334155; }
 .task-step b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
@@ -252,9 +273,9 @@ pre { min-height: 300px; padding: 16px; color: #dbeafe; background: #0b1220; bor
 .compare-diff-grid div { border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: #fbfcfe; }
 .compare-diff-grid strong { display: block; margin-top: 6px; color: var(--ink); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
 @media (max-width: 960px) {
-  .shell, .grid.two, .grid.three, .preview-grid, .health-grid, .task-detail-grid, .workflow-steps, .compare-diff-grid { grid-template-columns: 1fr; }
+  .shell, .grid.two, .grid.three, .preview-grid, .health-grid, .task-detail-grid, .workflow-steps, .compare-diff-grid, .context-strip, .context-card-grid, .task-status-summary { grid-template-columns: 1fr; }
   .workflow-head { display: grid; }
-  .context-strip { justify-content: flex-start; }
+  .context-strip { width: 100%; }
   .review-task-grid { grid-template-columns: 1fr; }
   .audit-filters { grid-template-columns: 1fr; }
   .project-member-add { grid-template-columns: 1fr; }

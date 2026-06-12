@@ -99,6 +99,10 @@ jobs:
       - name: Check dataset-factory dxf-viewer compatibility
         run: node tools/check_dxf_viewer_dataset.mjs datasets/factory/manifest.json
 
+      - name: Test frontend UI state
+        working-directory: frontend-vue
+        run: npm run test:ui
+
       - name: Build frontend
         working-directory: frontend-vue
         run: npm run build

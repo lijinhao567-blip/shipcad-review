@@ -178,6 +178,7 @@ $env:JAVA_HOME=(Resolve-Path .tools\jdk-17).Path
 cd frontend-vue
 node ..\tools\check_dxf_viewer_dataset.mjs
 node ..\tools\check_dxf_viewer_dataset.mjs ..\datasets\factory\manifest.json
+npm run test:ui
 npm run build
 ```
 

@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { api, type AccessProfile, type AuditLogPage, type Dashboard, type Drawing, type DrawingVersion, type HealthComponent, type ManagedUser, type ParsedEntity, type Project, type ProjectMember, type RemediationRecord, type ReportDocument, type ReviewEvidence, type ReviewIssue, type ReviewTask, type ReviewTaskStep, type SystemHealth, type UserView, type VersionCompareResponse } from './api'
+import {
+  buildContextCards,
+  buildReviewTaskStatus,
+  parseStatusLabel as uiParseStatusLabel,
+  resolveDrawingSelection,
+  resolveVersionSelection,
+  stepStatusLabel as uiStepStatusLabel,
+  taskStageLabel as uiTaskStageLabel,
+  type ContextCard,
+} from './uiState'
 
 const DxfViewerPreview = defineAsyncComponent(() => import('./components/DxfViewerPreview.vue'))
 const DxfCanvasDiagnostics = defineAsyncComponent(() => import('./components/DxfCanvas.vue'))
@@ -155,14 +165,13 @@ function roleName(role: string): string {
 
 const selectedProject = computed(() => projects.value.find((item) => item.id === drawingForm.projectId) ?? projects.value[0])
 const selectedProjectDrawings = computed(() => selectedProject.value ? drawings.value.filter((item) => item.projectId === selectedProject.value?.id) : drawings.value)
-const selectedDrawing = computed(() => drawings.value.find((item) => item.id === uploadForm.drawingId) ?? selectedProjectDrawings.value[0])
+const selectedDrawing = computed(() => resolveDrawingSelection(drawings.value, selectedProject.value?.id, uploadForm.drawingId))
 const selectedDrawingVersions = computed(() => selectedDrawing.value ? versions.value.filter((item) => item.drawingId === selectedDrawing.value?.id) : versions.value)
-const currentVersion = computed(() =>
-  versions.value.find((item) => item.id === selectedReviewVersion.value)
-  ?? versions.value.find((item) => item.id === previewVersionId.value)
-  ?? selectedDrawingVersions.value[0]
-  ?? versions.value[0]
-)
+const currentVersion = computed(() => resolveVersionSelection(
+  versions.value,
+  selectedDrawing.value?.id,
+  [selectedReviewVersion.value, previewVersionId.value],
+))
 const previewIssues = computed(() => issues.value.filter((issue) => !previewVersionId.value || issue.versionId === previewVersionId.value))
 const previewVersion = computed(() => versions.value.find((item) => item.id === previewVersionId.value))
 const isDxfPreview = computed(() => previewVersion.value?.fileName.toLowerCase().endsWith('.dxf') ?? false)
@@ -182,6 +191,14 @@ const selectedTaskDetail = computed(() => tasks.value.find((task) => task.id ===
 const selectedTaskDetailIssues = computed(() => issues.value.filter((issue) => issue.taskId === selectedTaskDetailId.value))
 const selectedTaskDetailOpenIssueCount = computed(() => selectedTaskDetailIssues.value.filter((issue) => issue.status !== 'CLOSED').length)
 const selectedTaskDetailEvidenceCount = computed(() => selectedTaskDetailIssues.value.reduce((sum, issue) => sum + (issue.evidences?.length ?? 0), 0))
+const contextCards = computed(() => buildContextCards({
+  project: selectedProject.value,
+  drawing: selectedDrawing.value,
+  version: currentVersion.value,
+  task: selectedTaskDetail.value,
+}))
+const currentTaskStatus = computed(() => buildReviewTaskStatus(selectedTaskDetail.value))
+const taskStatusById = computed(() => new Map(tasks.value.map((task) => [task.id, buildReviewTaskStatus(task)])))
 const reportCandidateTask = computed(() => {
   if (selectedReportTask.value?.status === 'FINISHED') return selectedReportTask.value
   return tasks.value.find((task) => task.status === 'FINISHED')
@@ -299,12 +316,7 @@ function drawingOptionLabel(drawing: Drawing): string {
 }
 
 function parseStatusLabel(status: string): string {
-  const labels: Record<string, string> = {
-    PENDING: '待解析',
-    SUCCESS: '解析成功',
-    FAILED: '解析失败'
-  }
-  return labels[status] ?? status
+  return uiParseStatusLabel(status)
 }
 
 function parseSummary(version: DrawingVersion): Record<string, unknown> {
@@ -554,28 +566,15 @@ function taskAutomationLabel(task: ReviewTask): string {
 }
 
 function taskStageLabel(task: ReviewTask): string {
-  const labels: Record<string, string> = {
-    QUEUED: '排队中',
-    PARSING: 'CAD解析',
-    RENDERING: '生成渲染图',
-    VISION_DETECTING: '视觉识别',
-    OCR_RECOGNIZING: 'OCR识别',
-    RULE_REVIEWING: '规则审查',
-    FINISHED: '已完成',
-    FAILED: '失败'
-  }
-  const stage = task.stage || task.status
-  return labels[stage] ?? stage
+  return uiTaskStageLabel(task)
 }
 
 function stepStatusLabel(status: string): string {
-  const labels: Record<string, string> = {
-    RUNNING: '进行中',
-    SUCCESS: '成功',
-    SKIPPED: '跳过',
-    FAILED: '失败'
-  }
-  return labels[status] ?? status
+  return uiStepStatusLabel(status)
+}
+
+function taskStatusModel(task: ReviewTask) {
+  return taskStatusById.value.get(task.id) ?? buildReviewTaskStatus(task)
 }
 
 function taskStepClass(step: ReviewTaskStep): string {
@@ -584,6 +583,22 @@ function taskStepClass(step: ReviewTaskStep): string {
 
 function workflowStepClass(step: WorkflowStep): string {
   return `workflow-step ${step.state}`
+}
+
+function contextCardClass(card: ContextCard): string {
+  return `context-card ${card.tone}`
+}
+
+function taskStatusPanelClass(): string {
+  return `task-status-panel ${currentTaskStatus.value.tone}`
+}
+
+function activateContextCard(key: ContextCard['key']) {
+  if (key === 'task') {
+    tab.value = 'issues'
+    return
+  }
+  tab.value = 'projects'
 }
 
 function activateWorkflowStep(key: string) {
@@ -1502,10 +1517,17 @@ onMounted(() => {
             <h2>审图流程</h2>
           </div>
           <div class="context-strip">
-            <span>项目 {{ shortId(selectedProject?.id) }}</span>
-            <span>图纸 {{ selectedDrawing?.drawingNo ?? '-' }}</span>
-            <span>版本 {{ currentVersion?.versionNo ?? '-' }}</span>
-            <span>任务 {{ selectedTaskDetail ? taskStageLabel(selectedTaskDetail) : '-' }}</span>
+            <button
+              v-for="card in contextCards"
+              :key="card.key"
+              type="button"
+              :class="contextCardClass(card)"
+              @click="activateContextCard(card.key)"
+            >
+              <span>{{ card.label }}</span>
+              <strong>{{ card.primary }}</strong>
+              <small>{{ card.secondary }}</small>
+            </button>
           </div>
         </div>
         <div class="workflow-steps">
@@ -1739,7 +1761,7 @@ onMounted(() => {
         </div>
         <form v-if="can('VERSION_UPLOAD')" class="panel inline" @submit.prevent="uploadVersion">
           <h2>上传CAD版本</h2>
-          <select v-model="uploadForm.drawingId"><option v-for="d in drawings" :key="d.id" :value="d.id">{{ drawingOptionLabel(d) }}</option></select>
+          <select v-model="uploadForm.drawingId"><option v-for="d in selectedProjectDrawings" :key="d.id" :value="d.id">{{ drawingOptionLabel(d) }}</option></select>
           <input v-model="uploadForm.versionNo" />
           <input type="file" accept=".dxf,.dwg" @change="uploadForm.file = ($event.target as HTMLInputElement).files?.[0] ?? null" />
           <button>上传版本</button>
@@ -1749,24 +1771,20 @@ onMounted(() => {
             <h2>当前上下文</h2>
             <button v-if="selectedProject" type="button" class="secondary" @click="selectProject(selectedProject)">同步选择</button>
           </div>
-          <dl class="context-summary">
-            <div>
-              <dt>项目号</dt>
-              <dd><strong>{{ shortId(selectedProject?.id) }}</strong><span>{{ selectedProject?.name ?? '未选择项目' }}</span></dd>
-            </div>
-            <div>
-              <dt>船号</dt>
-              <dd><strong>{{ selectedProject?.shipNo || '-' }}</strong><span>{{ selectedProject?.owner || '-' }}</span></dd>
-            </div>
-            <div>
-              <dt>图纸</dt>
-              <dd><strong>{{ selectedDrawing?.drawingNo ?? '-' }}</strong><span>{{ selectedDrawing?.title ?? '未选择图纸' }}</span></dd>
-            </div>
-            <div>
-              <dt>版本</dt>
-              <dd><strong>{{ currentVersion?.versionNo ?? '-' }}</strong><span>{{ currentVersion ? `${currentVersion.parseStatus} / ${currentVersion.fileName}` : '未上传版本' }}</span></dd>
-            </div>
-          </dl>
+          <div class="context-card-grid">
+            <button
+              v-for="card in contextCards"
+              :key="card.key"
+              type="button"
+              :class="contextCardClass(card)"
+              @click="activateContextCard(card.key)"
+            >
+              <span>{{ card.label }}</span>
+              <strong>{{ card.primary }}</strong>
+              <small>{{ card.secondary }}</small>
+              <em>{{ card.meta }}</em>
+            </button>
+          </div>
         </div>
         <div class="grid three">
           <div class="panel">
@@ -1849,7 +1867,7 @@ onMounted(() => {
         <form v-if="can('REVIEW_EXECUTE')" class="panel review-task-form" @submit.prevent="runReview">
           <h2>发起审查任务</h2>
           <div class="review-task-grid">
-            <label>版本<select v-model="selectedReviewVersion"><option v-for="v in versions" :key="v.id" :value="v.id">{{ versionLabel(v) }}</option></select></label>
+            <label>版本<select v-model="selectedReviewVersion"><option v-for="v in selectedDrawingVersions" :key="v.id" :value="v.id">{{ versionLabel(v) }}</option></select></label>
             <label>视觉置信度<input v-model.number="reviewOptions.visionConfidence" type="number" min="0.01" max="1" step="0.01" /></label>
             <label>OCR置信度<input v-model.number="reviewOptions.ocrConfidence" type="number" min="0" max="1" step="0.01" /></label>
             <label class="check-row"><input v-model="reviewOptions.autoVision" type="checkbox" /> 自动视觉证据</label>
@@ -1862,12 +1880,29 @@ onMounted(() => {
           <strong>审查任务由审图专家发起</strong>
           <span>你仍可查看任务、问题与证据；设计工程师可进入整改流程。</span>
         </div>
+        <div :class="taskStatusPanelClass()">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">Task status</p>
+              <h2>当前审查任务</h2>
+            </div>
+            <strong>{{ selectedTaskDetail ? shortId(selectedTaskDetail.id) : '未选择' }}</strong>
+          </div>
+          <div class="task-status-summary">
+            <div><span>阶段</span><strong>{{ currentTaskStatus.stageLabel }}</strong></div>
+            <div><span>进度</span><strong>{{ currentTaskStatus.progressText }}</strong></div>
+            <div><span>下一步</span><strong>{{ currentTaskStatus.nextText }}</strong></div>
+          </div>
+          <p v-if="currentTaskStatus.errorText" class="error">{{ currentTaskStatus.errorText }}</p>
+        </div>
         <div class="panel">
           <h2>审查任务队列</h2>
           <div v-for="task in tasks" :key="task.id" class="task-row" :class="{ selected: selectedTaskDetailId === task.id }">
             <div class="task-main">
               <strong>{{ taskLabel(task) }}</strong>
               <p>阶段：{{ taskStageLabel(task) }}</p>
+              <p>进度：{{ taskStatusModel(task).progressText }}</p>
+              <p>下一步：{{ taskStatusModel(task).nextText }}</p>
               <p>版本：{{ taskVersionLabel(task) }}</p>
               <p>{{ taskAutomationLabel(task) }}</p>
               <p v-if="task.errorMessage" class="error">{{ task.errorMessage }}</p>

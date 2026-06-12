@@ -151,3 +151,15 @@ def test_wraps_malformed_json_with_location_and_reason(
     assert "line 4" in message
     assert "column 1" in message
     assert "Expecting value" in message
+
+
+def test_wraps_invalid_utf8_with_path(tmp_path: Path) -> None:
+    scenario = tmp_path / "bad-encoding.json"
+    scenario.write_bytes(b'{"schemaVersion": "\xff"}')
+
+    with pytest.raises(ScenarioValidationError) as exc_info:
+        load_json(scenario)
+
+    message = str(exc_info.value)
+    assert str(scenario) in message
+    assert "invalid UTF-8" in message

@@ -28,7 +28,10 @@ def load_json(path: Path) -> dict[str, Any]:
             f"{path}: invalid JSON constant {value}"
         )
 
-    document = path.read_text(encoding="utf-8")
+    try:
+        document = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as error:
+        raise ScenarioValidationError(f"{path}: invalid UTF-8: {error.reason}") from error
     try:
         payload = json.loads(
             document,

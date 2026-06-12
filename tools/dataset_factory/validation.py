@@ -1,0 +1,52 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from jsonschema import Draft202012Validator
+from jsonschema.exceptions import ValidationError
+
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_SCHEMA = (
+    ROOT / "datasets" / "factory" / "schemas" / "scenario.schema.json"
+)
+
+
+class ScenarioValidationError(ValueError):
+    """Raised when a dataset-factory scenario violates its schema."""
+
+
+def load_json(path: Path) -> dict[str, Any]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ScenarioValidationError(f"{path}: <root>: root must be an object")
+    return payload
+
+
+def _error_field(error: ValidationError) -> str:
+    path = [str(part) for part in error.absolute_path]
+    if error.validator == "required":
+        missing = sorted(set(error.validator_value) - set(error.instance))
+        if missing:
+            path.append(missing[0])
+    return ".".join(path) or "<root>"
+
+
+def load_and_validate_scenario(
+    path: Path, schema_path: Path = DEFAULT_SCHEMA
+) -> dict[str, Any]:
+    payload = load_json(path)
+    schema = load_json(schema_path)
+    validator = Draft202012Validator(schema)
+    errors = sorted(
+        validator.iter_errors(payload),
+        key=lambda item: tuple(str(part) for part in item.absolute_path),
+    )
+    if errors:
+        error = errors[0]
+        raise ScenarioValidationError(
+            f"{path}: {_error_field(error)}: {error.message}"
+        )
+    return payload

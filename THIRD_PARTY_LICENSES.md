@@ -20,6 +20,7 @@ This project is licensed under GNU AGPL-3.0. Third-party dependencies keep their
 | Vue | Frontend framework | MIT |
 | Vite | Frontend build tool | MIT |
 | ezdxf | DXF parsing | MIT |
+| [jsonschema 4.26.0](https://pypi.org/project/jsonschema/4.26.0/) | JSON Schema Draft 2020-12 validation for dataset-factory scenario inputs | MIT |
 | FastAPI | Python API framework | MIT |
 | Uvicorn | ASGI server | BSD-3-Clause |
 | dxf-viewer | Main DXF WebGL preview viewer | MPL-2.0 |

@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shipcad.local/schemas/dataset-factory-scenario-1.0.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "scenarioId",
+    "seed",
+    "domainTemplate",
+    "license",
+    "generationMode",
+    "drawing",
+    "geometry",
+    "versions",
+    "expectedOutcomes"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "scenarioId": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "domainTemplate": {
+      "const": "bulkhead_penetration_plan"
+    },
+    "license": {
+      "const": "AGPL-3.0-only"
+    },
+    "generationMode": {
+      "enum": [
+        "deterministic",
+        "ai-assisted-candidate"
+      ]
+    },
+    "drawing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "drawingNo",
+        "units"
+      ],
+      "properties": {
+        "drawingNo": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]+(?:-[A-Z0-9]+)+$"
+        },
+        "units": {
+          "const": "mm"
+        }
+      }
+    },
+    "geometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height",
+        "frameSpacing"
+      ],
+      "properties": {
+        "width": {
+          "type": "number",
+          "minimum": 240,
+          "maximum": 1200
+        },
+        "height": {
+          "type": "number",
+          "minimum": 120,
+          "maximum": 600
+        },
+        "frameSpacing": {
+          "type": "number",
+          "minimum": 15,
+          "maximum": 100
+        }
+      }
+    },
+    "versions": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/version"
+      }
+    },
+    "expectedOutcomes": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "$ref": "#/$defs/outcome"
+      }
+    }
+  },
+  "$defs": {
+    "revisionRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "description"
+      ],
+      "properties": {
+        "revision": {
+          "type": "string",
+          "pattern": "^(V[0-9]+|R[0-9]+|[A-Z])$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "center",
+        "radius",
+        "reinforcementRadius"
+      ],
+      "properties": {
+        "type": {
+          "const": "add_penetration"
+        },
+        "center": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "reinforcementRadius": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "version": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "versionNo",
+        "revisionRecords",
+        "changes"
+      ],
+      "properties": {
+        "versionNo": {
+          "type": "string",
+          "pattern": "^(V[0-9]+|R[0-9]+|[A-Z])$"
+        },
+        "revisionRecords": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/revisionRecord"
+          }
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/change"
+          }
+        }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "versionNo",
+        "expectedRuleCodes",
+        "expectedIssueCount"
+      ],
+      "properties": {
+        "versionNo": {
+          "type": "string"
+        },
+        "expectedRuleCodes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "expectedIssueCount": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

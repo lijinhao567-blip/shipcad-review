@@ -215,11 +215,11 @@ Generation and acceptance commands:
 .\.venv\Scripts\python.exe tools\run_multimodal_evidence_e2e.py
 ```
 
-The coverage checker parses the backend's default seeded rules and verifies that every enabled rule has at least one positive golden case and one negative golden case. It also rejects unknown rule codes and malformed `expectedIssueCount` values.
+The coverage checker parses the backend's default seeded rules and verifies that every enabled rule has at least one positive golden case and one negative golden case. It also rejects unknown rule codes and malformed `expectedIssueCount` values. The current baseline contains 20 cases covering 18 enabled rules.
 
 The E2E script uploads each DXF, creates a review task, polls until it finishes, verifies the ordered task steps for parse/render/vision/OCR/rules, checks the generated `ReviewIssue.ruleCode` set and exact `expectedIssueCount`, validates parser summary expectations, verifies issue evidence fields such as `layerName`, `entityRef`, required evidence types, and expected evidence coordinate spaces, creates an evidence-aware report, checks that report content cites the expected rules/evidence, checks report object-storage metadata and attachment download, and checks the authenticated version file endpoint used by the official preview path. With `--evict-upload-cache`, it deletes local version/report caches before download or review steps so S3-compatible object storage must restore the files.
 
-`expectedEvidence` may also use `missingOwnedAttributeTag` to assert that the issue entity's CAD handle has no populated attribute with a matching `geometry.parentHandle`. Setting `requireMatchedSibling` additionally proves that another block reference with the same block name does own that attribute, preventing a version-level check from masquerading as per-instance validation.
+`expectedEvidence` may also use `missingOwnedAttributeTag` to assert that the issue entity's CAD handle has no populated attribute with a matching `geometry.parentHandle`. Setting `requireMatchedSibling` additionally proves that another block reference with the same block name does own that attribute, preventing a version-level check from masquerading as per-instance validation. `geometryCenter` asserts the exact CAD center of the entity referenced by an issue, with a numeric tolerance of `1e-6`; the partial-reinforcement fixture uses it to prove that the rule reports the unreinforced opening rather than the nearby compliant opening.
 
 Cases may include optional `reviewTask`, `mockVision`, and `mockOcr` sections. When any case enables `autoVision` or `autoOcr`, `tools/run_golden_e2e.py` starts deterministic mock Vision/OCR workers on `127.0.0.1:9100` and `127.0.0.1:9200` by default, unless different ports are passed with `--mock-vision-port` and `--mock-ocr-port`. The Spring Boot backend must be configured with matching `SHIPCAD_VISION_URL` and `SHIPCAD_OCR_URL`. These mocks validate orchestration and rule consumption; they do not measure real YOLO or OCR model accuracy.
 
@@ -242,11 +242,13 @@ Current deterministic rule coverage:
 - `SYMBOL_LAYER_STANDARD`: welding, section, revision, or other identifiable symbol block references placed outside `SYM-*` layers.
 - `WELD_SYMBOL_CODE_REQUIRED`: a `WELD_SYMBOL` block reference has no populated `WELD_CODE` attribute whose `geometry.parentHandle` matches the symbol's CAD handle.
 - `SECTION_MARK_ID_REQUIRED`: a `SECTION_MARK` block reference has no populated section identifier attached to its CAD handle. Accepted normalized tags are `SEC_ID`, `SECTION_ID`, `SEC_NO`, and `SECTION_NO`.
-- `PENETRATION_REINFORCEMENT_REQUIRED`: pipe or bulkhead penetration evidence exists without parsed `REINF-*` reinforcement evidence.
+- `PENETRATION_REINFORCEMENT_REQUIRED`: each geometrically reliable pipe or bulkhead penetration is matched against spatially associated `REINF-*` or doubler evidence. Concentric circles require a larger reinforcement radius and a bounded center tolerance; non-circular reinforcement requires bounds that enclose and extend beyond the opening bounds. A reinforcement elsewhere on the drawing cannot satisfy the opening. If reinforcement candidates exist but their geometry is unavailable, the rule conservatively avoids a definitive missing-reinforcement claim.
 - `OCR_PLACEHOLDER_TEXT`: OCR text evidence contains unfinished placeholders such as `TBD`, `TODO`, `XXX`, `待定`, or `未定`.
 - `YOLO_TITLE_BLOCK_CAD_MISSING`: YOLO detects a visual title block while CAD structured parsing does not extract a title block.
 
 The parsed entity contract records the owning model-space `INSERT` handle in `ATTRIB.geometry.parentHandle`. This allows per-symbol completeness checks without coordinate inference. Attribute tags are normalized to uppercase alphanumeric characters before controlled-alias matching. Legacy parsed records without parent handles retain conservative version-level behavior: a populated accepted attribute suppresses per-instance claims rather than being assigned by guesswork.
+
+`penetration_partial_reinforcement.dxf` contains two openings on `PIPE-PENETRATION`. Only the opening centered at `(45, 42)` has a concentric `REINF-DOUBLER` circle; the expected issue entity is fixed to the unreinforced opening centered at `(95, 42)`. This validates CAD evidence association only. It does not calculate required reinforcement area, thickness, material, weld strength, or classification-society compliance.
 
 ## YOLOv8 Dataset
 

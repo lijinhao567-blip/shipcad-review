@@ -213,7 +213,9 @@ Define the model and keep future integrations aligned.
 
 Promote current `ParsedEntity` outputs into evidence attached to issues.
 
-Current status: implemented. CAD parser evidence drives deterministic rules for layers, text placeholders, title block attributes, title revision consistency, dimension existence, and dimension layer placement. Each generated issue now stores `RULE_RESULT` plus one CAD evidence row: `CAD_ENTITY`, `CAD_LAYER`, or `CAD_SUMMARY`. CAD entities include their native handle and structured bounds in `ReviewEvidence.location`. `ReviewIssue.entityRef` is retained as a compatibility shortcut and preview locator, but the durable evidence chain is now `ReviewIssue.evidences`.
+Current status: implemented. CAD parser evidence drives deterministic rules for layers, text placeholders, title block attributes, title revision consistency, dimension existence, dimension layer placement, symbol metadata ownership, and penetration-to-reinforcement spatial association. Each generated issue now stores `RULE_RESULT` plus one CAD evidence row: `CAD_ENTITY`, `CAD_LAYER`, or `CAD_SUMMARY`. CAD entities include their native handle and structured bounds in `ReviewEvidence.location`. `ReviewIssue.entityRef` is retained as a compatibility shortcut and preview locator, but the durable evidence chain is now `ReviewIssue.evidences`.
+
+`PENETRATION_REINFORCEMENT_REQUIRED` now evaluates each reliable opening geometry independently. Circle evidence is matched by center tolerance and larger reinforcement radius; other reinforcement shapes may match by enclosing bounds. An unrelated reinforcement elsewhere in the drawing cannot suppress an issue. If candidate reinforcement exists but has no usable geometry, the rule does not convert uncertainty into a definite defect. This evidence establishes whether a spatially associated reinforcement expression was parsed, not whether its engineering dimensions satisfy a classification rule.
 
 ### Stage 3: Vision Evidence
 

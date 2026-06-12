@@ -160,7 +160,7 @@ function hasFocusableLocation(issue) {
   })
 }
 
-async function runIssueFocusSmoke(args, token, versionId, issue) {
+async function runIssueFocusSmoke(args, token, taskId, versionId, issue) {
   const launched = launchBrowser(args)
   const frontendSmokeUrl = frontendUrlWithSmokeFlag(args.frontendUrl)
   let cdp
@@ -182,6 +182,7 @@ async function runIssueFocusSmoke(args, token, versionId, issue) {
     })()`)
     if (!switched) throw new Error('Could not find 问题闭环 navigation button')
 
+    await selectReviewTask(cdp, taskId, args.timeoutMs)
     await selectPreviewVersion(cdp, versionId, args.timeoutMs)
     const readyState = await waitForViewerReady(cdp, args.timeoutMs)
     await cdp.evaluate(`document.querySelector('.dxf-webgl-host')?.scrollIntoView({ block: 'center', inline: 'center' })`)
@@ -288,6 +289,24 @@ async function selectPreviewVersion(cdp, versionId, timeoutMs) {
   })
 }
 
+async function selectReviewTask(cdp, taskId, timeoutMs) {
+  let lastSelection = null
+  await waitFor(async () => {
+    lastSelection = await cdp.evaluate(`(() => {
+      const select = document.querySelector('.task-detail-panel select')
+      if (!select) return { ok: false, reason: 'missing task detail select' }
+      const option = Array.from(select.options).find((item) => item.value === ${JSON.stringify(taskId)})
+      if (!option) return { ok: false, reason: 'task option missing', optionCount: select.options.length }
+      select.value = ${JSON.stringify(taskId)}
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+      return { ok: true, optionCount: select.options.length }
+    })()`)
+    return lastSelection?.ok ? lastSelection : null
+  }, timeoutMs, 500).catch((error) => {
+    throw new Error(`Could not select smoke review task: ${JSON.stringify(lastSelection)}; ${error.message}`)
+  })
+}
+
 async function waitForViewerReady(cdp, timeoutMs) {
   return waitFor(async () => {
     const value = await cdp.evaluate(`(() => {
@@ -362,7 +381,7 @@ async function main() {
   if (!fs.existsSync(args.sample)) throw new Error(`DXF sample does not exist: ${args.sample}`)
   const sampleHash = crypto.createHash('sha256').update(await fs.promises.readFile(args.sample)).digest('hex')
   const created = await createFocusedReview(args)
-  const browser = await runIssueFocusSmoke(args, created.token, created.version.id, created.selectedIssue)
+  const browser = await runIssueFocusSmoke(args, created.token, created.task.id, created.version.id, created.selectedIssue)
   const report = {
     ok: true,
     time: new Date().toISOString(),

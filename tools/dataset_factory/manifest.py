@@ -48,7 +48,7 @@ def _sample_for_file(
         "format": "dxf",
         "title": f"{scenario['drawing']['drawingNo']} {version['versionNo']}",
         "description": "Deterministic dataset-factory bulkhead revision sample.",
-        "source": "Self-created deterministic CAD fixture generated from datasets/factory/scenarios.",
+        "source": "Self-created synthetic CAD fixture generated from a reviewed dataset-factory scenario.",
         "license": scenario["license"],
         "generatedBy": GENERATOR,
         "scenarioId": scenario["scenarioId"],

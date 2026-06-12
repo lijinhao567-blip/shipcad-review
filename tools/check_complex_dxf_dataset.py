@@ -18,6 +18,14 @@ from cad_worker.app.renderer import render_dxf_to_png
 
 
 DEFAULT_MANIFEST = ROOT / "datasets" / "parser" / "manifest.json"
+ALLOWED_GENERATORS = {
+    "tools/generate_complex_dxf_dataset.py",
+    "tools/generate_dataset_factory.py",
+}
+ALLOWED_SOURCES = {
+    "Self-created synthetic CAD fixture generated inside this repository.",
+    "Self-created synthetic CAD fixture generated from a reviewed dataset-factory scenario.",
+}
 
 
 def sha256(path: Path) -> str:
@@ -51,12 +59,12 @@ def validate_sample(root: Path, sample: dict[str, Any], render: bool) -> list[st
     if path.suffix.lower() != ".dxf":
         errors.append(f"{sample_id}: file must be a DXF")
 
-    if sample.get("source") != "Self-created synthetic CAD fixture generated inside this repository.":
-        errors.append(f"{sample_id}: source must declare self-created synthetic provenance")
+    if sample.get("source") not in ALLOWED_SOURCES:
+        errors.append(f"{sample_id}: source must declare approved synthetic provenance")
     if sample.get("license") != "AGPL-3.0-only":
         errors.append(f"{sample_id}: license must be AGPL-3.0-only")
-    if sample.get("generatedBy") != "tools/generate_complex_dxf_dataset.py":
-        errors.append(f"{sample_id}: generatedBy must point to tools/generate_complex_dxf_dataset.py")
+    if sample.get("generatedBy") not in ALLOWED_GENERATORS:
+        errors.append(f"{sample_id}: generatedBy must point to an approved deterministic generator")
 
     expected_hash = sample.get("sha256")
     actual_hash = sha256(path)

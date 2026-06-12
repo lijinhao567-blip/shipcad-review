@@ -51,6 +51,9 @@ jobs:
       - name: Validate complex DXF parser dataset
         run: python tools/check_complex_dxf_dataset.py
 
+      - name: Validate AI-assisted dataset factory
+        run: python tools/validate_dataset_factory.py
+
       - name: Validate external DXF candidate manifest
         run: python tools/check_external_dxf_candidates.py --manifest-only
 
@@ -92,6 +95,9 @@ jobs:
 
       - name: Check dxf-viewer parser compatibility
         run: node tools/check_dxf_viewer_dataset.mjs
+
+      - name: Check dataset-factory dxf-viewer compatibility
+        run: node tools/check_dxf_viewer_dataset.mjs datasets/factory/manifest.json
 
       - name: Build frontend
         working-directory: frontend-vue

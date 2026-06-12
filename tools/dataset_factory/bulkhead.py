@@ -56,6 +56,8 @@ def _bulkhead_doc() -> ezdxf.EzDxf:
             "PIPE-PENETRATION": 30,
             "PIPE-CL": 6,
             "SYM-SECTION": 2,
+            "SYM-REVISION": 1,
+            "TEXT-REVISION": 7,
             "REINF-DOUBLER": 4,
         }
     )
@@ -63,6 +65,8 @@ def _bulkhead_doc() -> ezdxf.EzDxf:
         "PIPE-PENETRATION": 30,
         "PIPE-CL": 6,
         "SYM-SECTION": 2,
+        "SYM-REVISION": 1,
+        "TEXT-REVISION": 7,
         "REINF-DOUBLER": 4,
     }.items():
         ensure_layer(doc, name, color)
@@ -76,18 +80,18 @@ def _add_revision_block(doc: ezdxf.EzDxf) -> None:
     block = doc.blocks.new("REVISION_BLOCK")
     block.add_lwpolyline(
         [(0, 0), (90, 0), (90, 8), (0, 8), (0, 0)],
-        dxfattribs={"layer": "TITLE"},
+        dxfattribs={"layer": "SYM-REVISION"},
     )
-    block.add_line((16, 0), (16, 8), dxfattribs={"layer": "TITLE"})
+    block.add_line((16, 0), (16, 8), dxfattribs={"layer": "SYM-REVISION"})
     block.add_attdef(
         "REVISION",
         (2, 2.5),
-        dxfattribs={"layer": "TITLE", "height": 2.0},
+        dxfattribs={"layer": "SYM-REVISION", "height": 2.0},
     )
     block.add_attdef(
         "DESCRIPTION",
         (20, 2.5),
-        dxfattribs={"layer": "TITLE", "height": 2.0},
+        dxfattribs={"layer": "SYM-REVISION", "height": 2.0},
     )
 
 
@@ -192,20 +196,20 @@ def _add_revision_records(
         revision = str(record["revision"])
         description = str(record["description"])
         y = -72 - index * 10
-        ref = msp.add_blockref("REVISION_BLOCK", (18, y), dxfattribs={"layer": "TITLE"})
+        ref = msp.add_blockref("REVISION_BLOCK", (18, y), dxfattribs={"layer": "SYM-REVISION"})
         ref.add_attrib(
             "REVISION",
             revision,
             insert=(20, y + 2.5),
-            dxfattribs={"layer": "TITLE", "height": 2.0},
+            dxfattribs={"layer": "SYM-REVISION", "height": 2.0},
         )
         ref.add_attrib(
             "DESCRIPTION",
             description,
             insert=(38, y + 2.5),
-            dxfattribs={"layer": "TITLE", "height": 2.0},
+            dxfattribs={"layer": "SYM-REVISION", "height": 2.0},
         )
         msp.add_text(
             f"REV {revision} {description}",
-            dxfattribs={"layer": "TEXT-NOTE", "height": 2.2},
+            dxfattribs={"layer": "TEXT-REVISION", "height": 2.2},
         ).set_placement((18, y + 10))

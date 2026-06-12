@@ -40,6 +40,8 @@ def test_revision_pair_v2_adds_penetration_without_v2_revision_record(tmp_path: 
     v2_text = "\n".join(v2_summary["texts"])
 
     assert v2_summary["entityCount"] > v1_summary["entityCount"]
+    assert "SYM-REVISION" in v2_summary["layers"]
+    assert "TEXT-REVISION" in v2_summary["layers"]
     assert "REV V1 Initial issue" in v2_text
     assert "REV V2" not in v2_text
     assert v2_summary["typeCounts"]["CIRCLE"] == v1_summary["typeCounts"]["CIRCLE"] + 2

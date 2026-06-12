@@ -287,7 +287,7 @@
       "scenarioId": "bulkhead_revision_pair_001",
       "versionNo": "V1",
       "seed": 20260612,
-      "sha256": "1c9eacff53a08c99e6255f4161de4e8b183abbb81d594a181b402dcdc7e7e4dd",
+      "sha256": "30344bf7910e1b47584ca1454df6f0a1aa8fab3272b2a40429363ef303cb9469",
       "expectedRuleCodes": [],
       "expectedIssueCount": 0,
       "parserExpectations": {
@@ -302,9 +302,11 @@
           "S-CENTER",
           "S-FRAME",
           "S-STIFFENER",
+          "SYM-REVISION",
           "SYM-SECTION",
           "SYM-WELD",
           "TEXT-NOTE",
+          "TEXT-REVISION",
           "TITLE"
         ],
         "requiredBlocks": [
@@ -349,7 +351,7 @@
       "previewExpectations": {
         "dxfViewerParser": "required",
         "minDxfViewerEntities": 61,
-        "minLayerCount": 13,
+        "minLayerCount": 15,
         "requiresWebglSmoke": true
       }
     },
@@ -365,7 +367,7 @@
       "scenarioId": "bulkhead_revision_pair_001",
       "versionNo": "V2",
       "seed": 20260612,
-      "sha256": "51e21d03b270c7196337dcc3a703c90e94578478f1ae58aa9394f9083b4e7b73",
+      "sha256": "f4551e4380693a779c9c57fcdd3f1a587e4f18ecf7825bdbaccc34cf44c10c03",
       "expectedRuleCodes": [
         "REVISION_RECORD_CHANGE_REQUIRED"
       ],
@@ -382,9 +384,11 @@
           "S-CENTER",
           "S-FRAME",
           "S-STIFFENER",
+          "SYM-REVISION",
           "SYM-SECTION",
           "SYM-WELD",
           "TEXT-NOTE",
+          "TEXT-REVISION",
           "TITLE"
         ],
         "requiredBlocks": [
@@ -429,7 +433,7 @@
       "previewExpectations": {
         "dxfViewerParser": "required",
         "minDxfViewerEntities": 71,
-        "minLayerCount": 13,
+        "minLayerCount": 15,
         "requiresWebglSmoke": true
       }
     }

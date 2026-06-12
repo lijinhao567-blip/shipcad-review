@@ -21,8 +21,9 @@ def build_manifest(
         for version, file_path in zip(scenario["versions"], files, strict=True)
     ]
     return {
-        "datasetVersion": "0.1.0",
+        "datasetVersion": "1.0.0",
         "generatedBy": GENERATOR,
+        "scenario": f"scenarios/{scenario['scenarioId']}.json",
         "scenarioId": scenario["scenarioId"],
         "seed": scenario["seed"],
         "samples": samples,

@@ -455,7 +455,7 @@ def build_manifest() -> dict[str, object]:
     return {
         "datasetVersion": "0.3.0",
         "generatedBy": "multiple deterministic generators",
-        "samples": preserved_samples + samples,
+        "samples": samples + preserved_samples,
     }
 
 

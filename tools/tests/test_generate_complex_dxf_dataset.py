@@ -158,6 +158,7 @@ def test_complex_manifest_preserves_factory_owned_entries(monkeypatch, tmp_path)
     samples = {sample["id"]: sample for sample in manifest["samples"]}
     assert manifest["datasetVersion"] == "0.3.0"
     assert manifest["generatedBy"] == "multiple deterministic generators"
+    assert manifest["samples"][-1]["id"] == "factory_bulkhead_revision_v1"
     assert samples["factory_bulkhead_revision_v1"]["generatedBy"] == "tools/generate_dataset_factory.py"
     assert samples["factory_bulkhead_revision_v1"]["sha256"] == "factory-owned"
     assert samples["complex_ship_section"]["generatedBy"] == "tools/generate_complex_dxf_dataset.py"

@@ -53,7 +53,60 @@ def save_deterministic(doc: ezdxf.EzDxf, path: Path) -> None:
         content,
     )
     content = re.sub(r"1\.4\.4 @ [0-9T:\-+.]+", FIXED_DXF_CREATED_BY, content)
+    content = normalize_class_section(content)
     path.write_text(content, encoding="utf-8", newline="\n")
+
+
+def normalize_class_section(content: str) -> str:
+    marker = "0\nSECTION\n2\nCLASSES\n"
+    section_start = content.find(marker)
+    if section_start < 0:
+        return content
+    body_start = section_start + len(marker)
+    section_end = content.find("\n0\nENDSEC", body_start)
+    if section_end < 0:
+        return content
+
+    body = content[body_start:section_end]
+    prefix, records = _split_class_records(body)
+    if len(records) < 2:
+        return content
+    ordered = sorted(records, key=_class_record_name)
+    return content[:body_start] + prefix + "".join(ordered) + content[section_end:]
+
+
+def _split_class_records(body: str) -> tuple[str, list[str]]:
+    lines = body.splitlines(keepends=True)
+    prefix: list[str] = []
+    records: list[str] = []
+    index = 0
+    while index < len(lines):
+        if _is_class_record_start(lines, index):
+            end = index + 2
+            while end < len(lines) and not _is_class_record_start(lines, end):
+                end += 1
+            records.append("".join(lines[index:end]))
+            index = end
+        else:
+            prefix.append(lines[index])
+            index += 1
+    return "".join(prefix), records
+
+
+def _is_class_record_start(lines: list[str], index: int) -> bool:
+    return (
+        index + 1 < len(lines)
+        and lines[index].strip() == "0"
+        and lines[index + 1].strip() == "CLASS"
+    )
+
+
+def _class_record_name(record: str) -> str:
+    lines = [line.strip() for line in record.splitlines()]
+    for index, line in enumerate(lines[:-1]):
+        if line == "1":
+            return lines[index + 1].upper()
+    return ""
 
 
 def sha256(path: Path) -> str:

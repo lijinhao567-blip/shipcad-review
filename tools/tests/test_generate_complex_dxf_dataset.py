@@ -1,5 +1,5 @@
 from cad_worker.app.parser import parse_dxf
-from tools.generate_complex_dxf_dataset import CASES, build_manifest
+from tools.generate_complex_dxf_dataset import CASES, build_manifest, normalize_class_section
 
 
 def test_complex_dataset_includes_bulkhead_penetration_plan_profile() -> None:
@@ -12,6 +12,35 @@ def test_complex_dataset_includes_bulkhead_penetration_plan_profile() -> None:
     assert {"S-BULKHEAD", "PIPE-PENETRATION", "PIPE-CL", "SYM-SECTION"}.issubset(required_layers)
     assert case.parser_expectations["minEntityCount"] >= 100
     assert case.preview_expectations["dxfViewerParser"] == "required"
+
+
+def test_normalize_class_section_orders_classes_by_name() -> None:
+    content = "\n".join(
+        [
+            "0",
+            "SECTION",
+            "2",
+            "CLASSES",
+            "0",
+            "CLASS",
+            "1",
+            "LAYOUT",
+            "2",
+            "AcDbLayout",
+            "0",
+            "CLASS",
+            "1",
+            "ACDBPLACEHOLDER",
+            "2",
+            "AcDbPlaceHolder",
+            "0",
+            "ENDSEC",
+        ]
+    )
+
+    normalized = normalize_class_section(content)
+
+    assert normalized.index("ACDBPLACEHOLDER") < normalized.index("LAYOUT")
 
 
 def test_complex_scenarios_have_no_unused_or_nonstandard_business_layers(tmp_path) -> None:

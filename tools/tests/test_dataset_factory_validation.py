@@ -213,6 +213,79 @@ def test_rejects_duplicate_version_numbers(tmp_path: Path) -> None:
         load_and_validate_scenario(scenario)
 
 
+def test_rejects_duplicate_expected_outcome_versions(
+    tmp_path: Path,
+) -> None:
+    payload = minimal_scenario()
+    payload["expectedOutcomes"].append(
+        {
+            "versionNo": "V2",
+            "expectedRuleCodes": ["REVISION_RECORD_CHANGE_REQUIRED"],
+            "expectedIssueCount": 1,
+        }
+    )
+    scenario = write_scenario(tmp_path, payload)
+
+    with pytest.raises(
+        ScenarioValidationError,
+        match=r"expectedOutcomes",
+    ):
+        load_and_validate_scenario(scenario)
+
+
+def test_rejects_reversed_version_sequence(tmp_path: Path) -> None:
+    payload = minimal_scenario()
+    payload["versions"] = list(reversed(payload["versions"]))
+    scenario = write_scenario(tmp_path, payload)
+
+    with pytest.raises(
+        ScenarioValidationError,
+        match=r"versions",
+    ):
+        load_and_validate_scenario(scenario)
+
+
+def test_rejects_skipped_version_sequence(tmp_path: Path) -> None:
+    payload = minimal_scenario()
+    payload["versions"][1]["versionNo"] = "V3"
+    payload["expectedOutcomes"][1]["versionNo"] = "V3"
+    scenario = write_scenario(tmp_path, payload)
+
+    with pytest.raises(
+        ScenarioValidationError,
+        match=r"versions",
+    ):
+        load_and_validate_scenario(scenario)
+
+
+def test_rejects_expected_outcomes_order_mismatch(
+    tmp_path: Path,
+) -> None:
+    payload = minimal_scenario()
+    payload["expectedOutcomes"] = list(reversed(payload["expectedOutcomes"]))
+    scenario = write_scenario(tmp_path, payload)
+
+    with pytest.raises(
+        ScenarioValidationError,
+        match=r"expectedOutcomes",
+    ):
+        load_and_validate_scenario(scenario)
+
+
+def test_rejects_reinforcement_circle_touching_bulkhead_bounds(
+    tmp_path: Path,
+) -> None:
+    payload = minimal_scenario()
+    payload["versions"][1]["changes"][0]["center"] = [12, 95]
+    scenario = write_scenario(tmp_path, payload)
+
+    with pytest.raises(
+        ScenarioValidationError,
+        match=r"geometry",
+    ):
+        load_and_validate_scenario(scenario)
+
+
 def test_rejects_change_geometry_outside_bulkhead_bounds(
     tmp_path: Path,
 ) -> None:

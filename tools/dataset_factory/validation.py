@@ -90,19 +90,40 @@ def _ensure_version_numbers_are_unique(
         )
 
 
+def _validate_version_sequence(
+    path: Path | None, versions: list[dict[str, Any]]
+) -> None:
+    actual = [version["versionNo"] for version in versions]
+    expected = [f"V{index}" for index in range(1, len(versions) + 1)]
+    if actual != expected:
+        raise ScenarioValidationError(
+            f"{_message_prefix(path)}versions: versionNo sequence {actual} "
+            f"must equal {expected}"
+        )
+
+
 def _validate_expected_outcomes(
     path: Path | None,
     versions: list[dict[str, Any]],
     expected_outcomes: list[dict[str, Any]],
 ) -> None:
-    version_numbers = {version["versionNo"] for version in versions}
-    outcome_versions = {
+    version_numbers = [version["versionNo"] for version in versions]
+    outcome_versions = [
         outcome["versionNo"] for outcome in expected_outcomes
-    }
+    ]
+    if len(outcome_versions) != len(version_numbers):
+        raise ScenarioValidationError(
+            f"{_message_prefix(path)}expectedOutcomes: must contain one "
+            "outcome per version"
+        )
+    if len(set(outcome_versions)) != len(outcome_versions):
+        raise ScenarioValidationError(
+            f"{_message_prefix(path)}expectedOutcomes: duplicate versionNo"
+        )
     if outcome_versions != version_numbers:
         raise ScenarioValidationError(
-            f"{_message_prefix(path)}expectedOutcomes: versionNo set {sorted(outcome_versions)} "
-            f"must equal versions {sorted(version_numbers)}"
+            f"{_message_prefix(path)}expectedOutcomes: versionNo sequence "
+            f"{outcome_versions} must equal versions {version_numbers}"
         )
 
     versions_by_no = {
@@ -142,10 +163,10 @@ def _validate_change_geometry(
                 )
             center_x, center_y = change["center"]
             if (
-                center_x - reinforcement_radius < 0
-                or center_y - reinforcement_radius < 0
-                or center_x + reinforcement_radius > width
-                or center_y + reinforcement_radius > height
+                center_x - reinforcement_radius <= 0
+                or center_y - reinforcement_radius <= 0
+                or center_x + reinforcement_radius >= width
+                or center_y + reinforcement_radius >= height
             ):
                 raise ScenarioValidationError(
                     f"{_message_prefix(path)}versions.{version_no}.changes.{index}.geometry: "
@@ -158,6 +179,7 @@ def validate_semantics(
 ) -> None:
     versions = payload["versions"]
     _ensure_version_numbers_are_unique(path, versions)
+    _validate_version_sequence(path, versions)
     _validate_change_geometry(path, payload["geometry"], versions)
     _validate_expected_outcomes(
         path,

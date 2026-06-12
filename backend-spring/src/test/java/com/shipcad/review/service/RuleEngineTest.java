@@ -574,6 +574,115 @@ class RuleEngineTest {
     }
 
     @Test
+    void reportsOnlyThePenetrationWithoutSpatiallyMatchedReinforcement() {
+        DrawingVersion version = version("version_penetration_mixed", "V1");
+        ParsedEntity matched = circle("entity_penetration_matched", "PIPE-PENETRATION", 20, 20, 5);
+        ParsedEntity unmatched = circle("entity_penetration_unmatched", "PIPE-PENETRATION", 80, 20, 5);
+        ParsedEntity reinforcement = circle("entity_reinf_matched", "REINF-DOUBLER", 20, 20, 9);
+
+        List<ReviewIssue> issues = new RuleEngine().run(
+                "task_penetration_mixed",
+                version,
+                summary(
+                        10,
+                        Map.of("INSERT", 1, "ATTRIB", 2, "DIMENSION", 1, "CIRCLE", 3, "LINE", 3),
+                        List.of("TITLE", "S-BULKHEAD", "PIPE-PENETRATION", "PIPE-CL", "REINF-DOUBLER", "DIM-MAIN"),
+                        List.of("TITLE_BLOCK")
+                ),
+                List.of(
+                        attribute("entity_drawing_no", "DRAWING_NO", "A22-001"),
+                        attribute("entity_revision", "REVISION", "V1"),
+                        matched,
+                        unmatched,
+                        reinforcement
+                ),
+                List.of(rule("PENETRATION_REINFORCEMENT_REQUIRED", Severity.HIGH))
+        );
+
+        assertThat(issues).singleElement().satisfies(issue -> {
+            assertThat(issue.ruleCode).isEqualTo("PENETRATION_REINFORCEMENT_REQUIRED");
+            assertThat(issue.entityRef).isEqualTo("entity_penetration_unmatched");
+            assertThat(issue.layerName).isEqualTo("PIPE-PENETRATION");
+        });
+    }
+
+    @Test
+    void rejectsDistantReinforcementGeometry() {
+        DrawingVersion version = version("version_penetration_distant", "V1");
+        ParsedEntity penetration = circle("entity_penetration", "PIPE-PENETRATION", 20, 20, 5);
+        ParsedEntity distantReinforcement = circle("entity_reinf_distant", "REINF-DOUBLER", 80, 20, 9);
+
+        List<ReviewIssue> issues = new RuleEngine().run(
+                "task_penetration_distant",
+                version,
+                summary(8, Map.of("CIRCLE", 2), List.of("PIPE-PENETRATION", "REINF-DOUBLER"), List.of()),
+                List.of(penetration, distantReinforcement),
+                List.of(rule("PENETRATION_REINFORCEMENT_REQUIRED", Severity.HIGH))
+        );
+
+        assertThat(issues).singleElement().satisfies(issue ->
+                assertThat(issue.entityRef).isEqualTo("entity_penetration"));
+    }
+
+    @Test
+    void acceptsConcentricLargerReinforcementCircle() {
+        DrawingVersion version = version("version_penetration_concentric", "V1");
+        ParsedEntity penetration = circle("entity_penetration", "PIPE-PENETRATION", 20, 20, 5);
+        ParsedEntity reinforcement = circle("entity_reinf", "REINF-DOUBLER", 20.2, 20.1, 9);
+
+        List<ReviewIssue> issues = new RuleEngine().run(
+                "task_penetration_concentric",
+                version,
+                summary(8, Map.of("CIRCLE", 2), List.of("PIPE-PENETRATION", "REINF-DOUBLER"), List.of()),
+                List.of(penetration, reinforcement),
+                List.of(rule("PENETRATION_REINFORCEMENT_REQUIRED", Severity.HIGH))
+        );
+
+        assertThat(issues).isEmpty();
+    }
+
+    @Test
+    void acceptsReinforcementBoundsThatEncloseThePenetration() {
+        DrawingVersion version = version("version_penetration_plate", "V1");
+        ParsedEntity penetration = circle("entity_penetration", "PIPE-PENETRATION", 20, 20, 5);
+        ParsedEntity reinforcement = entity(
+                "entity_reinf_plate",
+                "LWPOLYLINE",
+                "REINF-DOUBLER",
+                "",
+                "",
+                "{\"geometry\":{\"kind\":\"polyline\",\"bounds\":{\"minX\":10,\"minY\":10,\"maxX\":30,\"maxY\":30}}}"
+        );
+
+        List<ReviewIssue> issues = new RuleEngine().run(
+                "task_penetration_plate",
+                version,
+                summary(8, Map.of("CIRCLE", 1, "LWPOLYLINE", 1), List.of("PIPE-PENETRATION", "REINF-DOUBLER"), List.of()),
+                List.of(penetration, reinforcement),
+                List.of(rule("PENETRATION_REINFORCEMENT_REQUIRED", Severity.HIGH))
+        );
+
+        assertThat(issues).isEmpty();
+    }
+
+    @Test
+    void doesNotClaimMissingReinforcementWhenCandidateGeometryIsUnavailable() {
+        DrawingVersion version = version("version_penetration_unknown_reinf", "V1");
+        ParsedEntity penetration = circle("entity_penetration", "PIPE-PENETRATION", 20, 20, 5);
+        ParsedEntity unknownReinforcement = entity("entity_reinf_unknown", "CIRCLE", "REINF-DOUBLER", "", "", "{}");
+
+        List<ReviewIssue> issues = new RuleEngine().run(
+                "task_penetration_unknown_reinf",
+                version,
+                summary(8, Map.of("CIRCLE", 2), List.of("PIPE-PENETRATION", "REINF-DOUBLER"), List.of()),
+                List.of(penetration, unknownReinforcement),
+                List.of(rule("PENETRATION_REINFORCEMENT_REQUIRED", Severity.HIGH))
+        );
+
+        assertThat(issues).isEmpty();
+    }
+
+    @Test
     void consumesOcrPlaceholderEvidence() {
         DrawingVersion version = version("version_ocr_placeholder", "V1");
         ReviewRule rule = rule("OCR_PLACEHOLDER_TEXT", Severity.MEDIUM);
@@ -694,6 +803,22 @@ class RuleEngineTest {
         entity.textValue = text;
         entity.blockName = block;
         entity.rawJson = rawJson;
+        return entity;
+    }
+
+    private ParsedEntity circle(String id, String layer, double x, double y, double radius) {
+        ParsedEntity entity = entity(
+                id,
+                "CIRCLE",
+                layer,
+                "",
+                "",
+                "{\"geometry\":{\"kind\":\"circle\",\"center\":[" + x + "," + y + "],\"radius\":" + radius
+                        + ",\"bounds\":{\"minX\":" + (x - radius) + ",\"minY\":" + (y - radius)
+                        + ",\"maxX\":" + (x + radius) + ",\"maxY\":" + (y + radius) + "}}}"
+        );
+        entity.x = x;
+        entity.y = y;
         return entity;
     }
 

@@ -876,38 +876,189 @@ public class RuleEngine {
 
     @Rule(name = "管路穿舱开孔加强证据检查", priority = 18)
     public static class PenetrationReinforcementRule extends BaseReviewRule {
+        private static final double GEOMETRY_EPSILON = 1e-6;
+
         @Condition
         public boolean when(Facts facts) {
             return enabled(facts, "PENETRATION_REINFORCEMENT_REQUIRED")
-                    && firstPenetrationEntity(facts) != null
-                    && !hasReinforcementEvidence(facts);
+                    && !unmatchedPenetrations(facts).isEmpty();
         }
 
         @Action
         public void then(Facts facts) {
-            ParsedEntity penetration = firstPenetrationEntity(facts);
-            add(facts, "PENETRATION_REINFORCEMENT_REQUIRED", "管路穿舱开孔缺少加强圈证据",
-                    "检测到管路/舱壁开孔实体，但未解析到 REINF-* 加强圈或补强板实体，可能缺少开孔补强表达。",
-                    penetration.layerName, penetration.id, "请复核开孔周边是否已有加强圈、补强板或等效结构说明，并在图纸中使用 REINF-* 图层表达。");
+            unmatchedPenetrations(facts).forEach(penetration ->
+                    add(facts, "PENETRATION_REINFORCEMENT_REQUIRED", "管路穿舱开孔缺少加强圈证据",
+                            "检测到管路/舱壁开孔实体，但未找到与该开孔空间关联的 REINF-* 加强圈或补强板 CAD 证据。",
+                            penetration.layerName, penetration.id,
+                            "请复核该开孔周边是否已有加强圈、补强板或等效结构说明，并在图纸中使用 REINF-* 图层表达。")
+            );
         }
 
-        private ParsedEntity firstPenetrationEntity(Facts facts) {
-            return context(facts).entities().stream()
-                    .filter(entity -> layerContains(entity, "PIPE-PENETRATION") || layerContains(entity, "PENETRATION"))
-                    .findFirst()
-                    .orElse(null);
+        private List<ParsedEntity> unmatchedPenetrations(Facts facts) {
+            List<ParsedEntity> penetrations = context(facts).entities().stream()
+                    .filter(this::isPenetration)
+                    .toList();
+            if (penetrations.isEmpty()) {
+                return List.of();
+            }
+
+            List<ParsedEntity> reinforcements = context(facts).entities().stream()
+                    .filter(this::isReinforcement)
+                    .toList();
+            if (reinforcements.isEmpty()) {
+                List<ParsedEntity> reliablePenetrations = penetrations.stream()
+                        .filter(entity -> geometry(entity).reliable())
+                        .toList();
+                return reliablePenetrations.isEmpty()
+                        ? List.of(penetrations.get(0))
+                        : reliablePenetrations;
+            }
+
+            List<EntityGeometry> reinforcementGeometries = reinforcements.stream()
+                    .map(this::geometry)
+                    .filter(EntityGeometry::reliable)
+                    .toList();
+            if (reinforcementGeometries.isEmpty()) {
+                return List.of();
+            }
+
+            List<ParsedEntity> unmatched = new ArrayList<>();
+            for (ParsedEntity penetration : penetrations) {
+                EntityGeometry penetrationGeometry = geometry(penetration);
+                if (!penetrationGeometry.reliable()) {
+                    continue;
+                }
+                boolean matched = reinforcementGeometries.stream()
+                        .anyMatch(reinforcement -> matches(penetrationGeometry, reinforcement));
+                if (!matched) {
+                    unmatched.add(penetration);
+                }
+            }
+            return unmatched;
         }
 
-        private boolean hasReinforcementEvidence(Facts facts) {
-            return context(facts).entities().stream()
-                    .anyMatch(entity -> {
-                        String layer = entity.layerName == null ? "" : entity.layerName.toUpperCase(Locale.ROOT);
-                        return layer.startsWith("REINF-") || layer.contains("DOUBLER");
-                    });
+        private boolean matches(EntityGeometry penetration, EntityGeometry reinforcement) {
+            if (penetration.center() != null
+                    && penetration.radius() != null
+                    && reinforcement.center() != null
+                    && reinforcement.radius() != null) {
+                double centerTolerance = Math.max(0.5, penetration.radius() * 0.10);
+                double centerDistance = Math.hypot(
+                        penetration.center().x() - reinforcement.center().x(),
+                        penetration.center().y() - reinforcement.center().y()
+                );
+                if (centerDistance <= centerTolerance
+                        && reinforcement.radius() > penetration.radius() + GEOMETRY_EPSILON) {
+                    return true;
+                }
+            }
+            return encloses(penetration.bounds(), reinforcement.bounds());
+        }
+
+        private boolean encloses(GeometryBounds penetration, GeometryBounds reinforcement) {
+            if (penetration == null || reinforcement == null) {
+                return false;
+            }
+            return reinforcement.minX() < penetration.minX() - GEOMETRY_EPSILON
+                    && reinforcement.minY() < penetration.minY() - GEOMETRY_EPSILON
+                    && reinforcement.maxX() > penetration.maxX() + GEOMETRY_EPSILON
+                    && reinforcement.maxY() > penetration.maxY() + GEOMETRY_EPSILON;
+        }
+
+        @SuppressWarnings("unchecked")
+        private EntityGeometry geometry(ParsedEntity entity) {
+            Map<String, Object> geometry = Map.of();
+            if (entity.rawJson != null && !entity.rawJson.isBlank()) {
+                try {
+                    Map<String, Object> raw = MAPPER.readValue(entity.rawJson, Map.class);
+                    Object value = raw.get("geometry");
+                    if (value instanceof Map<?, ?> map) {
+                        geometry = (Map<String, Object>) map;
+                    }
+                } catch (JsonProcessingException ignored) {
+                    geometry = Map.of();
+                }
+            }
+
+            GeometryPoint center = point(geometry.get("center"));
+            if (center == null && entity.x != null && entity.y != null) {
+                center = new GeometryPoint(entity.x, entity.y);
+            }
+            Double radius = number(geometry.get("radius"));
+            GeometryBounds bounds = bounds(geometry.get("bounds"));
+            if (bounds == null && center != null && radius != null && radius > 0) {
+                bounds = new GeometryBounds(
+                        center.x() - radius,
+                        center.y() - radius,
+                        center.x() + radius,
+                        center.y() + radius
+                );
+            }
+            return new EntityGeometry(center, positive(radius), bounds);
+        }
+
+        private GeometryPoint point(Object value) {
+            if (!(value instanceof List<?> coordinates) || coordinates.size() < 2) {
+                return null;
+            }
+            Double x = number(coordinates.get(0));
+            Double y = number(coordinates.get(1));
+            return x == null || y == null ? null : new GeometryPoint(x, y);
+        }
+
+        private GeometryBounds bounds(Object value) {
+            if (!(value instanceof Map<?, ?> map)) {
+                return null;
+            }
+            Double minX = number(map.get("minX"));
+            Double minY = number(map.get("minY"));
+            Double maxX = number(map.get("maxX"));
+            Double maxY = number(map.get("maxY"));
+            if (minX == null || minY == null || maxX == null || maxY == null) {
+                return null;
+            }
+            double normalizedMinX = Math.min(minX, maxX);
+            double normalizedMinY = Math.min(minY, maxY);
+            double normalizedMaxX = Math.max(minX, maxX);
+            double normalizedMaxY = Math.max(minY, maxY);
+            if (normalizedMaxX - normalizedMinX <= GEOMETRY_EPSILON
+                    || normalizedMaxY - normalizedMinY <= GEOMETRY_EPSILON) {
+                return null;
+            }
+            return new GeometryBounds(normalizedMinX, normalizedMinY, normalizedMaxX, normalizedMaxY);
+        }
+
+        private Double number(Object value) {
+            return value instanceof Number number ? number.doubleValue() : null;
+        }
+
+        private Double positive(Double value) {
+            return value != null && value > GEOMETRY_EPSILON ? value : null;
+        }
+
+        private boolean isPenetration(ParsedEntity entity) {
+            return layerContains(entity, "PIPE-PENETRATION") || layerContains(entity, "PENETRATION");
+        }
+
+        private boolean isReinforcement(ParsedEntity entity) {
+            String layer = entity.layerName == null ? "" : entity.layerName.toUpperCase(Locale.ROOT);
+            return layer.startsWith("REINF-") || layer.contains("DOUBLER");
         }
 
         private boolean layerContains(ParsedEntity entity, String token) {
             return entity.layerName != null && entity.layerName.toUpperCase(Locale.ROOT).contains(token);
+        }
+
+        private record GeometryPoint(double x, double y) {
+        }
+
+        private record GeometryBounds(double minX, double minY, double maxX, double maxY) {
+        }
+
+        private record EntityGeometry(GeometryPoint center, Double radius, GeometryBounds bounds) {
+            private boolean reliable() {
+                return bounds != null || (center != null && radius != null);
+            }
         }
     }
 }

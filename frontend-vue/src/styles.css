@@ -26,12 +26,12 @@ h2 { margin: 0 0 14px; font-size: 18px; }
 nav { display: grid; gap: 8px; }
 nav button { text-align: left; background: rgba(255,255,255,.12); }
 nav button.active { background: #fff; color: #102a43; }
-.content { padding: 24px; }
+.content { min-width: 0; padding: 24px; }
 .topline { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
 .topline > div { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .role-badge { border: 1px solid #a7f3d0; border-radius: 999px; padding: 4px 9px; background: #ecfdf5; color: #065f46; font-size: 12px; font-weight: 700; }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-bottom: 16px; }
-.error { color: var(--danger); font-weight: 700; }
+.panel { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-bottom: 16px; }
+.error { color: var(--danger); font-weight: 700; overflow-wrap: anywhere; }
 .workflow-panel { border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 16px; background: #fff; }
 .workflow-head { display: flex; justify-content: space-between; gap: 16px; align-items: start; margin-bottom: 12px; }
 .workflow-head h2 { margin: 0; }
@@ -66,7 +66,7 @@ nav button.active { background: #fff; color: #102a43; }
 .access-note { display: flex; gap: 8px; align-items: baseline; color: var(--muted); }
 .access-note strong { color: var(--ink); }
 label { display: grid; gap: 6px; margin-bottom: 12px; color: var(--muted); font-size: 14px; }
-input, select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; background: #fff; color: var(--ink); }
+input, select, textarea { width: 100%; min-width: 0; max-width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; background: #fff; color: var(--ink); }
 textarea { min-height: 80px; resize: vertical; }
 .grid { display: grid; gap: 16px; }
 .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -113,9 +113,10 @@ textarea { min-height: 80px; resize: vertical; }
 .context-summary dd { display: grid; gap: 4px; margin: 0; padding: 10px 12px; min-width: 0; }
 .context-summary strong, .context-summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .context-summary span { color: var(--muted); font-size: 13px; }
-.task-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--line); background: #fbfcfe; border-radius: 6px; padding: 12px; margin-bottom: 10px; }
+.task-row { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--line); background: #fbfcfe; border-radius: 6px; padding: 12px; margin-bottom: 10px; }
 .task-row.selected { border-color: #0f766e; box-shadow: inset 4px 0 0 #0f766e; background: #f0fdfa; }
 .task-main { min-width: 0; flex: 1; }
+.task-row p, .task-main { overflow-wrap: anywhere; }
 .task-row p { margin: 6px 0 0; color: var(--muted); }
 .task-row .error { color: var(--danger); }
 .task-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
@@ -151,12 +152,26 @@ textarea { min-height: 80px; resize: vertical; }
 .task-step-detail-list .task-step code { display: block; margin-top: 6px; color: #334155; background: rgba(255,255,255,.72); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; overflow-wrap: anywhere; white-space: pre-wrap; }
 .task-step-title { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
 .task-step-title span { color: var(--muted); font-size: 13px; white-space: nowrap; }
-.issue { border-left: 4px solid var(--warn); background: #fffaf5; padding: 14px; border-radius: 6px; margin-bottom: 12px; }
+.issue { border-left: 4px solid var(--warn); background: #fffaf5; padding: 14px; border-radius: 6px; margin-bottom: 12px; cursor: pointer; }
 .issue.HIGH { border-color: var(--danger); background: #fff5f5; }
 .issue.LOW, .issue.INFO { border-color: var(--brand); background: #f0fdfa; }
 .issue.selected { outline: 2px solid #dc2626; }
+.issue p, .issue strong { overflow-wrap: anywhere; }
 .issue p { color: var(--muted); }
 .issue .evidence { color: #334155; font-weight: 700; }
+.issue-list-title > div { min-width: 0; }
+.issue-list-title h2 { margin-bottom: 3px; }
+.issue-list-title span { color: var(--muted); font-size: 13px; }
+.issue-report-action { display: flex; justify-content: space-between; gap: 12px; align-items: center; border: 1px solid var(--line); border-left: 5px solid #94a3b8; border-radius: 8px; padding: 12px; margin-bottom: 12px; background: #fbfcfe; }
+.issue-report-action.generate { border-left-color: #0f766e; background: #f0fdfa; }
+.issue-report-action.download { border-left-color: #0284c7; background: #f0f9ff; }
+.issue-report-action.restricted { border-left-color: #b54708; background: #fffbeb; }
+.issue-report-action strong { display: block; }
+.issue-report-action p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.issue-report-action .actions { flex: 0 0 auto; justify-content: flex-end; }
+.issue-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.issue-filters label { min-width: 0; margin: 0; }
+.issue-search { grid-column: 1 / -1; }
 .remediation-panel { border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-bottom: 14px; background: #fbfcfe; }
 .remediation-head { display: flex; justify-content: space-between; gap: 12px; align-items: start; margin-bottom: 12px; }
 .remediation-head p { margin: 4px 0 0; color: var(--muted); }
@@ -184,17 +199,31 @@ textarea { min-height: 80px; resize: vertical; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .preview-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(360px, .75fr); gap: 16px; align-items: start; }
 .preview-panel { min-width: 0; }
-.section-title { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 12px; }
+.section-title { display: flex; min-width: 0; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 12px; }
 .section-title h2 { margin: 0; }
 .section-title select { max-width: 360px; }
 .location-summary { display: grid; gap: 4px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; background: #f8fafc; }
 .location-summary span { color: var(--muted); font-size: 13px; }
+.issue-focus-summary { gap: 8px; border-left: 5px solid var(--danger); background: #fff; }
+.issue-focus-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.issue-focus-head > div:first-child { display: grid; gap: 3px; min-width: 0; }
+.issue-focus-head strong { overflow-wrap: anywhere; }
+.issue-focus-badges, .issue-evidence-sources { display: flex; gap: 6px; flex-wrap: wrap; }
+.issue-focus-badges { justify-content: flex-end; }
+.issue-focus-badges b, .issue-evidence-sources span { border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px; background: #f8fafc; color: #475467; font-size: 12px; white-space: nowrap; }
+.issue-focus-badges b.severity-high { border-color: #fecaca; background: #fee2e2; color: #991b1b; }
+.issue-focus-badges b.severity-medium { border-color: #fed7aa; background: #ffedd5; color: #9a3412; }
+.issue-focus-badges b.severity-low, .issue-focus-badges b.severity-info { border-color: #99f6e4; background: #ccfbf1; color: #115e59; }
+.issue-focus-summary p { margin: 0; color: #334155; font-size: 13px; font-weight: 700; line-height: 1.55; overflow-wrap: anywhere; }
+.issue-focus-summary small { color: var(--muted); line-height: 1.5; }
+.issue-evidence-sources span { background: #fff; }
 .preview-state { display: grid; place-content: center; min-height: 520px; border: 1px solid var(--line); border-radius: 8px; padding: 24px; background: #fff; text-align: center; }
 .preview-state p { max-width: 560px; margin: 8px auto 0; color: var(--muted); }
 .preview-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
 .vision-panel, .ocr-panel { margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: #fff; }
-.vision-grid, .ocr-grid { display: grid; grid-template-columns: minmax(220px, 1fr) 120px auto auto; gap: 10px; align-items: end; }
+.vision-grid, .ocr-grid { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 10px; align-items: end; }
 .vision-grid label, .ocr-grid label { margin-bottom: 0; }
+.vision-grid button, .ocr-grid button { width: 100%; }
 .vision-evidence-list, .ocr-evidence-list { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
 .vision-evidence-list strong, .ocr-evidence-list strong { display: block; margin-bottom: 6px; }
 .vision-evidence-list ul, .ocr-evidence-list ul { margin: 0; padding-left: 18px; color: #475467; font-size: 13px; line-height: 1.55; }
@@ -277,6 +306,8 @@ pre { min-height: 300px; padding: 16px; color: #dbeafe; background: #0b1220; bor
   .workflow-head { display: grid; }
   .context-strip { width: 100%; }
   .review-task-grid { grid-template-columns: 1fr; }
+  .task-row { display: grid; }
+  .task-actions { justify-content: flex-start; }
   .audit-filters { grid-template-columns: 1fr; }
   .project-member-add { grid-template-columns: 1fr; }
   .account-summary dl div { grid-template-columns: 1fr; }
@@ -284,6 +315,10 @@ pre { min-height: 300px; padding: 16px; color: #dbeafe; background: #0b1220; bor
   .kpis, .report-metrics, .compare-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .report-header, .compare-header { display: grid; }
   .report-actions { justify-content: flex-start; }
+  .issue-report-action, .issue-focus-head { display: grid; }
+  .issue-report-action .actions, .issue-focus-badges { justify-content: flex-start; }
+  .issue-filters { grid-template-columns: 1fr; }
+  .issue-search { grid-column: auto; }
   .context-summary { grid-template-columns: 1fr; }
   .context-summary div { border-right: 0; border-bottom: 1px solid var(--line); }
   .context-summary div:last-child { border-bottom: 0; }

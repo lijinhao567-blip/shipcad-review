@@ -11,6 +11,12 @@ import {
   taskStageLabel as uiTaskStageLabel,
   type ContextCard,
 } from './uiState'
+import {
+  buildIssueFilterOptions,
+  buildRemediationActions,
+  buildReportActionState,
+  filterTaskIssues,
+} from './reviewWorkspace'
 
 const DxfViewerPreview = defineAsyncComponent(() => import('./components/DxfViewerPreview.vue'))
 const DxfCanvasDiagnostics = defineAsyncComponent(() => import('./components/DxfCanvas.vue'))
@@ -32,6 +38,7 @@ const previewVersionId = ref('')
 const previewFileUrl = ref('')
 const previewFileError = ref('')
 const selectedIssueId = ref('')
+const issueFilters = reactive({ severity: '', status: '', ruleCode: '', evidenceType: '', query: '' })
 const showCanvasDiagnostics = ref(false)
 const visionForm = reactive({ file: null as File | null, confidence: 0.25 })
 const visionDetecting = ref(false)
@@ -172,7 +179,10 @@ const currentVersion = computed(() => resolveVersionSelection(
   selectedDrawing.value?.id,
   [selectedReviewVersion.value, previewVersionId.value],
 ))
-const previewIssues = computed(() => issues.value.filter((issue) => !previewVersionId.value || issue.versionId === previewVersionId.value))
+const previewIssues = computed(() => issues.value.filter((issue) => (
+  issue.taskId === selectedTaskDetailId.value
+  && (!previewVersionId.value || issue.versionId === previewVersionId.value)
+)))
 const previewVersion = computed(() => versions.value.find((item) => item.id === previewVersionId.value))
 const isDxfPreview = computed(() => previewVersion.value?.fileName.toLowerCase().endsWith('.dxf') ?? false)
 const entityById = computed(() => new Map(entities.value.map((entity) => [entity.id, entity])))
@@ -189,8 +199,24 @@ const selectedReportVersion = computed(() => versions.value.find((version) => ve
 const selectedReportIssues = computed(() => issues.value.filter((issue) => issue.taskId === selectedTask.value))
 const selectedTaskDetail = computed(() => tasks.value.find((task) => task.id === selectedTaskDetailId.value))
 const selectedTaskDetailIssues = computed(() => issues.value.filter((issue) => issue.taskId === selectedTaskDetailId.value))
+const filteredTaskIssues = computed(() => filterTaskIssues(issues.value, selectedTaskDetailId.value, issueFilters))
+const issueFilterOptions = computed(() => buildIssueFilterOptions(selectedTaskDetailIssues.value))
 const selectedTaskDetailOpenIssueCount = computed(() => selectedTaskDetailIssues.value.filter((issue) => issue.status !== 'CLOSED').length)
 const selectedTaskDetailEvidenceCount = computed(() => selectedTaskDetailIssues.value.reduce((sum, issue) => sum + (issue.evidences?.length ?? 0), 0))
+const selectedIssueActions = computed(() => buildRemediationActions(
+  selectedIssue.value?.status ?? '',
+  can('ISSUE_REMEDIATE'),
+  can('ISSUE_REVIEW_DECIDE'),
+))
+const selectedIssueEvidenceLabels = computed(() => {
+  const types = selectedIssue.value?.evidences?.map((evidence) => evidence.evidenceType).filter(Boolean) ?? []
+  return [...new Set(types)].map(evidenceTypeLabel)
+})
+const activeTaskReportState = computed(() => buildReportActionState(
+  selectedTaskDetail.value,
+  reportDocument.value,
+  can('REPORT_GENERATE'),
+))
 const contextCards = computed(() => buildContextCards({
   project: selectedProject.value,
   drawing: selectedDrawing.value,
@@ -535,6 +561,16 @@ function issueStatusLabel(status: string): string {
     CLOSED: '已关闭'
   }
   return labels[status] ?? status
+}
+
+function issueSeverityLabel(severity: string): string {
+  const labels: Record<string, string> = {
+    HIGH: '高风险',
+    MEDIUM: '中风险',
+    LOW: '低风险',
+    INFO: '提示'
+  }
+  return labels[severity] ?? severity
 }
 
 function remediationActionLabel(action: string): string {
@@ -1224,12 +1260,34 @@ async function applyIssueWorkflow(status: string) {
 }
 
 async function createReport() {
-  const report = await api.request<ReportDocument>('/api/reports', { method: 'POST', body: JSON.stringify({ taskId: selectedTask.value }) })
-  reportDocument.value = report
-  reportContent.value = report.content
-  reportActionMessage.value = ''
+  if (!selectedTask.value) {
+    reportActionMessage.value = '请先选择一个已完成的审查任务'
+    return
+  }
+  try {
+    const report = await api.request<ReportDocument>('/api/reports', { method: 'POST', body: JSON.stringify({ taskId: selectedTask.value }) })
+    reportDocument.value = report
+    reportContent.value = report.content
+    reportActionMessage.value = ''
+    tab.value = 'reports'
+    await refreshAll()
+  } catch (reason) {
+    reportActionMessage.value = `报告生成失败：${messageOf(reason)}`
+  }
+}
+
+async function createReportForActiveTask() {
+  if (!selectedTaskDetail.value) {
+    reportActionMessage.value = '当前没有可生成报告的审查任务'
+    return
+  }
+  selectedTask.value = selectedTaskDetail.value.id
+  await createReport()
+}
+
+function openActiveTaskReport() {
+  if (selectedTaskDetail.value) selectedTask.value = selectedTaskDetail.value.id
   tab.value = 'reports'
-  await refreshAll()
 }
 
 async function compareVersions() {
@@ -1313,6 +1371,14 @@ function selectIssue(issue: ReviewIssue) {
   refreshIssueRemediations(issue.id).catch((reason) => {
     remediationMessage.value = `整改时间线加载失败：${messageOf(reason)}`
   })
+}
+
+function resetIssueFilters() {
+  issueFilters.severity = ''
+  issueFilters.status = ''
+  issueFilters.ruleCode = ''
+  issueFilters.evidenceType = ''
+  issueFilters.query = ''
 }
 
 function selectTaskDetail(task: ReviewTask) {
@@ -1430,7 +1496,41 @@ function barRows(data: Record<string, number> = {}) {
   return Object.entries(data).map(([key, value]) => ({ key, value, width: `${(value / max) * 100}%` }))
 }
 
-watch(previewVersionId, () => {
+watch(selectedTaskDetailId, (taskId, previousTaskId) => {
+  if (taskId === previousTaskId) return
+  selectedIssueId.value = ''
+  remediationRecords.value = []
+  remediationMessage.value = ''
+  resetIssueFilters()
+  const task = tasks.value.find((item) => item.id === taskId)
+  if (!task) return
+  selectedTask.value = task.id
+  previewVersionId.value = task.versionId
+})
+
+watch(
+  [
+    () => issueFilters.severity,
+    () => issueFilters.status,
+    () => issueFilters.ruleCode,
+    () => issueFilters.evidenceType,
+    () => issueFilters.query
+  ],
+  () => {
+    if (selectedIssueId.value && !filteredTaskIssues.value.some((issue) => issue.id === selectedIssueId.value)) {
+      selectedIssueId.value = ''
+      remediationRecords.value = []
+      remediationMessage.value = ''
+    }
+  }
+)
+
+watch(previewVersionId, (versionId) => {
+  if (selectedIssue.value && selectedIssue.value.versionId !== versionId) {
+    selectedIssueId.value = ''
+    remediationRecords.value = []
+    remediationMessage.value = ''
+  }
   visionMessage.value = ''
   ocrMessage.value = ''
   refreshPreview(true).catch((reason) => {
@@ -1957,9 +2057,23 @@ onMounted(() => {
               <h2>DXF正式预览与问题定位</h2>
               <select v-model="previewVersionId"><option v-for="v in versions" :key="v.id" :value="v.id">{{ versionLabel(v) }}</option></select>
             </div>
-            <div v-if="selectedIssue" class="location-summary">
-              <strong>当前定位证据</strong>
-              <span>{{ issueEvidence(selectedIssue) }}</span>
+            <div v-if="selectedIssue" class="location-summary issue-focus-summary">
+              <div class="issue-focus-head">
+                <div>
+                  <span>当前定位问题</span>
+                  <strong>{{ selectedIssue.title }}</strong>
+                </div>
+                <div class="issue-focus-badges">
+                  <b :class="`severity-${selectedIssue.severity.toLowerCase()}`">{{ issueSeverityLabel(selectedIssue.severity) }}</b>
+                  <b>{{ issueStatusLabel(selectedIssue.status) }}</b>
+                </div>
+              </div>
+              <p>{{ selectedIssue.ruleCode }} / {{ issueEvidence(selectedIssue) }}</p>
+              <div class="issue-evidence-sources">
+                <span v-for="label in selectedIssueEvidenceLabels" :key="label">{{ label }}</span>
+                <span v-if="!selectedIssueEvidenceLabels.length">定位证据</span>
+              </div>
+              <small>dxf-viewer 正在显示该问题所属版本；可定位证据会在正式预览中高亮。</small>
             </div>
             <DxfViewerPreview
               v-if="previewFileUrl && isDxfPreview"
@@ -2026,7 +2140,62 @@ onMounted(() => {
             <p class="hint">正式预览使用dxf-viewer；问题图层会在右侧图层列表中标记。Canvas只用于人工诊断解析实体。</p>
           </div>
           <div class="panel">
-            <h2>问题清单</h2>
+            <div class="section-title issue-list-title">
+              <div>
+                <h2>问题清单</h2>
+                <span>显示 {{ filteredTaskIssues.length }} / {{ selectedTaskDetailIssues.length }} 项</span>
+              </div>
+              <button type="button" class="secondary" :disabled="!selectedTaskDetailIssues.length" @click="resetIssueFilters">重置筛选</button>
+            </div>
+            <div class="issue-report-action" :class="activeTaskReportState.mode">
+              <div>
+                <strong>{{ activeTaskReportState.label }}</strong>
+                <p>{{ activeTaskReportState.detail }}</p>
+              </div>
+              <div class="actions">
+                <button
+                  v-if="activeTaskReportState.mode === 'generate'"
+                  type="button"
+                  @click="createReportForActiveTask"
+                >
+                  生成报告
+                </button>
+                <template v-else-if="activeTaskReportState.mode === 'download'">
+                  <button type="button" @click="downloadReport">下载报告</button>
+                  <button type="button" class="secondary" @click="openActiveTaskReport">查看报告</button>
+                </template>
+              </div>
+            </div>
+            <p v-if="reportActionMessage && tab === 'issues'" class="hint">{{ reportActionMessage }}</p>
+            <div class="issue-filters">
+              <label class="issue-search">搜索
+                <input v-model.trim="issueFilters.query" type="search" placeholder="标题、规则、图层、实体或证据内容" />
+              </label>
+              <label>风险
+                <select v-model="issueFilters.severity">
+                  <option value="">全部风险</option>
+                  <option v-for="severity in issueFilterOptions.severities" :key="severity" :value="severity">{{ issueSeverityLabel(severity) }}</option>
+                </select>
+              </label>
+              <label>状态
+                <select v-model="issueFilters.status">
+                  <option value="">全部状态</option>
+                  <option v-for="status in issueFilterOptions.statuses" :key="status" :value="status">{{ issueStatusLabel(status) }}</option>
+                </select>
+              </label>
+              <label>规则
+                <select v-model="issueFilters.ruleCode">
+                  <option value="">全部规则</option>
+                  <option v-for="ruleCode in issueFilterOptions.ruleCodes" :key="ruleCode" :value="ruleCode">{{ ruleCode }}</option>
+                </select>
+              </label>
+              <label>证据来源
+                <select v-model="issueFilters.evidenceType">
+                  <option value="">全部证据</option>
+                  <option v-for="type in issueFilterOptions.evidenceTypes" :key="type" :value="type">{{ evidenceTypeLabel(type) }}</option>
+                </select>
+              </label>
+            </div>
             <div v-if="selectedIssue" class="remediation-panel">
               <div class="remediation-head">
                 <div>
@@ -2041,12 +2210,22 @@ onMounted(() => {
                 <label class="remediation-note">整改/复核说明<textarea v-model="remediationForm.note" placeholder="记录整改措施、复核意见、关闭依据或重新打开原因"></textarea></label>
               </div>
               <div v-if="can('ISSUE_REMEDIATE')" class="actions remediation-actions">
-                <button type="button" :disabled="remediationLoading" @click="applyIssueWorkflow('IN_PROGRESS')">开始整改</button>
-                <button type="button" :disabled="remediationLoading" @click="applyIssueWorkflow('READY_FOR_REVIEW')">提交复核</button>
-                <button v-if="can('ISSUE_REVIEW_DECIDE')" type="button" :disabled="remediationLoading" @click="applyIssueWorkflow('CLOSED')">关闭问题</button>
-                <button v-if="can('ISSUE_REVIEW_DECIDE')" type="button" class="secondary" :disabled="remediationLoading" @click="applyIssueWorkflow('OPEN')">重新打开</button>
+                <button
+                  v-for="action in selectedIssueActions"
+                  :key="action.targetStatus"
+                  type="button"
+                  :class="{ secondary: action.tone === 'secondary' }"
+                  :disabled="remediationLoading"
+                  :title="action.description"
+                  @click="applyIssueWorkflow(action.targetStatus)"
+                >
+                  {{ action.label }}
+                </button>
               </div>
-              <p v-else class="hint">当前角色可查看整改时间线，但不能修改问题状态。</p>
+              <p v-if="!can('ISSUE_REMEDIATE')" class="hint">当前角色可查看整改时间线，但不能修改问题状态。</p>
+              <p v-else-if="!selectedIssueActions.length" class="hint">
+                {{ selectedIssue.status === 'READY_FOR_REVIEW' ? '该问题正在等待审图专家复核。' : '当前状态没有可执行的整改动作。' }}
+              </p>
               <p v-if="remediationMessage" class="hint">{{ remediationMessage }}</p>
               <div class="remediation-timeline">
                 <strong>整改时间线</strong>
@@ -2067,7 +2246,7 @@ onMounted(() => {
               <p>选中问题后可填写整改说明、提交复核、关闭问题并查看完整时间线。</p>
             </div>
             <div
-              v-for="issue in issues"
+              v-for="issue in filteredTaskIssues"
               :key="issue.id"
               class="issue"
               :class="[issue.severity, { selected: selectedIssueId === issue.id }]"
@@ -2100,6 +2279,14 @@ onMounted(() => {
               <div class="actions">
                 <button type="button" @click.stop="selectIssue(issue)">{{ can('ISSUE_REMEDIATE') ? '处理' : '查看' }}</button>
               </div>
+            </div>
+            <div v-if="selectedTaskDetailIssues.length && !filteredTaskIssues.length" class="empty-state">
+              <strong>没有符合筛选条件的问题</strong>
+              <p>调整风险、状态、规则、证据来源或搜索词，或重置全部筛选。</p>
+            </div>
+            <div v-else-if="!selectedTaskDetailIssues.length" class="empty-state">
+              <strong>当前任务没有审查问题</strong>
+              <p>任务可能尚未完成，或本次规则审查未发现问题。</p>
             </div>
           </div>
         </div>

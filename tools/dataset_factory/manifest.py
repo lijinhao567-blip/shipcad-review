@@ -1,14 +1,18 @@
 from __future__ import annotations
 
+import hashlib
 import os
 from pathlib import Path
 from typing import Any
 
 from cad_worker.app.parser import parse_dxf
-from tools.generate_complex_dxf_dataset import sha256
 
 
 GENERATOR = "tools/generate_dataset_factory.py"
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def build_manifest(

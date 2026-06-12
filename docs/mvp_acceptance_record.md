@@ -1,6 +1,6 @@
 # MVP 本地验收记录
 
-记录日期：2026-06-11
+记录日期：2026-06-12
 
 本文档记录当前本地 MVP 的实际验收结果。它不是发布公告，也不表示生产环境已经完成压测；它用于证明当前项目已经具备可演示、可复查、可继续演进的本地交付基线。
 
@@ -28,17 +28,17 @@
 
 | 类别 | 命令或脚本 | 结果 |
 | --- | --- | --- |
-| 一键 MVP 验收 | `.\deploy\run-mvp-acceptance.ps1 -WaitSeconds 240` | 8/8 steps passed；75.86 秒；结束后服务自动清理 |
+| 一键 MVP 验收 | `.\deploy\run-mvp-acceptance.ps1 -WaitSeconds 240` | 9/9 steps passed；99.07 秒；结束后服务自动清理 |
 | CAD Worker 单元测试 | `.\.venv\Scripts\python.exe -m pytest cad_worker\tests -q` | 17 passed |
 | 后端测试 | `.\.tools\maven\bin\mvn.cmd -f backend-spring\pom.xml test -q` | 通过 |
 | 前端构建 | `npm run build` | 通过；存在大 chunk 警告 |
-| 工具测试 | `.\.venv\Scripts\python.exe -m pytest tools\tests -q` | 26 passed |
+| 工具测试 | `.\.venv\Scripts\python.exe -m pytest tools\tests -q` | 35 passed |
 | 复杂 DXF parser/render | `.\.venv\Scripts\python.exe tools\check_complex_dxf_dataset.py` | 4 samples validated |
 | dxf-viewer parser 兼容 | `node tools\check_dxf_viewer_dataset.mjs` | 4 samples parsed |
 | 外部 DXF 候选 | `.\.venv\Scripts\python.exe tools\check_external_dxf_candidates.py --refresh` 和 `node tools\check_external_dxf_viewer_candidates.mjs` | 2 samples validated；Baby AUV 与 RC boat hull 均完成解析、渲染和 parser 兼容检查 |
 | 外部 DWG 候选 | `.\.venv\Scripts\python.exe tools\check_external_dwg_candidates.py --refresh` | 3 official LibreDWG samples validated；覆盖 DWG 解码、`dwg2dxf` 转换和结构化解析 |
 | 健康检查 | `.\deploy\test-health.ps1` | backend、OpenAPI、CAD Worker、capabilities、frontend 均 OK |
-| Golden E2E | `.\deploy\run-demo.ps1 -VisionPort 9110 -OcrPort 9220` | 17/17 cases passed |
+| Golden E2E | `.\deploy\run-demo.ps1` | 20/20 cases passed |
 | 失败任务重试 E2E | `.\deploy\run-task-retry-e2e.ps1 -PollSeconds 60` | 通过；原任务、PARSE 步骤和重试任务均返回脱敏 `CAD_DXF_INVALID` |
 | 演示走查 | `.\deploy\run-demo-walkthrough.ps1` | 通过；两版审查任务均 FINISHED，6 个问题，3 条整改记录，报告与版本对比均生成 |
 | DWG 演示走查 | `.\deploy\run-demo-walkthrough.ps1 -Sample '.run\external-dwg-candidates\sample_2018.dwg' -RightSample '.run\external-dwg-candidates\example_2013.dwg'` | 通过；两版 DWG 均经 LibreDWG 进入审查链路，3 个问题，3 条整改记录，报告和版本对比均生成 |
@@ -51,19 +51,19 @@
 
 最新本地工件位于 `.run/`：
 
-- `.run/mvp-acceptance/mvp-acceptance-20260611-172644.json`
-- `.run/mvp-acceptance/mvp-acceptance-20260611-172644.md`
+- `.run/mvp-acceptance/mvp-acceptance-20260612-141433.json`
+- `.run/mvp-acceptance/mvp-acceptance-20260612-141433.md`
 - `.run/release-preflight.json`
-- `.run/demo-walkthrough-20260611-172721.md`
+- `.run/demo-walkthrough-20260612-141520.md`
 - `.run/dxf-viewer-webgl-smoke.json`
 - `.run/dxf-viewer-webgl-smoke.png`
 - `.run/dxf-viewer-issue-focus-smoke.json`
 - `.run/dxf-viewer-issue-focus-smoke.png`
-- `.run/task-retry-e2e/task-retry-e2e-20260611-172735.md`
+- `.run/task-retry-e2e/task-retry-e2e-20260612-141549.md`
 
 其中 `tools/check_mvp_acceptance.py` 会检查 release preflight、demo walkthrough、正式 WebGL 预览 smoke 和问题聚焦 smoke 是否存在且通过。
 
-`deploy/run-mvp-acceptance.ps1` 现作为本地 MVP 总门禁：默认自行启动并停止核心服务，按顺序执行 Golden E2E、完整业务走查、正式预览、问题聚焦、失败任务重试、release preflight 和工件总检。本次运行的 8 个步骤全部通过，仅保留“当前分支不是默认分支”的 1 条 release preflight 警告。该结果不替代 MinIO、Redis/Valkey、DM8、Docker Compose、真实 DWG、真实 YOLO/OCR 模型和生产性能的独立验收。
+`deploy/run-mvp-acceptance.ps1` 现作为本地 MVP 总门禁：默认自行启动并停止核心服务，按顺序执行 Golden E2E、复杂联合场景、完整业务走查、正式预览、问题聚焦、失败任务重试、release preflight 和工件总检。本次运行的 9 个步骤全部通过，仅保留“当前分支不是默认分支”的 1 条 release preflight 警告。该结果不替代 MinIO、Redis/Valkey、DM8、Docker Compose、真实 DWG、真实 YOLO/OCR 模型和生产性能的独立验收。
 
 最新 walkthrough 使用 `invalid_ship_section.dxf` 和 `valid_ship_section.dxf` 创建同一图纸的 V1/V2：两次审查任务均完成，V1 生成 6 个问题，问题整改经历开始整改、提交复核和关闭三个阶段；系统成功生成并下载审查报告，同时返回实体、图层、文字和风险提示组成的版本差异摘要。
 
@@ -139,7 +139,9 @@
 - `datasets/external/dwg_manifest.json` 当前记录 3 个官方 LibreDWG DWG 回归文件，覆盖 DWG 解码、`dwg2dxf` 转换和结构化解析。
 - 这组外部样例是兼容性回归输入，不是“合规/违规”标注数据；规则真值仍以 `datasets/rules/expected.json` 为准。
 
-当前规则 golden dataset 已扩展到 19 个样例。本轮新增 `section_mark_missing_id.dxf`：同一图纸包含两个 `SECTION_MARK`，一个通过 `geometry.parentHandle` 关联 `SEC_ID=A-A`，另一个没有自己的剖面编号。`SECTION_MARK_ID_REQUIRED` 只应为未编号实例生成问题，并支持 `SEC_ID`、`SECTION_ID`、`SEC_NO`、`SECTION_NO` 的受控别名。`weld_symbol_missing_code.dxf` 继续验证焊接符号逐实例编码关联；旧解析记录没有父块句柄时仍使用保守版本级兼容逻辑。
+当前规则 golden dataset 已扩展到 20 个样例。本轮新增 `penetration_partial_reinforcement.dxf`：同一图纸包含两个 `PIPE-PENETRATION` 开孔，仅中心为 `(45, 42)` 的开孔具有同心 `REINF-DOUBLER` 加强圈。`PENETRATION_REINFORCEMENT_REQUIRED` 必须只报告中心为 `(95, 42)` 的未补强开孔，E2E 通过 `geometryCenter` 严格验证问题实体。该规则现按中心、半径和边界逐实例关联；补强候选缺少可解析几何时保持保守，不把“无法判断”伪装成确定缺陷。该能力只验证补强 CAD 表达的空间关联，不代表已完成船级社补强面积、厚度或强度计算。
+
+此前加入的 `section_mark_missing_id.dxf` 继续验证剖面标记逐实例编号关联：同一图纸包含两个 `SECTION_MARK`，一个通过 `geometry.parentHandle` 关联 `SEC_ID=A-A`，另一个没有自己的剖面编号。`SECTION_MARK_ID_REQUIRED` 支持 `SEC_ID`、`SECTION_ID`、`SEC_NO`、`SECTION_NO` 的受控别名；`weld_symbol_missing_code.dxf` 同样保留焊接符号逐实例编码关联测试。
 
 ## 复杂联合审查场景
 

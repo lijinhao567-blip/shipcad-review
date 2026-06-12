@@ -18,6 +18,30 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MANIFEST = ROOT / "datasets" / "rules" / "expected.json"
 
 
+def assert_geometry_center(
+    rule_code: str,
+    entity: dict[str, Any],
+    expected_center: list[float],
+    tolerance: float = 1e-6,
+) -> None:
+    geometry = entity.get("geometry") or {}
+    actual_center = geometry.get("center")
+    if not isinstance(expected_center, list) or len(expected_center) < 2:
+        raise AssertionError(f"{rule_code} expected geometryCenter must contain x and y")
+    if not isinstance(actual_center, list) or len(actual_center) < 2:
+        raise AssertionError(f"{rule_code} issue entity is missing geometry center")
+    try:
+        actual_x, actual_y = float(actual_center[0]), float(actual_center[1])
+        expected_x, expected_y = float(expected_center[0]), float(expected_center[1])
+    except (TypeError, ValueError) as exception:
+        raise AssertionError(f"{rule_code} geometry center contains non-numeric coordinates") from exception
+    if abs(actual_x - expected_x) > tolerance or abs(actual_y - expected_y) > tolerance:
+        raise AssertionError(
+            f"{rule_code} geometry center mismatch: expected [{expected_x}, {expected_y}], "
+            f"got [{actual_x}, {actual_y}]"
+        )
+
+
 @dataclass
 class CaseResult:
     case_id: str
@@ -389,6 +413,9 @@ class GoldenE2E:
                 if expected_layer is not None and entity.get("layerName") != expected_layer:
                     raise AssertionError(f"{rule_code} entityRef layer mismatch: expected {expected_layer}, got {entity.get('layerName')}")
                 self.assert_embedded_evidence(issue, "CAD_ENTITY", entity_ref)
+                expected_center = expected.get("geometryCenter")
+                if expected_center is not None:
+                    assert_geometry_center(rule_code, entity, expected_center)
                 missing_owned_tag = expected.get("missingOwnedAttributeTag")
                 if missing_owned_tag:
                     self.assert_missing_owned_attribute(

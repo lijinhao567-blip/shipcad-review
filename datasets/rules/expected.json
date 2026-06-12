@@ -519,6 +519,52 @@
     }
   },
   {
+    "id": "penetration_partial_reinforcement",
+    "file": "cases/penetration_partial_reinforcement.dxf",
+    "format": "dxf",
+    "drawingNo": "GOLDEN-PENETRATION_PARTIAL_REINFORCEMENT",
+    "title": "Penetration Partial Reinforcement",
+    "versionNo": "V1",
+    "expectedRuleCodes": [
+      "PENETRATION_REINFORCEMENT_REQUIRED"
+    ],
+    "expectedIssueCount": 1,
+    "allowUnexpectedRuleCodes": false,
+    "parserExpectations": {
+      "minEntityCount": 16,
+      "requiredLayers": [
+        "TITLE",
+        "S-HULL",
+        "S-BULKHEAD",
+        "PIPE-PENETRATION",
+        "PIPE-CL",
+        "REINF-DOUBLER",
+        "DIM-MAIN",
+        "TEXT-NOTE"
+      ],
+      "requiredBlocks": [
+        "TITLE_BLOCK"
+      ],
+      "requiredEntityTypes": [
+        "CIRCLE",
+        "LWPOLYLINE",
+        "DIMENSION",
+        "ATTRIB"
+      ]
+    },
+    "description": "Contains two pipe penetrations; only the opening at (45, 42) has a spatially matched reinforcement ring.",
+    "expectedEvidence": {
+      "PENETRATION_REINFORCEMENT_REQUIRED": {
+        "layerName": "PIPE-PENETRATION",
+        "requireEntityRef": true,
+        "geometryCenter": [
+          95.0,
+          42.0
+        ]
+      }
+    }
+  },
+  {
     "id": "low_entity_density",
     "file": "cases/low_entity_density.dxf",
     "format": "dxf",

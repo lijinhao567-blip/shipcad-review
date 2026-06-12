@@ -12,6 +12,8 @@ datasets/
     cases/
       complex_ship_section.dxf
       dense_deck_grid.dxf
+      bulkhead_penetration_plan.dxf
+      bulkhead_multi_defect_review.dxf
     manifest.json
 ```
 
@@ -84,7 +86,7 @@ datasets/
     README.md
 ```
 
-当前场景清单引用 `datasets/parser/cases/` 中的 3 个自造船舶 DXF，并通过真实上传、解析、规则执行、证据保存、报告生成和文件下载链路验证复杂图纸不会产生非预期误报。运行命令：
+当前场景清单引用 `datasets/parser/cases/` 中的 4 个自造船舶 DXF。3 个干净场景验证复杂图纸不会产生非预期误报；`bulkhead_multi_defect_review.dxf` 则要求同一任务准确返回占位文本、尺寸图层、符号图层、焊接编码和剖面编号5类问题。所有场景都经过真实上传、解析、规则执行、证据保存、报告生成和文件下载链路。运行命令：
 
 ```powershell
 .\deploy\run-complex-review-e2e.ps1

@@ -131,8 +131,15 @@ def add_title(msp: ezdxf.layouts.Modelspace, drawing_no: str, revision: str = "V
     msp.add_text("ShipCAD synthetic parser baseline", dxfattribs={"layer": "TITLE", "height": 2.5}).set_placement((253, -15))
 
 
-def add_dimension(msp: ezdxf.layouts.Modelspace, base: tuple[float, float], p1: tuple[float, float], p2: tuple[float, float], angle: float = 0) -> None:
-    dimension = msp.add_linear_dim(base=base, p1=p1, p2=p2, angle=angle, dxfattribs={"layer": "DIM-MAIN"})
+def add_dimension(
+    msp: ezdxf.layouts.Modelspace,
+    base: tuple[float, float],
+    p1: tuple[float, float],
+    p2: tuple[float, float],
+    angle: float = 0,
+    layer: str = "DIM-MAIN",
+) -> None:
+    dimension = msp.add_linear_dim(base=base, p1=p1, p2=p2, angle=angle, dxfattribs={"layer": layer})
     dimension.render()
 
 
@@ -141,9 +148,15 @@ def add_hatch(msp: ezdxf.layouts.Modelspace, points: list[tuple[float, float]]) 
     hatch.paths.add_polyline_path(points, is_closed=True)
 
 
-def add_weld_symbol(msp: ezdxf.layouts.Modelspace, insert: tuple[float, float], code: str, rotation: float = 0) -> None:
+def add_weld_symbol(
+    msp: ezdxf.layouts.Modelspace,
+    insert: tuple[float, float],
+    code: str | None,
+    rotation: float = 0,
+) -> None:
     ref = msp.add_blockref("WELD_SYMBOL", insert, dxfattribs={"layer": "SYM-WELD", "rotation": rotation})
-    ref.add_attrib("WELD_CODE", code, insert=(insert[0] + 12, insert[1] - 1), dxfattribs={"layer": "SYM-WELD", "height": 1.8})
+    if code is not None:
+        ref.add_attrib("WELD_CODE", code, insert=(insert[0] + 12, insert[1] - 1), dxfattribs={"layer": "SYM-WELD", "height": 1.8})
 
 
 def add_frame_mark(msp: ezdxf.layouts.Modelspace, insert: tuple[float, float], frame_no: str) -> None:
@@ -156,9 +169,16 @@ def add_penetration_tag(msp: ezdxf.layouts.Modelspace, insert: tuple[float, floa
     ref.add_attrib("PEN_ID", tag, insert=(insert[0] + 6, insert[1] - 1), dxfattribs={"layer": "PIPE-PENETRATION", "height": 1.8})
 
 
-def add_section_mark(msp: ezdxf.layouts.Modelspace, insert: tuple[float, float], section_id: str, rotation: float = 0) -> None:
-    ref = msp.add_blockref("SECTION_MARK", insert, dxfattribs={"layer": "SYM-SECTION", "rotation": rotation})
-    ref.add_attrib("SEC_ID", section_id, insert=(insert[0] + 20, insert[1] - 1.5), dxfattribs={"layer": "SYM-SECTION", "height": 2.0})
+def add_section_mark(
+    msp: ezdxf.layouts.Modelspace,
+    insert: tuple[float, float],
+    section_id: str | None,
+    rotation: float = 0,
+    layer: str = "SYM-SECTION",
+) -> None:
+    ref = msp.add_blockref("SECTION_MARK", insert, dxfattribs={"layer": layer, "rotation": rotation})
+    if section_id is not None:
+        ref.add_attrib("SEC_ID", section_id, insert=(insert[0] + 20, insert[1] - 1.5), dxfattribs={"layer": layer, "height": 2.0})
 
 
 def build_complex_ship_section(path: Path) -> None:
@@ -229,7 +249,7 @@ def build_dense_deck_grid(path: Path) -> None:
     save_deterministic(doc, path)
 
 
-def build_bulkhead_penetration_plan(path: Path) -> None:
+def build_bulkhead_penetration_plan(path: Path, inject_review_failures: bool = False) -> None:
     doc = base_doc({"S-BULKHEAD": 5, "S-CENTER": 6})
     for name, color in {
         "PIPE-PENETRATION": 30,
@@ -265,7 +285,7 @@ def build_bulkhead_penetration_plan(path: Path) -> None:
         (288, 138, 8, "P07"),
         (68, 138, 7, "P08"),
     ]
-    for x, y, radius, tag in penetrations:
+    for index, (x, y, radius, tag) in enumerate(penetrations):
         msp.add_circle((x, y), radius, dxfattribs={"layer": "PIPE-PENETRATION"})
         msp.add_circle((x, y), radius + 5, dxfattribs={"layer": "REINF-DOUBLER"})
         msp.add_line((x - radius - 6, y - radius - 6), (x - radius - 1, y - radius - 1), dxfattribs={"layer": "REINF-DOUBLER"})
@@ -282,25 +302,41 @@ def build_bulkhead_penetration_plan(path: Path) -> None:
             ],
         )
         add_penetration_tag(msp, (x + radius + 14, y + radius + 6), tag)
-        add_weld_symbol(msp, (x - radius - 14, y - radius - 8), "FW", rotation=0)
+        weld_code = None if inject_review_failures and index == 0 else "FW"
+        add_weld_symbol(msp, (x - radius - 14, y - radius - 8), weld_code, rotation=0)
 
     for y in (42, 90, 138):
         msp.add_lwpolyline([(15, y - 6), (305, y - 6), (305, y + 6), (15, y + 6), (15, y - 6)], dxfattribs={"layer": "PIPE-CL"})
     add_section_mark(msp, (-18, 90), "A-A", rotation=0)
-    add_section_mark(msp, (338, 90), "A-A", rotation=180)
+    add_section_mark(msp, (338, 90), None if inject_review_failures else "A-A", rotation=180)
     add_section_mark(msp, (160, 204), "B-B", rotation=270)
+    if inject_review_failures:
+        add_section_mark(msp, (160, -12), "C-C", rotation=90, layer="S-BULKHEAD")
 
     add_dimension(msp, (0, -22), (0, 0), (320, 0), 0)
     add_dimension(msp, (-24, 0), (0, 0), (0, 180), 90)
     add_dimension(msp, (0, 202), (0, 180), (320, 180), 0)
     add_dimension(msp, (344, 0), (320, 0), (320, 180), 90)
-    add_dimension(msp, (50, 24), (50, 45), (95, 72), 0)
+    add_dimension(
+        msp,
+        (50, 24),
+        (50, 45),
+        (95, 72),
+        0,
+        layer="S-BULKHEAD" if inject_review_failures else "DIM-MAIN",
+    )
 
     msp.add_text("W.T. BULKHEAD PENETRATION PLAN", dxfattribs={"layer": "TEXT-NOTE", "height": 3.0}).set_placement((70, 188))
     msp.add_text("PIPE SLEEVE COLLARS TO BE CONTINUOUS WELDED", dxfattribs={"layer": "TEXT-NOTE", "height": 2.4}).set_placement((18, -35))
     msp.add_mtext("Synthetic bulkhead fixture: penetrations, reinforcement collars, pipe centerlines, section marks and weld symbols", dxfattribs={"layer": "TEXT-NOTE", "char_height": 2.2}).set_location((20, -48))
-    add_title(msp, "SYN-BULKHEAD-003", scale="1:75")
+    if inject_review_failures:
+        msp.add_text("TBD PENETRATION MATERIAL", dxfattribs={"layer": "TEXT-NOTE", "height": 2.4}).set_placement((185, -35))
+    add_title(msp, "SYN-BULKHEAD-004" if inject_review_failures else "SYN-BULKHEAD-003", scale="1:75")
     save_deterministic(doc, path)
+
+
+def build_bulkhead_multi_defect_review(path: Path) -> None:
+    build_bulkhead_penetration_plan(path, inject_review_failures=True)
 
 
 CASES = [
@@ -370,6 +406,28 @@ CASES = [
             "requiresWebglSmoke": True,
         },
     ),
+    ParserCase(
+        case_id="bulkhead_multi_defect_review",
+        file_name="bulkhead_multi_defect_review.dxf",
+        title="Bulkhead Multi-Defect Review",
+        description="Synthetic watertight bulkhead plan with five controlled deterministic review defects.",
+        builder=build_bulkhead_multi_defect_review,
+        parser_expectations={
+            "minEntityCount": 100,
+            "requiredLayers": ["TITLE", "S-BULKHEAD", "S-FRAME", "S-STIFFENER", "S-CENTER", "DIM-MAIN", "TEXT-NOTE", "H-SECTION", "SYM-WELD", "PIPE-PENETRATION", "PIPE-CL", "SYM-SECTION", "REINF-DOUBLER"],
+            "requiredBlocks": ["TITLE_BLOCK", "FRAME_MARK", "WELD_SYMBOL", "PENETRATION_TAG", "SECTION_MARK"],
+            "requiredEntityTypes": ["LINE", "LWPOLYLINE", "CIRCLE", "HATCH", "INSERT", "ATTRIB", "DIMENSION", "TEXT", "MTEXT"],
+            "minTypeCounts": {"LINE": 45, "CIRCLE": 16, "INSERT": 24, "ATTRIB": 24, "DIMENSION": 5, "HATCH": 8},
+            "requiredTexts": ["W.T. BULKHEAD", "PIPE SLEEVE", "TBD PENETRATION MATERIAL"],
+            "bounds": {"minWidth": 360, "minHeight": 240},
+        },
+        preview_expectations={
+            "dxfViewerParser": "required",
+            "minDxfViewerEntities": 100,
+            "minLayerCount": 13,
+            "requiresWebglSmoke": True,
+        },
+    ),
 ]
 
 
@@ -394,7 +452,7 @@ def build_manifest() -> dict[str, object]:
             }
         )
     return {
-        "datasetVersion": "0.1.0",
+        "datasetVersion": "0.2.0",
         "generatedBy": "tools/generate_complex_dxf_dataset.py",
         "samples": samples,
     }

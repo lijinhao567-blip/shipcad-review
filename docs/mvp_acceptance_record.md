@@ -33,8 +33,8 @@
 | 后端测试 | `.\.tools\maven\bin\mvn.cmd -f backend-spring\pom.xml test -q` | 通过 |
 | 前端构建 | `npm run build` | 通过；存在大 chunk 警告 |
 | 工具测试 | `.\.venv\Scripts\python.exe -m pytest tools\tests -q` | 26 passed |
-| 复杂 DXF parser/render | `.\.venv\Scripts\python.exe tools\check_complex_dxf_dataset.py` | 3 samples validated |
-| dxf-viewer parser 兼容 | `node tools\check_dxf_viewer_dataset.mjs` | 3 samples parsed |
+| 复杂 DXF parser/render | `.\.venv\Scripts\python.exe tools\check_complex_dxf_dataset.py` | 4 samples validated |
+| dxf-viewer parser 兼容 | `node tools\check_dxf_viewer_dataset.mjs` | 4 samples parsed |
 | 外部 DXF 候选 | `.\.venv\Scripts\python.exe tools\check_external_dxf_candidates.py --refresh` 和 `node tools\check_external_dxf_viewer_candidates.mjs` | 2 samples validated；Baby AUV 与 RC boat hull 均完成解析、渲染和 parser 兼容检查 |
 | 外部 DWG 候选 | `.\.venv\Scripts\python.exe tools\check_external_dwg_candidates.py --refresh` | 3 official LibreDWG samples validated；覆盖 DWG 解码、`dwg2dxf` 转换和结构化解析 |
 | 健康检查 | `.\deploy\test-health.ps1` | backend、OpenAPI、CAD Worker、capabilities、frontend 均 OK |
@@ -124,13 +124,14 @@
 
 ## 数据集扩充记录
 
-当前复杂 DXF parser/render 基线已包含 3 个自造合成样例：
+当前复杂 DXF parser/render 基线已包含 4 个自造合成样例：
 
 - `complex_ship_section.dxf`：船体剖面、肋位、纵骨、剖面填充、尺寸、标题栏属性和焊接符号。
 - `dense_deck_grid.dxf`：密集甲板网格、重复肋位、纵向构件、设备开孔、HATCH 面板和重复符号。
 - `bulkhead_penetration_plan.dxf`：水密舱壁、管路穿舱开孔、加强圈、管路中心线、剖面标记、尺寸和焊接符号。
+- `bulkhead_multi_defect_review.dxf`：与干净舱壁图同源的复杂变体，故意加入占位文本、错误尺寸图层、错误符号图层、缺失焊接编码和缺失剖面编号。
 
-这些样例用于验证解析、渲染和正式预览兼容性，不作为规则合规/违规真值。
+全部样例都用于验证解析、渲染和正式预览兼容性。其中前三个干净样例不单独承担逐条规则真值；`bulkhead_multi_defect_review.dxf` 通过 `datasets/scenarios/expected.json` 明确标注5类受控缺陷，承担复杂联合审查真值。
 
 外部 CAD 候选采用“只记录元数据，不提交第三方图纸文件”的方式管理：
 
@@ -147,6 +148,8 @@
 场景首次运行发现 3 张复杂图均存在图层规则误报。核查后确认规则没有错误，问题来自合成数据：生成器预建了未使用业务图层，并使用了不符合当前受控前缀的 `HATCH-SECTION`、`EQUIP-OUTLINE`。现已改为按场景创建实际使用图层，并统一使用 `H-SECTION`、`E-OUTLINE`。修复后 3/3 复杂场景均无非预期问题，解析/渲染与 `dxf-viewer` parser 门禁继续通过。
 
 该场景结果只说明当前自造图纸符合当前 MVP 确定性规则，不代表船级社规范认证。
+
+本轮进一步加入复杂多缺陷场景。`bulkhead_multi_defect_review.dxf` 在同一张图中包含5个独立缺陷，严格E2E要求返回恰好5个问题及对应实体证据；焊接和剖面完整性问题还必须证明缺陷实例没有自己的属性、同时存在属性完整的兄弟实例。当前4/4复杂场景通过，其中3个干净场景为0问题，多缺陷场景准确命中5个预期规则。
 
 ## 不能承诺的范围
 

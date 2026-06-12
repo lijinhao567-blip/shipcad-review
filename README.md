@@ -300,7 +300,7 @@ If Windows blocks `9100/9200`, start the backend with matching ports and pass th
 
 ## 复杂船舶场景验收
 
-除逐条规则 golden dataset 外，项目还提供 3 个自造复杂船舶 DXF 的联合审查场景，覆盖多图层、重复块、焊接符号、剖面标记、开孔补强、尺寸和填充等组合结构。
+除逐条规则 golden dataset 外，项目还提供 4 个自造复杂船舶 DXF 的联合审查场景：3 个干净场景用于防止误报，1 个多缺陷场景要求同一次审查准确定位5类问题。场景覆盖多图层、重复块、焊接符号、剖面标记、开孔补强、尺寸和填充等组合结构。
 
 启动后端和 CAD Worker 后运行：
 

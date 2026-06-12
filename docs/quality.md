@@ -28,7 +28,8 @@
 ## Complex Scenario Regression
 
 - `datasets/scenarios/expected.json` must run through `deploy/run-complex-review-e2e.ps1` against the live backend and CAD Worker.
-- The three self-created ship-oriented fixtures must complete upload, parsing, deterministic review, evidence checks, report generation and authenticated downloads.
+- All four self-created ship-oriented fixtures must complete upload, parsing, deterministic review, evidence checks, report generation and authenticated downloads.
+- The three clean scenarios must remain issue-free. `bulkhead_multi_defect_review` must produce exactly five issues: `TEXT_PLACEHOLDER`, `DIMENSION_LAYER_STANDARD`, `SYMBOL_LAYER_STANDARD`, `WELD_SYMBOL_CODE_REQUIRED`, and `SECTION_MARK_ID_REQUIRED`.
 - Scenario matching is strict: unexpected rule codes or issue counts fail the gate.
 - Clean complex fixtures may contain empty DXF system layers `0` and `Defpoints`, but must not contain unused business layers or nonstandard business layer names.
 - `.github/workflows/ci.yml` and `deploy/run-mvp-acceptance.ps1` both execute the complex scenario gate after the isolated rule golden E2E.

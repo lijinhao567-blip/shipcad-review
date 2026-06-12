@@ -123,6 +123,7 @@ Current generated parser cases:
 - `complex_ship_section.dxf`: hull contour, frames, stiffeners, hatches, dimensions, title attributes and weld symbols.
 - `dense_deck_grid.dxf`: dense deck grid with repeated frames, longitudinal members, equipment openings, hatch panels and repeated symbols.
 - `bulkhead_penetration_plan.dxf`: watertight bulkhead plan with pipe penetrations, reinforcement collars, pipe centerlines, section marks, dimensions and weld symbols.
+- `bulkhead_multi_defect_review.dxf`: the same dense bulkhead domain with five controlled defects covering placeholder text, dimension layer, symbol layer, weld-code ownership and section-identifier ownership.
 
 Generation and acceptance commands:
 
@@ -283,7 +284,7 @@ The current backend can ingest model outputs as `YOLO_SYMBOL` evidence through `
 
 ## Complex Review Scenario Dataset
 
-`datasets/scenarios/expected.json` references the three self-created parser fixtures and promotes them into full live review regressions. Each scenario uses exact rule-code and issue-count matching; `allowUnexpectedRuleCodes` remains `false`.
+`datasets/scenarios/expected.json` references four self-created parser fixtures and promotes them into full live review regressions. Three clean scenarios guard against false positives. The multi-defect bulkhead scenario requires exactly five independently located findings. Each scenario uses exact rule-code and issue-count matching; `allowUnexpectedRuleCodes` remains `false`.
 
 Run against an existing backend and CAD Worker:
 

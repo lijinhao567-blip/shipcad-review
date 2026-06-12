@@ -1,0 +1,166 @@
+{
+  "datasetVersion": "0.1.0",
+  "generatedBy": "tools/generate_dataset_factory.py",
+  "scenarioId": "bulkhead_revision_pair_001",
+  "seed": 20260612,
+  "samples": [
+    {
+      "id": "bulkhead_revision_pair_001_v1",
+      "file": "../parser/cases/factory_bulkhead_revision_v1.dxf",
+      "format": "dxf",
+      "title": "SYN-BH-REV-001 V1",
+      "description": "Deterministic dataset-factory bulkhead revision sample.",
+      "source": "Self-created deterministic CAD fixture generated from datasets/factory/scenarios.",
+      "license": "AGPL-3.0-only",
+      "generatedBy": "tools/generate_dataset_factory.py",
+      "scenarioId": "bulkhead_revision_pair_001",
+      "versionNo": "V1",
+      "seed": 20260612,
+      "sha256": "1c9eacff53a08c99e6255f4161de4e8b183abbb81d594a181b402dcdc7e7e4dd",
+      "expectedRuleCodes": [],
+      "expectedIssueCount": 0,
+      "parserExpectations": {
+        "minEntityCount": 66,
+        "requiredLayers": [
+          "DIM-MAIN",
+          "H-SECTION",
+          "PIPE-CL",
+          "PIPE-PENETRATION",
+          "REINF-DOUBLER",
+          "S-BULKHEAD",
+          "S-CENTER",
+          "S-FRAME",
+          "S-STIFFENER",
+          "SYM-SECTION",
+          "SYM-WELD",
+          "TEXT-NOTE",
+          "TITLE"
+        ],
+        "requiredBlocks": [
+          "FRAME_MARK",
+          "PENETRATION_TAG",
+          "REVISION_BLOCK",
+          "SECTION_MARK",
+          "TITLE_BLOCK",
+          "WELD_SYMBOL"
+        ],
+        "requiredEntityTypes": [
+          "ATTRIB",
+          "CIRCLE",
+          "DIMENSION",
+          "HATCH",
+          "INSERT",
+          "LINE",
+          "LWPOLYLINE",
+          "MTEXT",
+          "TEXT"
+        ],
+        "minTypeCounts": {
+          "ATTRIB": 17,
+          "CIRCLE": 4,
+          "DIMENSION": 2,
+          "HATCH": 1,
+          "INSERT": 14,
+          "LINE": 23,
+          "LWPOLYLINE": 1,
+          "MTEXT": 1,
+          "TEXT": 3
+        },
+        "requiredTexts": [
+          "W.T. BULKHEAD",
+          "REV V1 Initial issue"
+        ],
+        "bounds": {
+          "minWidth": 422.0,
+          "minHeight": 274.0
+        }
+      },
+      "previewExpectations": {
+        "dxfViewerParser": "required",
+        "minDxfViewerEntities": 61,
+        "minLayerCount": 13,
+        "requiresWebglSmoke": true
+      }
+    },
+    {
+      "id": "bulkhead_revision_pair_001_v2",
+      "file": "../parser/cases/factory_bulkhead_revision_v2.dxf",
+      "format": "dxf",
+      "title": "SYN-BH-REV-001 V2",
+      "description": "Deterministic dataset-factory bulkhead revision sample.",
+      "source": "Self-created deterministic CAD fixture generated from datasets/factory/scenarios.",
+      "license": "AGPL-3.0-only",
+      "generatedBy": "tools/generate_dataset_factory.py",
+      "scenarioId": "bulkhead_revision_pair_001",
+      "versionNo": "V2",
+      "seed": 20260612,
+      "sha256": "51e21d03b270c7196337dcc3a703c90e94578478f1ae58aa9394f9083b4e7b73",
+      "expectedRuleCodes": [
+        "REVISION_RECORD_CHANGE_REQUIRED"
+      ],
+      "expectedIssueCount": 1,
+      "parserExpectations": {
+        "minEntityCount": 76,
+        "requiredLayers": [
+          "DIM-MAIN",
+          "H-SECTION",
+          "PIPE-CL",
+          "PIPE-PENETRATION",
+          "REINF-DOUBLER",
+          "S-BULKHEAD",
+          "S-CENTER",
+          "S-FRAME",
+          "S-STIFFENER",
+          "SYM-SECTION",
+          "SYM-WELD",
+          "TEXT-NOTE",
+          "TITLE"
+        ],
+        "requiredBlocks": [
+          "FRAME_MARK",
+          "PENETRATION_TAG",
+          "REVISION_BLOCK",
+          "SECTION_MARK",
+          "TITLE_BLOCK",
+          "WELD_SYMBOL"
+        ],
+        "requiredEntityTypes": [
+          "ATTRIB",
+          "CIRCLE",
+          "DIMENSION",
+          "HATCH",
+          "INSERT",
+          "LINE",
+          "LWPOLYLINE",
+          "MTEXT",
+          "TEXT"
+        ],
+        "minTypeCounts": {
+          "ATTRIB": 19,
+          "CIRCLE": 6,
+          "DIMENSION": 2,
+          "HATCH": 1,
+          "INSERT": 16,
+          "LINE": 27,
+          "LWPOLYLINE": 1,
+          "MTEXT": 1,
+          "TEXT": 3
+        },
+        "requiredTexts": [
+          "W.T. BULKHEAD",
+          "REV V1 Initial issue"
+        ],
+        "bounds": {
+          "minWidth": 422.0,
+          "minHeight": 274.0
+        }
+      },
+      "previewExpectations": {
+        "dxfViewerParser": "required",
+        "minDxfViewerEntities": 71,
+        "minLayerCount": 13,
+        "requiresWebglSmoke": true
+      }
+    }
+  ]
+}

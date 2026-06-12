@@ -432,6 +432,7 @@ CASES = [
 
 
 def build_manifest() -> dict[str, object]:
+    preserved_samples = _preserved_manifest_samples()
     samples = []
     for case in CASES:
         file_path = CASE_DIR / case.file_name
@@ -452,10 +453,21 @@ def build_manifest() -> dict[str, object]:
             }
         )
     return {
-        "datasetVersion": "0.2.0",
-        "generatedBy": "tools/generate_complex_dxf_dataset.py",
-        "samples": samples,
+        "datasetVersion": "0.3.0",
+        "generatedBy": "multiple deterministic generators",
+        "samples": preserved_samples + samples,
     }
+
+
+def _preserved_manifest_samples() -> list[dict[str, object]]:
+    if not MANIFEST_PATH.exists():
+        return []
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    return [
+        sample
+        for sample in manifest.get("samples", [])
+        if sample.get("generatedBy") != "tools/generate_complex_dxf_dataset.py"
+    ]
 
 
 def main() -> None:

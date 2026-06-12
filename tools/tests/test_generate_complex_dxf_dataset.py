@@ -1,5 +1,5 @@
 from cad_worker.app.parser import parse_dxf
-from tools.generate_complex_dxf_dataset import CASES
+from tools.generate_complex_dxf_dataset import CASES, build_manifest
 
 
 def test_complex_dataset_includes_bulkhead_penetration_plan_profile() -> None:
@@ -106,3 +106,58 @@ def test_multi_defect_bulkhead_scenario_has_five_independent_defects(tmp_path) -
     assert len(coded_weld_handles) >= 1
     assert len(section_handles - identified_section_handles) == 1
     assert len(identified_section_handles) >= 1
+
+
+def test_complex_manifest_preserves_factory_owned_entries(monkeypatch, tmp_path) -> None:
+    cases_dir = tmp_path / "cases"
+    cases_dir.mkdir()
+    factory_file = cases_dir / "factory_bulkhead_revision_v1.dxf"
+    factory_file.write_text("0\nEOF\n", encoding="utf-8")
+    manifest_path = tmp_path / "manifest.json"
+    manifest_path.write_text(
+        """
+        {
+          "datasetVersion": "0.2.0",
+          "generatedBy": "tools/generate_complex_dxf_dataset.py",
+          "samples": [
+            {
+              "id": "factory_bulkhead_revision_v1",
+              "file": "cases/factory_bulkhead_revision_v1.dxf",
+              "format": "dxf",
+              "title": "Factory V1",
+              "description": "Factory-owned deterministic sample.",
+              "source": "Dataset factory",
+              "license": "AGPL-3.0-only",
+              "generatedBy": "tools/generate_dataset_factory.py",
+              "sha256": "factory-owned",
+              "parserExpectations": {},
+              "previewExpectations": {}
+            },
+            {
+              "id": "complex_ship_section",
+              "file": "cases/complex_ship_section.dxf",
+              "format": "dxf",
+              "title": "Old Complex",
+              "description": "Old complex entry.",
+              "source": "Old complex generator",
+              "license": "AGPL-3.0-only",
+              "generatedBy": "tools/generate_complex_dxf_dataset.py",
+              "sha256": "old-complex",
+              "parserExpectations": {},
+              "previewExpectations": {}
+            }
+          ]
+        }
+        """,
+        encoding="utf-8",
+    )
+    monkeypatch.setattr("tools.generate_complex_dxf_dataset.MANIFEST_PATH", manifest_path)
+
+    manifest = build_manifest()
+
+    samples = {sample["id"]: sample for sample in manifest["samples"]}
+    assert manifest["datasetVersion"] == "0.3.0"
+    assert manifest["generatedBy"] == "multiple deterministic generators"
+    assert samples["factory_bulkhead_revision_v1"]["generatedBy"] == "tools/generate_dataset_factory.py"
+    assert samples["factory_bulkhead_revision_v1"]["sha256"] == "factory-owned"
+    assert samples["complex_ship_section"]["generatedBy"] == "tools/generate_complex_dxf_dataset.py"

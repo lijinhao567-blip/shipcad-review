@@ -23,7 +23,22 @@ class ScenarioValidationError(ValueError):
 
 
 def load_json(path: Path) -> dict[str, Any]:
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    def reject_constant(value: str) -> None:
+        raise ScenarioValidationError(
+            f"{path}: invalid JSON constant {value}"
+        )
+
+    document = path.read_text(encoding="utf-8")
+    try:
+        payload = json.loads(
+            document,
+            parse_constant=reject_constant,
+        )
+    except json.JSONDecodeError as error:
+        raise ScenarioValidationError(
+            f"{path}: line {error.lineno} column {error.colno}: "
+            f"{error.msg}"
+        ) from error
     if not isinstance(payload, dict):
         raise ScenarioValidationError(f"{path}: <root>: root must be an object")
     return payload

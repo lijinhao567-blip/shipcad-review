@@ -9,6 +9,7 @@ import pytest
 from tools.dataset_factory.validation import (
     ScenarioValidationError,
     load_and_validate_scenario,
+    load_json,
 )
 
 
@@ -104,3 +105,49 @@ def test_required_error_path_matches_missing_field_message(
         str(exc_info.value).removeprefix(f"{scenario}: ")
         == "scenarioId: 'scenarioId' is a required property"
     )
+
+
+@pytest.mark.parametrize(
+    ("loader", "constant"),
+    [
+        (load_json, "NaN"),
+        (load_json, "Infinity"),
+        (load_json, "-Infinity"),
+        (load_and_validate_scenario, "NaN"),
+        (load_and_validate_scenario, "Infinity"),
+        (load_and_validate_scenario, "-Infinity"),
+    ],
+)
+def test_rejects_nonstandard_json_constants(
+    tmp_path: Path, loader: object, constant: str
+) -> None:
+    payload = minimal_scenario()
+    document = json.dumps(payload).replace("20260612", constant, 1)
+    scenario = tmp_path / "invalid-constant.json"
+    scenario.write_text(document, encoding="utf-8")
+
+    with pytest.raises(ScenarioValidationError) as exc_info:
+        loader(scenario)
+
+    message = str(exc_info.value)
+    assert str(scenario) in message
+    assert f"invalid JSON constant {constant}" in message
+
+
+def test_wraps_malformed_json_with_location_and_reason(
+    tmp_path: Path,
+) -> None:
+    scenario = tmp_path / "malformed.json"
+    scenario.write_text(
+        '{\n  "schemaVersion": "1.0",\n  "seed":\n}',
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ScenarioValidationError) as exc_info:
+        load_json(scenario)
+
+    message = str(exc_info.value)
+    assert str(scenario) in message
+    assert "line 4" in message
+    assert "column 1" in message
+    assert "Expecting value" in message

@@ -58,6 +58,9 @@
 # 生成双版本 Markdown 演示走查摘要（输出到 .run/）
 .\deploy\run-demo-walkthrough.ps1
 
+# 验证 dataset factory 生成的 V1/V2 修订记录追溯链路
+.\deploy\run-dataset-factory-e2e.ps1
+
 # 验证四类角色权限边界和审计日志
 .\deploy\run-access-control-e2e.ps1
 
@@ -165,6 +168,8 @@ $env:SHIPCAD_BOOTSTRAP_ADMIN_DISPLAY_NAME="系统管理员"
 .\.venv\Scripts\python.exe tools\check_python_requirements.py
 .\.venv\Scripts\python.exe tools\check_action_pins.py
 .\.venv\Scripts\python.exe tools\check_rule_golden_coverage.py
+.\.venv\Scripts\python.exe tools\generate_dataset_factory.py
+.\.venv\Scripts\python.exe tools\validate_dataset_factory.py
 .\.venv\Scripts\python.exe tools\check_complex_dxf_dataset.py
 .\.venv\Scripts\python.exe tools\validate_vision_dataset.py
 .\.venv\Scripts\python.exe tools\run_secret_scan.py
@@ -172,10 +177,11 @@ $env:JAVA_HOME=(Resolve-Path .tools\jdk-17).Path
 .\.tools\maven\bin\mvn.cmd -f backend-spring\pom.xml test
 cd frontend-vue
 node ..\tools\check_dxf_viewer_dataset.mjs
+node ..\tools\check_dxf_viewer_dataset.mjs ..\datasets\factory\manifest.json
 npm run build
 ```
 
-同一组基础门禁会由 `.github/workflows/ci.yml` 在 push 和 pull request 时自动执行；CI 还会检查复杂 DXF parser/render 基线、`dxf-viewer` parser 兼容性、每条默认规则的 golden 正反样例覆盖，并启动真实 CAD Worker 与后端运行 golden dataset 和审查任务失败重试 E2E。`.github/workflows/secret-scan.yml` 会用校验过的 Gitleaks CLI 扫描完整 Git 历史，`.github/workflows/sbom.yml` 会按后端、前端和三个 Worker 生成 SPDX JSON 组件 SBOM 工件。Docker Compose、MinIO、Redis/Valkey、DM8 与真实 YOLO 权重仍按独立环境验收。
+同一组基础门禁会由 `.github/workflows/ci.yml` 在 push 和 pull request 时自动执行；CI 还会检查复杂 DXF parser/render 基线、dataset factory 静态校验、`dxf-viewer` parser 兼容性、每条默认规则的 golden 正反样例覆盖，并启动真实 CAD Worker 与后端运行 golden dataset、复杂联合场景、dataset factory 双版本追溯和审查任务失败重试 E2E。`.github/workflows/secret-scan.yml` 会用校验过的 Gitleaks CLI 扫描完整 Git 历史，`.github/workflows/sbom.yml` 会按后端、前端和三个 Worker 生成 SPDX JSON 组件 SBOM 工件。Docker Compose、MinIO、Redis/Valkey、DM8 与真实 YOLO 权重仍按独立环境验收。
 
 复杂 DXF 解析与 `dxf-viewer` parser 兼容基线不需要启动后端：
 
@@ -220,6 +226,17 @@ Golden dataset 端到端验收需要后端和 CAD Worker 已启动。`tools/run_
 # 生成可人工查阅的双版本演示走查摘要
 .\deploy\run-demo-walkthrough.ps1
 ```
+
+Dataset factory 验收需要后端和 CAD Worker 已启动。该链路会上传同一图纸的 V1/V2 两个确定性生成版本，验证 V1 无问题、V2 因材料性 CAD 变化但缺少当前版次修订记录而命中 `REVISION_RECORD_CHANGE_REQUIRED`，并检查后端 RULES 步骤引用 V1 作为 `previousVersionId`：
+
+```powershell
+.\.venv\Scripts\python.exe tools\generate_dataset_factory.py
+.\.venv\Scripts\python.exe tools\validate_dataset_factory.py
+node tools\check_dxf_viewer_dataset.mjs datasets\factory\manifest.json
+.\deploy\run-dataset-factory-e2e.ps1
+```
+
+这组样例是自造工程回归数据，不是训练集，也不能证明真实船舶图纸准确率或船级社合规性。
 
 真实 MinIO/S3 对象存储验收会临时启动 MinIO API `9002`、MinIO Console `9001` 和独立后端 `8085`，上传 golden DXF 并生成报告后删除本地缓存，再验证图纸文件下载、审查任务和报告附件下载能从对象存储恢复文件：
 
@@ -272,6 +289,7 @@ If Windows blocks `9100/9200`, start the backend with matching ports and pass th
 - DXF 上传、异步解析和实体几何提取
 - DWG 上传入口和 LibreDWG 转 DXF 解析适配，需要本机安装 `dwg2dxf`
 - CAD Worker 图纸渲染：支持将 DXF/DWG 版本渲染为 PNG，并缓存到 `data/rendered/{versionId}`；复杂合成 DXF parser/render 基线已覆盖块参照、属性、尺寸、文字、多图层、HATCH 填充和密集实体
+- 参数化 dataset factory：支持用受控 JSON 场景确定性生成 V1/V2 DXF、manifest 和版本期望，并通过静态校验与 live E2E 验证修订记录追溯规则
 - 对象存储边界：原始图纸、渲染图、Vision/OCR 输入图片和报告 Markdown 通过统一接口保存；默认本地文件系统，S3 兼容模式可接 MinIO，并保留 Worker/下载本地缓存
 - 审查任务队列：支持 PENDING、RUNNING、FINISHED、FAILED 状态、阶段/步骤进度、失败重试和可选自动 Vision/OCR 证据采集；默认本地内存队列，Redis 协议模式已抽象为可部署队列适配
 - 系统状态页和审查任务详情页：支持查看组件健康、必需/可选 Worker 状态、任务步骤时间线和失败细节
@@ -280,7 +298,7 @@ If Windows blocks `9100/9200`, start the backend with matching ports and pass th
 - 问题定位高亮：优先按 `ReviewEvidence.location` 的 CAD 范围定位，缺少证据范围时按解析图元或图层范围辅助定位
 - YOLOv8 Vision Worker 骨架：支持使用版本渲染图或手动上传图像生成符号检测框，需配置模型权重
 - OCR Worker 骨架：支持使用版本渲染图或手动上传图像生成文字区域，需安装 Tesseract OCR
-- Easy Rules 规则审查：图层命名、空图层、标题栏、版次格式、占位文本、实体数量、尺寸、开孔补强、OCR占位文本、YOLO/CAD标题栏交叉校验
+- Easy Rules 规则审查：图层命名、空图层、标题栏、版次格式、占位文本、实体数量、尺寸、开孔补强、修订记录追溯、OCR占位文本、YOLO/CAD标题栏交叉校验
 - 带时间线的整改闭环、按来源分组的证据链展示、审查报告、服务端 Markdown 附件下载、统计看板和结构化版本对比
 - 四角色操作级权限控制：管理员、审图专家、设计工程师、只读访客；管理员可筛选查看关键操作与越权拒绝审计日志
 - 持久化可撤销会话、登录/注销审计、密码修改，以及管理员用户创建、角色调整、停用和密码重置

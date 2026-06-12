@@ -26,6 +26,12 @@ Use this structure:
 datasets/
   external/
     manifest.json
+  factory/
+    schemas/
+      scenario.schema.json
+    scenarios/
+      bulkhead_revision_pair_001.json
+    manifest.json
   parser/
     cases/
       valid_title_block.dxf
@@ -135,6 +141,30 @@ node tools\check_dxf_viewer_dataset.mjs
 
 `tools/check_complex_dxf_dataset.py` validates provenance, license, SHA-256, CAD Worker parser expectations, HATCH bounds, CAD Worker PNG rendering, render metadata, and nonblank output. `tools/check_dxf_viewer_dataset.mjs` validates that the official `dxf-viewer` parser can parse the same DXF files and see the required layers, blocks, and entity types. Canvas diagnostic rendering is not used as a pass condition.
 
+## AI-Assisted Parametric Dataset Factory
+
+`datasets/factory/` contains reviewed source inputs and generated outputs for the parametric CAD sample factory. The current scenario is `bulkhead_revision_pair_001`, a deterministic watertight-bulkhead V1/V2 pair:
+
+- `datasets/factory/schemas/scenario.schema.json`: JSON Schema contract for scenario inputs.
+- `datasets/factory/scenarios/*.json`: reviewed geometry, versions, revision records, controlled changes, and expected outcomes.
+- `datasets/factory/manifest.json`: generated DXF file paths, hashes, parser expectations, preview expectations, version expectations, and rule outcomes.
+- `datasets/parser/cases/factory_bulkhead_revision_v1.dxf` and `factory_bulkhead_revision_v2.dxf`: deterministic generated DXF artifacts consumed by the normal parser and preview gates.
+
+AI tools may propose candidate scenario JSON, naming variants, or defect combinations, but AI output is not trusted ground truth. A scenario becomes trusted only after schema validation, semantic validation, deterministic generation, hash validation, CAD parser validation, `dxf-viewer` parser validation, and live product-flow validation. The validator derives expected rule outcomes from controlled scenario facts; it must not accept hand-written labels that contradict the injected changes.
+
+The current V1/V2 pair proves one traceability behavior: V1 has no material CAD change and should produce no issues; V2 adds penetration/reinforcement geometry but intentionally lacks a matching current-version `REVISION_BLOCK` record, so it should produce exactly `REVISION_RECORD_CHANGE_REQUIRED`. The E2E gate uploads both versions into one drawing, reviews them in order, verifies that the backend resolves V1 as `previousVersionId`, checks the exact issue set, and confirms version comparison reports two added circles.
+
+Factory commands:
+
+```powershell
+.\.venv\Scripts\python.exe tools\generate_dataset_factory.py
+.\.venv\Scripts\python.exe tools\validate_dataset_factory.py
+node tools\check_dxf_viewer_dataset.mjs datasets\factory\manifest.json
+.\deploy\run-dataset-factory-e2e.ps1
+```
+
+Synthetic pass rates are regression confidence for the current MVP implementation, not real-world accuracy. These samples are self-created engineering fixtures; they do not measure shipyard drawing diversity, classification-society compliance, YOLO symbol recognition accuracy, OCR accuracy, or reviewer agreement. Legal, manually reviewed real drawings would be needed before making field-accuracy claims.
+
 When `requiresWebglSmoke` is `true`, release and demo verification should also run the real browser path:
 
 1. Start backend, CAD Worker, and frontend.
@@ -215,7 +245,7 @@ Generation and acceptance commands:
 .\.venv\Scripts\python.exe tools\run_multimodal_evidence_e2e.py
 ```
 
-The coverage checker parses the backend's default seeded rules and verifies that every enabled rule has at least one positive golden case and one negative golden case. It also rejects unknown rule codes and malformed `expectedIssueCount` values. The current baseline contains 20 cases covering 18 enabled rules.
+The coverage checker parses the backend's default seeded rules and verifies that every enabled rule has at least one positive golden case and one negative golden case. It also rejects unknown rule codes and malformed `expectedIssueCount` values. The isolated rule golden file currently contains 20 cases; coverage validation also merges validated factory version outcomes, so the current checked baseline is 22 cases covering 19 enabled rules.
 
 The E2E script uploads each DXF, creates a review task, polls until it finishes, verifies the ordered task steps for parse/render/vision/OCR/rules, checks the generated `ReviewIssue.ruleCode` set and exact `expectedIssueCount`, validates parser summary expectations, verifies issue evidence fields such as `layerName`, `entityRef`, required evidence types, and expected evidence coordinate spaces, creates an evidence-aware report, checks that report content cites the expected rules/evidence, checks report object-storage metadata and attachment download, and checks the authenticated version file endpoint used by the official preview path. With `--evict-upload-cache`, it deletes local version/report caches before download or review steps so S3-compatible object storage must restore the files.
 
@@ -243,6 +273,7 @@ Current deterministic rule coverage:
 - `WELD_SYMBOL_CODE_REQUIRED`: a `WELD_SYMBOL` block reference has no populated `WELD_CODE` attribute whose `geometry.parentHandle` matches the symbol's CAD handle.
 - `SECTION_MARK_ID_REQUIRED`: a `SECTION_MARK` block reference has no populated section identifier attached to its CAD handle. Accepted normalized tags are `SEC_ID`, `SECTION_ID`, `SEC_NO`, and `SECTION_NO`.
 - `PENETRATION_REINFORCEMENT_REQUIRED`: each geometrically reliable pipe or bulkhead penetration is matched against spatially associated `REINF-*` or doubler evidence. Concentric circles require a larger reinforcement radius and a bounded center tolerance; non-circular reinforcement requires bounds that enclose and extend beyond the opening bounds. A reinforcement elsewhere on the drawing cannot satisfy the opening. If reinforcement candidates exist but their geometry is unavailable, the rule conservatively avoids a definitive missing-reinforcement claim.
+- `REVISION_RECORD_CHANGE_REQUIRED`: when a drawing version has a previous successfully parsed version, the rule compares material CAD entity signatures while excluding title/revision-table-only changes. If material CAD changed and the current version has no matching `REVISION_BLOCK` record, it raises a traceability issue.
 - `OCR_PLACEHOLDER_TEXT`: OCR text evidence contains unfinished placeholders such as `TBD`, `TODO`, `XXX`, `待定`, or `未定`.
 - `YOLO_TITLE_BLOCK_CAD_MISSING`: YOLO detects a visual title block while CAD structured parsing does not extract a title block.
 

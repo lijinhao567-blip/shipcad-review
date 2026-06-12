@@ -17,6 +17,33 @@ behavior for parsing, preview, rule review, and version comparison. They do not
 prove compliance with any ship classification society rule or replace real
 authorized ship CAD drawings.
 
+Current trusted flow:
+
+```text
+reviewed scenario JSON
+  -> schema and semantic validation
+  -> deterministic ezdxf generation
+  -> manifest hash and parser expectations
+  -> dxf-viewer parser compatibility
+  -> live V1/V2 review E2E
+```
+
+Run:
+
+```powershell
+.\.venv\Scripts\python.exe tools\generate_dataset_factory.py
+.\.venv\Scripts\python.exe tools\validate_dataset_factory.py
+node tools\check_dxf_viewer_dataset.mjs datasets\factory\manifest.json
+.\deploy\run-dataset-factory-e2e.ps1
+```
+
+The first scenario, `bulkhead_revision_pair_001`, generates two versions of the
+same drawing. V1 is expected to be clean. V2 introduces material CAD geometry
+without a matching current-version revision record and is expected to produce
+exactly `REVISION_RECORD_CHANGE_REQUIRED`. The system must derive that from CAD
+entities, previous-version context, and deterministic rule execution; file names
+are only test locators.
+
 Intermediate AI responses, rejected candidates, exploratory prompts, temporary
 downloads, and private experiments must stay outside Git under
 `.run/dataset-factory/`.

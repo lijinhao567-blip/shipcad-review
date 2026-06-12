@@ -29,6 +29,33 @@ node tools\check_dxf_viewer_dataset.mjs
 
 `check_complex_dxf_dataset.py` 会用 CAD Worker parser 和 renderer 校验结构化解析、HATCH bounds、PNG 渲染和非空图像。`check_dxf_viewer_dataset.mjs` 会用 `dxf-viewer` 自带 parser 校验正式预览链路可接受这些 DXF；WebGL 预览 smoke 仍需在本地浏览器或演示环境中确认。
 
+## Dataset Factory
+
+参数化 DXF 样例工厂位于：
+
+```text
+datasets/
+  factory/
+    schemas/
+      scenario.schema.json
+    scenarios/
+      bulkhead_revision_pair_001.json
+    manifest.json
+```
+
+它的用途不是训练模型，而是把“受控场景 -> 确定性 DXF -> 机器可验收结果”固化为回归数据。当前场景生成同一图纸的 V1/V2 两个版本：V1 应无问题，V2 发生材料性 CAD 变化但缺少当前版次修订记录，因此应命中 `REVISION_RECORD_CHANGE_REQUIRED`。系统必须通过结构化解析、上一版本上下文和规则引擎得出这个结果，不能按文件名返回答案。
+
+常用命令：
+
+```powershell
+.\.venv\Scripts\python.exe tools\generate_dataset_factory.py
+.\.venv\Scripts\python.exe tools\validate_dataset_factory.py
+node tools\check_dxf_viewer_dataset.mjs datasets\factory\manifest.json
+.\deploy\run-dataset-factory-e2e.ps1
+```
+
+AI 可以辅助提出场景候选，但可信标签必须由校验器根据受控缺陷推导并由人复核。该数据集只证明当前规则链路和版本追溯链路可回归，不代表真实船舶图纸覆盖率、船级社合规性或 YOLO/OCR 精度。
+
 ## External CAD Candidates
 
 真实开源 DXF/DWG 候选清单位于：
@@ -65,7 +92,7 @@ datasets/
 
 `expected.json` 记录每个样例的上传版本号、预期规则命中、问题数量、解析层级要求、问题定位证据和说明。系统不能按文件名返回结果，文件名只用于定位输入数据；验收脚本会真实上传 DXF 并检查后端审查结果。
 
-当前 golden dataset 覆盖 18 条默认规则、19 个合成 DXF 样例，包括图层命名、空图层、标题栏、版次、占位文本、实体数量、标题栏属性、标题栏图号格式、尺寸标注、文字标注图层、符号块图层、焊接符号编码完整性、剖面标记编号完整性、开孔补强，以及 OCR/YOLO 与 CAD 结构化解析的交叉校验。
+当前 isolated golden dataset 覆盖 18 条默认规则、20 个合成 DXF 样例；覆盖检查会额外合并 factory V1/V2 结果，形成 19 条默认启用规则的正反样例基线。范围包括图层命名、空图层、标题栏、版次、占位文本、实体数量、标题栏属性、标题栏图号格式、尺寸标注、文字标注图层、符号块图层、焊接符号编码完整性、剖面标记编号完整性、开孔补强、修订记录追溯，以及 OCR/YOLO 与 CAD 结构化解析的交叉校验。
 
 常用命令：
 

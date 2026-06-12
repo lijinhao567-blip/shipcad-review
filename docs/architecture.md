@@ -25,6 +25,19 @@ CAD Worker 的非成功响应使用 `code/message/operation/format` 结构化错
 
 版本对比由后端 `VersionCompareService` 基于两个版本的 CAD 结构化解析摘要生成，输出实体数量、图层、实体类型、块参照、文本差异、风险提示和复核重点。前端只渲染后端返回的结构化差异，不在页面中伪造或重新推理审图结论。
 
+版本追溯类规则通过显式 previous-version 上下文进入规则引擎，不能依赖文件名或上传顺序猜测。当前链路为：
+
+```text
+Current DrawingVersion
+  -> PreviousVersionReviewContextService
+  -> previous successful DrawingVersion + parsed entities
+  -> RuleEngine material signature comparison
+  -> REVISION_BLOCK current-version lookup
+  -> ReviewIssue + evidence chain
+```
+
+该链路只选择同一图纸下、当前版本之前、状态已成功解析的最近版本作为 previous context；失败版本、后续版本和未解析版本不会参与判断。首个版本没有 previous context，因此不会触发 `REVISION_RECORD_CHANGE_REQUIRED`。规则比较 material CAD signatures 时会排除标题栏、修订表和仅用于版本记录的实体，避免把标题栏文字变化误判为结构变化。该规则检查的是“发生材料性 CAD 变化时是否具备当前版次修订记录”的可追溯性，不判断变更本身在船级社规范或工程设计上是否正确。
+
 整改闭环由 `ReviewIssue` 当前状态和 `RemediationRecord` 时间线共同表达。每次问题状态、经办人、说明或报告引用变化都会写入整改记录，前端问题页展示当前处理表单和历史时间线，报告生成与问题关闭仍保持独立但可通过 `reportId` 建立引用关系。
 
 ## 权限与审计

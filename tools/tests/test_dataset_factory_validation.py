@@ -87,3 +87,20 @@ def test_rejects_missing_or_invalid_versions(
 
     with pytest.raises(ScenarioValidationError, match=r": versions:"):
         load_and_validate_scenario(scenario)
+
+
+def test_required_error_path_matches_missing_field_message(
+    tmp_path: Path,
+) -> None:
+    payload = minimal_scenario()
+    del payload["scenarioId"]
+    del payload["domainTemplate"]
+    scenario = write_scenario(tmp_path, payload)
+
+    with pytest.raises(ScenarioValidationError) as exc_info:
+        load_and_validate_scenario(scenario)
+
+    assert (
+        str(exc_info.value).removeprefix(f"{scenario}: ")
+        == "scenarioId: 'scenarioId' is a required property"
+    )

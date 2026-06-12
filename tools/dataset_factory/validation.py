@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +12,9 @@ from jsonschema.exceptions import ValidationError
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SCHEMA = (
     ROOT / "datasets" / "factory" / "schemas" / "scenario.schema.json"
+)
+REQUIRED_PROPERTY_PATTERN = re.compile(
+    r"^'(.+)' is a required property$"
 )
 
 
@@ -28,9 +32,9 @@ def load_json(path: Path) -> dict[str, Any]:
 def _error_field(error: ValidationError) -> str:
     path = [str(part) for part in error.absolute_path]
     if error.validator == "required":
-        missing = sorted(set(error.validator_value) - set(error.instance))
-        if missing:
-            path.append(missing[0])
+        match = REQUIRED_PROPERTY_PATTERN.fullmatch(error.message)
+        if match:
+            path.append(match.group(1))
     return ".".join(path) or "<root>"
 
 

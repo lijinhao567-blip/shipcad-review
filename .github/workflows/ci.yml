@@ -188,6 +188,9 @@ jobs:
       - name: Run complex review scenarios
         run: python tools/run_golden_e2e.py --manifest datasets/scenarios/expected.json --keep-going
 
+      - name: Run dataset factory version-pair E2E
+        run: python tools/run_dataset_factory_e2e.py
+
       - name: Run task retry E2E
         run: python tools/run_task_retry_e2e.py
 

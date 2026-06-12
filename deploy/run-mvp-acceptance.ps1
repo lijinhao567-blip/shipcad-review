@@ -146,6 +146,16 @@ try {
                 -PollSeconds 120 | Out-Host
         }
 
+    Invoke-AcceptanceStep "Run dataset factory version pair" `
+        ".\deploy\run-dataset-factory-e2e.ps1" {
+            & (Join-Path $PSScriptRoot "run-dataset-factory-e2e.ps1") `
+                -BackendUrl $backendUrl `
+                -CadUrl $cadUrl `
+                -Username $Username `
+                -Password $Password `
+                -PollSeconds 120 | Out-Host
+        }
+
     Invoke-AcceptanceStep "Run complete business walkthrough" `
         ".\deploy\run-demo-walkthrough.ps1" {
             & (Join-Path $PSScriptRoot "run-demo-walkthrough.ps1") `
@@ -224,6 +234,8 @@ try {
     $markdownPath = Join-Path $summaryDir "mvp-acceptance-$timestamp.md"
     $artifacts = @(
         Get-LatestArtifact (Join-Path $runRoot "demo-walkthrough-*.md")
+        Get-LatestArtifact (Join-Path $runRoot "dataset-factory-e2e\*.md")
+        Get-LatestArtifact (Join-Path $runRoot "dataset-factory-e2e\*.json")
         Get-LatestArtifact (Join-Path $runRoot "dxf-viewer-webgl-smoke.json")
         Get-LatestArtifact (Join-Path $runRoot "dxf-viewer-webgl-smoke.png")
         Get-LatestArtifact (Join-Path $runRoot "dxf-viewer-issue-focus-smoke.json")

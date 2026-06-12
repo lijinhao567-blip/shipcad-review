@@ -40,6 +40,7 @@ public class RuleEngine {
     private static final List<String> PLACEHOLDERS = List.of("TBD", "TODO", "XXX", "待定", "未定");
     private static final Set<String> WELD_CODE_TAGS = Set.of("WELD_CODE");
     private static final Set<String> SECTION_ID_TAGS = Set.of("SEC_ID", "SECTION_ID", "SEC_NO", "SECTION_NO");
+    private static final Set<String> REVISION_ID_TAGS = Set.of("REVISION", "REV", "REVID", "REVNO");
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     public List<ReviewIssue> run(String taskId, DrawingVersion version, WorkerSummary summary, List<ParsedEntity> entities, List<ReviewRule> rules) {
@@ -98,6 +99,7 @@ public class RuleEngine {
         easyRules.register(new TitleAttributeRule());
         easyRules.register(new TitleDrawingNoFormatRule());
         easyRules.register(new VersionTitleConsistencyRule());
+        easyRules.register(new RevisionRecordChangeRule());
         easyRules.register(new DimensionRequiredRule());
         easyRules.register(new DimensionLayerRule());
         easyRules.register(new TextLayerRule());
@@ -236,6 +238,95 @@ public class RuleEngine {
         protected boolean validDrawingNo(String value) {
             String drawingNo = value == null ? "" : value.trim().toUpperCase(Locale.ROOT);
             return DRAWING_NO_PATTERN.matcher(drawingNo).matches();
+        }
+
+        protected boolean materialCadChanged(Facts facts) {
+            PreviousVersionReviewContext previous = context(facts).previousVersion();
+            if (previous == null) {
+                return false;
+            }
+            return !materialSignatures(previous.entities()).equals(materialSignatures(context(facts).entities()));
+        }
+
+        protected boolean hasCurrentRevisionRecord(Facts facts) {
+            String current = normalizeVersion(context(facts).version().versionNo);
+            Set<String> revisionBlockHandles = context(facts).entities().stream()
+                    .filter(entity -> isType(entity, "INSERT"))
+                    .filter(entity -> containsIgnoreCase(entity.blockName, "REVISION_BLOCK"))
+                    .map(entity -> normalizeVersion(entity.cadHandle))
+                    .collect(Collectors.toSet());
+            List<ParsedEntity> matchingAttributes = context(facts).entities().stream()
+                    .filter(entity -> isType(entity, "ATTRIB"))
+                    .filter(entity -> containsIgnoreCase(entity.blockName, "REVISION_BLOCK"))
+                    .filter(entity -> REVISION_ID_TAGS.contains(normalizeAttributeTag(attributeTag(entity))))
+                    .filter(entity -> current.equals(normalizeVersion(entity.textValue)))
+                    .toList();
+            if (matchingAttributes.stream().anyMatch(entity -> attributeParentHandle(entity).isBlank())) {
+                return true;
+            }
+            return matchingAttributes.stream()
+                    .anyMatch(entity -> revisionBlockHandles.contains(attributeParentHandle(entity)));
+        }
+
+        private List<String> materialSignatures(List<ParsedEntity> entities) {
+            return entities.stream()
+                    .filter(this::isMaterialEntity)
+                    .map(this::materialSignature)
+                    .sorted()
+                    .toList();
+        }
+
+        private boolean isMaterialEntity(ParsedEntity entity) {
+            String layer = value(entity.layerName).toUpperCase(Locale.ROOT);
+            String block = value(entity.blockName).toUpperCase(Locale.ROOT);
+            return !layer.startsWith("TITLE")
+                    && !layer.startsWith("TEXT-REVISION")
+                    && !layer.startsWith("SYM-REVISION")
+                    && !block.contains("TITLE_BLOCK")
+                    && !block.contains("REVISION_BLOCK");
+        }
+
+        private String materialSignature(ParsedEntity entity) {
+            return String.join(
+                    "|",
+                    value(entity.entityType).toUpperCase(Locale.ROOT),
+                    value(entity.layerName).toUpperCase(Locale.ROOT),
+                    value(entity.blockName).toUpperCase(Locale.ROOT),
+                    value(entity.textValue).trim(),
+                    entity.x == null ? "" : String.format(Locale.ROOT, "%.6f", entity.x),
+                    entity.y == null ? "" : String.format(Locale.ROOT, "%.6f", entity.y),
+                    normalizedGeometry(entity.rawJson)
+            );
+        }
+
+        @SuppressWarnings("unchecked")
+        private String normalizedGeometry(String rawJson) {
+            if (rawJson == null || rawJson.isBlank()) {
+                return "";
+            }
+            try {
+                Map<String, Object> raw = MAPPER.readValue(rawJson, Map.class);
+                return MAPPER.writeValueAsString(normalizeGeometryValue(raw.get("geometry")));
+            } catch (JsonProcessingException ignored) {
+                return "";
+            }
+        }
+
+        private Object normalizeGeometryValue(Object value) {
+            if (value instanceof Map<?, ?> map) {
+                Map<String, Object> normalized = new java.util.TreeMap<>();
+                map.forEach((key, item) -> {
+                    String name = String.valueOf(key);
+                    if (!"parentHandle".equalsIgnoreCase(name) && !"cadHandle".equalsIgnoreCase(name)) {
+                        normalized.put(name, normalizeGeometryValue(item));
+                    }
+                });
+                return normalized;
+            }
+            if (value instanceof List<?> list) {
+                return list.stream().map(this::normalizeGeometryValue).toList();
+            }
+            return value;
         }
 
         protected List<ReviewEvidence> versionEvidences(Facts facts, EvidenceType type) {
@@ -704,7 +795,34 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "尺寸标注存在性检查", priority = 10)
+    @Rule(name = "Revision record change traceability", priority = 10)
+    public static class RevisionRecordChangeRule extends BaseReviewRule {
+        @Condition
+        public boolean when(Facts facts) {
+            return enabled(facts, "REVISION_RECORD_CHANGE_REQUIRED")
+                    && context(facts).previousVersion() != null
+                    && materialCadChanged(facts)
+                    && !hasCurrentRevisionRecord(facts);
+        }
+
+        @Action
+        public void then(Facts facts) {
+            PreviousVersionReviewContext previous = context(facts).previousVersion();
+            add(
+                    facts,
+                    "REVISION_RECORD_CHANGE_REQUIRED",
+                    "Revision record missing for material CAD change",
+                    "Material CAD entities changed from " + previous.version().versionNo
+                            + " to " + context(facts).version().versionNo
+                            + ", but REVISION_BLOCK has no matching current revision record.",
+                    "",
+                    "",
+                    "Add the current revision, change description, and traceability note to the revision block."
+            );
+        }
+    }
+
+    @Rule(name = "Dimension required", priority = 11)
     public static class DimensionRequiredRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {

@@ -82,6 +82,10 @@ public class DataInitializer {
                 "项目内部审查依据：图纸版本号应采用稳定格式，并与标题栏记录保持一致，避免整改和复核阶段出现版本歧义。",
                 "MVP_INTERNAL_RULE_BASIS", "version,traceability",
                 "统一系统上传版次与标题栏版次，并使用 V1/V2/A/B/R1 等可追踪格式。");
+        addClauseIfMissing("BASIS_REVISION_CHANGE_TRACEABILITY", "版本变更与修订记录追溯依据",
+                "项目内部审查依据：同一图纸的新版本发生非标题栏CAD实体变化时，应存在与当前版次匹配的修订记录，说明变更范围并支持审查追溯。",
+                "MVP_INTERNAL_RULE_BASIS", "revision,version,change,traceability",
+                "补充当前版次修订记录，并核对记录内容与版本差异摘要。");
         addClauseIfMissing("BASIS_TEXT_COMPLETENESS", "文本完整性依据",
                 "项目内部审查依据：TBD、TODO、XXX、待定、未定等占位内容表示设计表达尚未完成，不应进入正式审查或交付报告。",
                 "MVP_INTERNAL_RULE_BASIS", "text,completeness",
@@ -132,6 +136,7 @@ public class DataInitializer {
         addRuleIfMissing("TITLE_ATTRIBUTE_REQUIRED", "标题栏属性完整性检查", "检查标题栏块属性是否包含图号和版次。", Severity.HIGH, "BASIS_TITLE_TRACEABILITY");
         addRuleIfMissing("TITLE_DRAWING_NO_FORMAT", "标题栏图号格式检查", "检查标题栏图号是否采用可追溯的分段格式。", Severity.MEDIUM, "BASIS_TITLE_TRACEABILITY");
         addRuleIfMissing("VERSION_TITLE_CONSISTENCY", "标题栏版次一致性检查", "检查标题栏版次是否与系统上传版次一致。", Severity.MEDIUM, "BASIS_VERSION_TRACEABILITY");
+        addRuleIfMissing("REVISION_RECORD_CHANGE_REQUIRED", "版本变更修订记录完整性检查", "检查同一图纸发生结构变化时是否具有匹配当前版次的修订记录。", Severity.MEDIUM, "BASIS_REVISION_CHANGE_TRACEABILITY");
         addRuleIfMissing("DIMENSION_REQUIRED", "尺寸标注存在性检查", "检查结构图纸是否包含尺寸标注。", Severity.MEDIUM, "BASIS_DIMENSION_EVIDENCE");
         addRuleIfMissing("DIMENSION_LAYER_STANDARD", "尺寸标注图层规范检查", "检查尺寸标注是否位于 DIM-* 图层。", Severity.MEDIUM, "BASIS_DIMENSION_EVIDENCE");
         addRuleIfMissing("TEXT_LAYER_STANDARD", "文字标注图层规范检查", "检查说明文字和批注文字是否位于文字或标注图层。", Severity.MEDIUM, "BASIS_TEXT_LAYER_STANDARD");

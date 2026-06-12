@@ -9,8 +9,12 @@ from typing import Any
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 DEFAULT_INITIALIZER = ROOT / "backend-spring" / "src" / "main" / "java" / "com" / "shipcad" / "review" / "config" / "DataInitializer.java"
 DEFAULT_MANIFEST = ROOT / "datasets" / "rules" / "expected.json"
+DEFAULT_FACTORY_SCENARIOS = ROOT / "datasets" / "factory" / "scenarios"
+
+from tools.dataset_factory.validation import load_and_validate_scenario
 
 
 def default_rule_codes(path: Path) -> list[str]:
@@ -23,6 +27,21 @@ def load_manifest(path: Path) -> list[dict[str, Any]]:
     if not isinstance(payload, list):
         raise ValueError(f"{path} must contain a JSON array")
     return payload
+
+
+def factory_outcome_cases(scenario_paths: list[Path]) -> list[dict[str, Any]]:
+    cases: list[dict[str, Any]] = []
+    for path in scenario_paths:
+        scenario = load_and_validate_scenario(path)
+        scenario_id = str(scenario["scenarioId"])
+        for outcome in scenario["expectedOutcomes"]:
+            version_no = str(outcome["versionNo"])
+            cases.append({
+                "id": f"{scenario_id}:{version_no}",
+                "expectedRuleCodes": outcome["expectedRuleCodes"],
+                "expectedIssueCount": outcome["expectedIssueCount"],
+            })
+    return cases
 
 
 def validate(rule_codes: list[str], cases: list[dict[str, Any]]) -> list[str]:
@@ -75,13 +94,17 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Validate rule coverage in datasets/rules/expected.json.")
     parser.add_argument("--initializer", type=Path, default=DEFAULT_INITIALIZER)
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+    parser.add_argument("--factory-scenario", type=Path, action="append", default=None)
     return parser.parse_args()
 
 
 def main() -> int:
     args = parse_args()
     rule_codes = default_rule_codes(args.initializer)
-    cases = load_manifest(args.manifest)
+    scenario_paths = args.factory_scenario
+    if scenario_paths is None:
+        scenario_paths = sorted(DEFAULT_FACTORY_SCENARIOS.glob("*.json"))
+    cases = load_manifest(args.manifest) + factory_outcome_cases(scenario_paths)
     errors = validate(rule_codes, cases)
     if errors:
         print("Rule golden coverage failed:", file=sys.stderr)

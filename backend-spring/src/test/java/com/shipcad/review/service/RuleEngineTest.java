@@ -784,6 +784,179 @@ class RuleEngineTest {
         });
     }
 
+    @Test
+    void revisionRecordRuleDoesNotRunWithoutPreviousContext() {
+        DrawingVersion currentVersion = version("version_v2", "V2");
+        WorkerSummary currentSummary = summary(
+                5,
+                Map.of("LINE", 2, "CIRCLE", 2, "ATTRIB", 1),
+                List.of("S-BULKHEAD", "PIPE-PENETRATION", "SYM-REVISION"),
+                List.of("REVISION_BLOCK")
+        );
+
+        List<ReviewIssue> issues = new RuleEngine().run(
+                "task_v2",
+                currentVersion,
+                currentSummary,
+                List.of(circle("new_opening", "PIPE-PENETRATION", 260, 95, 8)),
+                List.of(rule("REVISION_RECORD_CHANGE_REQUIRED", Severity.MEDIUM)),
+                List.of(),
+                List.of(),
+                null
+        );
+
+        assertThat(issues).isEmpty();
+    }
+
+    @Test
+    void detectsMaterialChangeWithoutMatchingRevisionRecord() {
+        DrawingVersion previousVersion = version("version_v1", "V1");
+        DrawingVersion currentVersion = version("version_v2", "V2");
+        WorkerSummary previousSummary = summary(
+                3,
+                Map.of("LINE", 2, "ATTRIB", 1),
+                List.of("S-BULKHEAD", "TITLE"),
+                List.of("TITLE_BLOCK")
+        );
+        WorkerSummary currentSummary = summary(
+                5,
+                Map.of("LINE", 2, "CIRCLE", 2, "ATTRIB", 1),
+                List.of("S-BULKHEAD", "PIPE-PENETRATION", "TITLE", "SYM-REVISION"),
+                List.of("TITLE_BLOCK", "REVISION_BLOCK")
+        );
+        PreviousVersionReviewContext previous = new PreviousVersionReviewContext(
+                previousVersion,
+                previousSummary,
+                List.of(entity(
+                        "old_line",
+                        "LINE",
+                        "S-BULKHEAD",
+                        "",
+                        "",
+                        "{\"geometry\":{\"start\":[0,0],\"end\":[10,0]}}"
+                ))
+        );
+        ParsedEntity revisionBlock = blockReference("revision_block", "REVISION_BLOCK", "SYM-REVISION", "A1");
+        List<ParsedEntity> currentEntities = List.of(
+                entity(
+                        "old_line_new",
+                        "LINE",
+                        "S-BULKHEAD",
+                        "",
+                        "",
+                        "{\"geometry\":{\"start\":[0,0],\"end\":[10,0]}}"
+                ),
+                circle("new_opening", "PIPE-PENETRATION", 260, 95, 8),
+                revisionBlock,
+                ownedAttribute("revision_v1", "REVISION_BLOCK", "REVISION", "V1", "A1")
+        );
+
+        List<ReviewIssue> issues = new RuleEngine().run(
+                "task_v2",
+                currentVersion,
+                currentSummary,
+                currentEntities,
+                List.of(rule("REVISION_RECORD_CHANGE_REQUIRED", Severity.MEDIUM)),
+                List.of(),
+                List.of(),
+                previous
+        );
+
+        assertThat(issues).singleElement().satisfies(issue -> {
+            assertThat(issue.ruleCode).isEqualTo("REVISION_RECORD_CHANGE_REQUIRED");
+            assertThat(issue.description).contains("V1", "V2");
+            assertThat(issue.evidences).extracting(evidence -> evidence.evidenceType)
+                    .contains(EvidenceType.RULE_RESULT, EvidenceType.CAD_SUMMARY);
+        });
+    }
+
+    @Test
+    void ignoresTitleAndRevisionOnlyChangesForRevisionRecordRule() {
+        DrawingVersion previousVersion = version("version_v1", "V1");
+        DrawingVersion currentVersion = version("version_v2", "V2");
+        PreviousVersionReviewContext previous = new PreviousVersionReviewContext(
+                previousVersion,
+                summary(2, Map.of("LINE", 1, "ATTRIB", 1), List.of("S-BULKHEAD", "TITLE"), List.of("TITLE_BLOCK")),
+                List.of(entity(
+                        "old_line",
+                        "LINE",
+                        "S-BULKHEAD",
+                        "",
+                        "",
+                        "{\"geometry\":{\"start\":[0,0],\"end\":[10,0]}}"
+                ))
+        );
+        List<ParsedEntity> currentEntities = List.of(
+                entity(
+                        "old_line_new",
+                        "LINE",
+                        "S-BULKHEAD",
+                        "",
+                        "",
+                        "{\"geometry\":{\"start\":[0,0],\"end\":[10,0]}}"
+                ),
+                blockReference("revision_block", "REVISION_BLOCK", "SYM-REVISION", "A1"),
+                ownedAttribute("revision_v1", "REVISION_BLOCK", "REVISION", "V1", "A1")
+        );
+
+        List<ReviewIssue> issues = new RuleEngine().run(
+                "task_v2",
+                currentVersion,
+                summary(3, Map.of("LINE", 1, "INSERT", 1, "ATTRIB", 1), List.of("S-BULKHEAD", "SYM-REVISION"), List.of("REVISION_BLOCK")),
+                currentEntities,
+                List.of(rule("REVISION_RECORD_CHANGE_REQUIRED", Severity.MEDIUM)),
+                List.of(),
+                List.of(),
+                previous
+        );
+
+        assertThat(issues).isEmpty();
+    }
+
+    @Test
+    void matchingCurrentRevisionRecordSuppressesMaterialChangeIssue() {
+        DrawingVersion previousVersion = version("version_v1", "V1");
+        DrawingVersion currentVersion = version("version_v2", "V2");
+        PreviousVersionReviewContext previous = new PreviousVersionReviewContext(
+                previousVersion,
+                summary(1, Map.of("LINE", 1), List.of("S-BULKHEAD"), List.of()),
+                List.of(entity(
+                        "old_line",
+                        "LINE",
+                        "S-BULKHEAD",
+                        "",
+                        "",
+                        "{\"geometry\":{\"start\":[0,0],\"end\":[10,0]}}"
+                ))
+        );
+        List<ParsedEntity> currentEntities = List.of(
+                entity(
+                        "old_line_new",
+                        "LINE",
+                        "S-BULKHEAD",
+                        "",
+                        "",
+                        "{\"geometry\":{\"start\":[0,0],\"end\":[10,0]}}"
+                ),
+                circle("new_opening", "PIPE-PENETRATION", 260, 95, 8),
+                blockReference("revision_block", "REVISION_BLOCK", "SYM-REVISION", "A1"),
+                ownedAttribute("revision_v2", "REVISION_BLOCK", "REVISION", "V2", "A1")
+        );
+
+        List<ReviewIssue> issues = new RuleEngine().run(
+                "task_v2",
+                currentVersion,
+                summary(4, Map.of("LINE", 1, "CIRCLE", 1, "INSERT", 1, "ATTRIB", 1), List.of("S-BULKHEAD", "PIPE-PENETRATION", "SYM-REVISION"), List.of("REVISION_BLOCK")),
+                currentEntities,
+                List.of(rule("REVISION_RECORD_CHANGE_REQUIRED", Severity.MEDIUM)),
+                List.of(),
+                List.of(),
+                previous
+        );
+
+        assertThat(issues).isEmpty();
+    }
+
     private DrawingVersion version(String id, String versionNo) {
         DrawingVersion version = new DrawingVersion();
         version.id = id;
@@ -820,6 +993,29 @@ class RuleEngineTest {
         entity.x = x;
         entity.y = y;
         return entity;
+    }
+
+    private ParsedEntity blockReference(String id, String block, String layer, String handle) {
+        ParsedEntity entity = entity(id, "INSERT", layer, "", block, "{\"geometry\":{\"insert\":[0,0]}}");
+        entity.cadHandle = handle;
+        return entity;
+    }
+
+    private ParsedEntity ownedAttribute(
+            String id,
+            String block,
+            String tag,
+            String text,
+            String parentHandle
+    ) {
+        return entity(
+                id,
+                "ATTRIB",
+                block.contains("REVISION") ? "SYM-REVISION" : "TITLE",
+                text,
+                block,
+                "{\"geometry\":{\"tag\":\"" + tag + "\",\"parentHandle\":\"" + parentHandle + "\"}}"
+        );
     }
 
     private WorkerSummary summary(int entityCount, Map<String, Integer> typeCounts, List<String> layers, List<String> blocks) {

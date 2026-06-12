@@ -26,6 +26,7 @@ REQUIRED_FILES = [
     "datasets/vision/classes.json",
     "datasets/vision/data.yaml",
     "datasets/vision/manifest.json",
+    "datasets/scenarios/expected.json",
     "datasets/external/manifest.json",
     "datasets/external/dwg_manifest.json",
 ]

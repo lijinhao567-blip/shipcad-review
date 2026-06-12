@@ -136,6 +136,16 @@ try {
                 -OcrPort $OcrPort | Out-Host
         }
 
+    Invoke-AcceptanceStep "Run complex review scenarios" `
+        ".\deploy\run-complex-review-e2e.ps1" {
+            & (Join-Path $PSScriptRoot "run-complex-review-e2e.ps1") `
+                -BackendUrl $backendUrl `
+                -CadUrl $cadUrl `
+                -Username $Username `
+                -Password $Password `
+                -PollSeconds 120 | Out-Host
+        }
+
     Invoke-AcceptanceStep "Run complete business walkthrough" `
         ".\deploy\run-demo-walkthrough.ps1" {
             & (Join-Path $PSScriptRoot "run-demo-walkthrough.ps1") `

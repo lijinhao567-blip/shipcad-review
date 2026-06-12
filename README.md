@@ -298,6 +298,18 @@ If Windows blocks `9100/9200`, start the backend with matching ports and pass th
 - Vision/OCR 数据缺口补齐：`datasets/vision/`、`docs/yolov8_symbol_taxonomy.md`、后续 OCR regression dataset
 - 开源发布准备后置：主链路和本地验收稳定后，再回到 `docs/github_publication.md`
 
+## 复杂船舶场景验收
+
+除逐条规则 golden dataset 外，项目还提供 3 个自造复杂船舶 DXF 的联合审查场景，覆盖多图层、重复块、焊接符号、剖面标记、开孔补强、尺寸和填充等组合结构。
+
+启动后端和 CAD Worker 后运行：
+
+```powershell
+.\deploy\run-complex-review-e2e.ps1
+```
+
+该命令会真实走通上传、解析、审查、证据、报告和文件下载，并严格拒绝非预期规则命中。一键总验收 `.\deploy\run-mvp-acceptance.ps1` 和 GitHub CI 均已包含此步骤。复杂自造场景用于联合回归，外部开源 DXF/DWG 仍只用于兼容性验证，均不代表船级社合规认证。
+
 ## 容器部署骨架
 
 ```powershell

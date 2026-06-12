@@ -12,7 +12,7 @@
       "license": "AGPL-3.0-only",
       "generatedBy": "tools/generate_complex_dxf_dataset.py",
       "generationProfile": "complex_ship_section",
-      "sha256": "f09115a3556e839a98c514754b8a75b78ff2d52f7dd644cda9593ea26ab55ff7",
+      "sha256": "5d20baa32313c4fb8bd60ed9ba0b46b0b6fe8c20274f43f3f6d939bbcba0fabd",
       "parserExpectations": {
         "minEntityCount": 70,
         "requiredLayers": [
@@ -23,9 +23,9 @@
           "S-CENTER",
           "DIM-MAIN",
           "TEXT-NOTE",
-          "HATCH-SECTION",
+          "H-SECTION",
           "SYM-WELD",
-          "EQUIP-OUTLINE"
+          "E-OUTLINE"
         ],
         "requiredBlocks": [
           "TITLE_BLOCK",
@@ -78,7 +78,7 @@
       "license": "AGPL-3.0-only",
       "generatedBy": "tools/generate_complex_dxf_dataset.py",
       "generationProfile": "dense_deck_grid",
-      "sha256": "b22f769dc2dd1d6501c37e7e9a9bf41d3cd5ed8265f9a0e8ca1b330c1016ec7a",
+      "sha256": "eeb23bc362cf412af9270fbb960805b3fcd52597569a53364834de76dfc1badd",
       "parserExpectations": {
         "minEntityCount": 150,
         "requiredLayers": [
@@ -89,9 +89,9 @@
           "S-BULKHEAD",
           "DIM-MAIN",
           "TEXT-NOTE",
-          "HATCH-SECTION",
+          "H-SECTION",
           "SYM-WELD",
-          "EQUIP-OUTLINE"
+          "E-OUTLINE"
         ],
         "requiredBlocks": [
           "TITLE_BLOCK",
@@ -143,7 +143,7 @@
       "license": "AGPL-3.0-only",
       "generatedBy": "tools/generate_complex_dxf_dataset.py",
       "generationProfile": "bulkhead_penetration_plan",
-      "sha256": "9f57d49e2679905cddefb14cd77d0759f9816c88dc39b41ebd284664fd531fee",
+      "sha256": "23bdb2b426d70135305b4132fa5d05f8d1f431041ececec8d369b05ee1101130",
       "parserExpectations": {
         "minEntityCount": 100,
         "requiredLayers": [
@@ -154,7 +154,7 @@
           "S-CENTER",
           "DIM-MAIN",
           "TEXT-NOTE",
-          "HATCH-SECTION",
+          "H-SECTION",
           "SYM-WELD",
           "PIPE-PENETRATION",
           "PIPE-CL",

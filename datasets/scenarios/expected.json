@@ -1,0 +1,137 @@
+[
+  {
+    "id": "complex_ship_section_review",
+    "file": "../parser/cases/complex_ship_section.dxf",
+    "format": "dxf",
+    "drawingNo": "SCENARIO-SECTION-001",
+    "title": "Complex Ship Section Review",
+    "versionNo": "V1",
+    "expectedRuleCodes": [],
+    "expectedIssueCount": 0,
+    "allowUnexpectedRuleCodes": false,
+    "parserExpectations": {
+      "minEntityCount": 70,
+      "requiredLayers": [
+        "TITLE",
+        "S-HULL",
+        "S-FRAME",
+        "S-STIFFENER",
+        "S-CENTER",
+        "DIM-MAIN",
+        "TEXT-NOTE",
+        "H-SECTION",
+        "SYM-WELD",
+        "E-OUTLINE"
+      ],
+      "requiredBlocks": [
+        "TITLE_BLOCK",
+        "FRAME_MARK",
+        "WELD_SYMBOL"
+      ],
+      "requiredEntityTypes": [
+        "LINE",
+        "LWPOLYLINE",
+        "ARC",
+        "CIRCLE",
+        "HATCH",
+        "INSERT",
+        "ATTRIB",
+        "DIMENSION",
+        "TEXT",
+        "MTEXT"
+      ]
+    },
+    "description": "Complex synthetic ship section used to detect combined-rule false positives."
+  },
+  {
+    "id": "dense_deck_grid_review",
+    "file": "../parser/cases/dense_deck_grid.dxf",
+    "format": "dxf",
+    "drawingNo": "SCENARIO-DECK-002",
+    "title": "Dense Deck Grid Review",
+    "versionNo": "V1",
+    "expectedRuleCodes": [],
+    "expectedIssueCount": 0,
+    "allowUnexpectedRuleCodes": false,
+    "parserExpectations": {
+      "minEntityCount": 150,
+      "requiredLayers": [
+        "TITLE",
+        "S-HULL",
+        "S-FRAME",
+        "S-STIFFENER",
+        "S-BULKHEAD",
+        "DIM-MAIN",
+        "TEXT-NOTE",
+        "H-SECTION",
+        "SYM-WELD",
+        "E-OUTLINE"
+      ],
+      "requiredBlocks": [
+        "TITLE_BLOCK",
+        "FRAME_MARK",
+        "WELD_SYMBOL"
+      ],
+      "requiredEntityTypes": [
+        "LINE",
+        "LWPOLYLINE",
+        "CIRCLE",
+        "HATCH",
+        "INSERT",
+        "ATTRIB",
+        "DIMENSION",
+        "TEXT",
+        "MTEXT"
+      ]
+    },
+    "description": "Dense synthetic deck plan used to detect combined-rule false positives under repeated geometry."
+  },
+  {
+    "id": "bulkhead_penetration_review",
+    "file": "../parser/cases/bulkhead_penetration_plan.dxf",
+    "format": "dxf",
+    "drawingNo": "SCENARIO-BULKHEAD-003",
+    "title": "Bulkhead Penetration Review",
+    "versionNo": "V1",
+    "expectedRuleCodes": [],
+    "expectedIssueCount": 0,
+    "allowUnexpectedRuleCodes": false,
+    "parserExpectations": {
+      "minEntityCount": 100,
+      "requiredLayers": [
+        "TITLE",
+        "S-BULKHEAD",
+        "S-FRAME",
+        "S-STIFFENER",
+        "S-CENTER",
+        "DIM-MAIN",
+        "TEXT-NOTE",
+        "H-SECTION",
+        "SYM-WELD",
+        "PIPE-PENETRATION",
+        "PIPE-CL",
+        "SYM-SECTION",
+        "REINF-DOUBLER"
+      ],
+      "requiredBlocks": [
+        "TITLE_BLOCK",
+        "FRAME_MARK",
+        "WELD_SYMBOL",
+        "PENETRATION_TAG",
+        "SECTION_MARK"
+      ],
+      "requiredEntityTypes": [
+        "LINE",
+        "LWPOLYLINE",
+        "CIRCLE",
+        "HATCH",
+        "INSERT",
+        "ATTRIB",
+        "DIMENSION",
+        "TEXT",
+        "MTEXT"
+      ]
+    },
+    "description": "Synthetic watertight bulkhead plan used to validate penetration, reinforcement and section-mark interactions."
+  }
+]

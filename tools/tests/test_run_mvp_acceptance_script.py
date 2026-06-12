@@ -12,6 +12,7 @@ def test_runs_required_acceptance_steps_in_order() -> None:
     script = script_text()
     commands = [
         "run-demo.ps1",
+        "run-complex-review-e2e.ps1",
         "run-demo-walkthrough.ps1",
         "run-dxf-viewer-smoke.ps1",
         "run-dxf-issue-focus-smoke.ps1",
@@ -23,6 +24,13 @@ def test_runs_required_acceptance_steps_in_order() -> None:
     positions = [script.index(command) for command in commands]
 
     assert positions == sorted(positions)
+
+
+def test_records_complex_review_scenarios_as_a_named_step() -> None:
+    script = script_text()
+
+    assert 'Invoke-AcceptanceStep "Run complex review scenarios"' in script
+    assert "run-complex-review-e2e.ps1" in script
 
 
 def test_propagates_service_and_browser_ports() -> None:

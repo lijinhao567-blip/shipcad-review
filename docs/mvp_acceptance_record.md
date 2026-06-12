@@ -140,6 +140,14 @@
 
 当前规则 golden dataset 已扩展到 19 个样例。本轮新增 `section_mark_missing_id.dxf`：同一图纸包含两个 `SECTION_MARK`，一个通过 `geometry.parentHandle` 关联 `SEC_ID=A-A`，另一个没有自己的剖面编号。`SECTION_MARK_ID_REQUIRED` 只应为未编号实例生成问题，并支持 `SEC_ID`、`SECTION_ID`、`SEC_NO`、`SECTION_NO` 的受控别名。`weld_symbol_missing_code.dxf` 继续验证焊接符号逐实例编码关联；旧解析记录没有父块句柄时仍使用保守版本级兼容逻辑。
 
+## 复杂联合审查场景
+
+本轮新增 `datasets/scenarios/expected.json` 和 `deploy/run-complex-review-e2e.ps1`，将 3 个自造复杂船舶 DXF 纳入真实业务链路验收。场景严格检查规则代码和问题数量，并复用 golden E2E 的上传、解析、任务步骤、证据、报告和下载断言。
+
+场景首次运行发现 3 张复杂图均存在图层规则误报。核查后确认规则没有错误，问题来自合成数据：生成器预建了未使用业务图层，并使用了不符合当前受控前缀的 `HATCH-SECTION`、`EQUIP-OUTLINE`。现已改为按场景创建实际使用图层，并统一使用 `H-SECTION`、`E-OUTLINE`。修复后 3/3 复杂场景均无非预期问题，解析/渲染与 `dxf-viewer` parser 门禁继续通过。
+
+该场景结果只说明当前自造图纸符合当前 MVP 确定性规则，不代表船级社规范认证。
+
 ## 不能承诺的范围
 
 - 真实 YOLOv8 模型精度尚未建立，因为 `datasets/vision/` 当前为 `0 images / 0 boxes`。

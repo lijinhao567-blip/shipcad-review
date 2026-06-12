@@ -64,21 +64,18 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def base_doc() -> ezdxf.EzDxf:
+def base_doc(extra_layers: dict[str, int] | None = None) -> ezdxf.EzDxf:
     doc = ezdxf.new("R2010")
     layers = {
         "TITLE": 7,
-        "S-HULL": 1,
         "S-FRAME": 3,
         "S-STIFFENER": 4,
-        "S-BULKHEAD": 5,
-        "S-CENTER": 6,
         "DIM-MAIN": 2,
         "TEXT-NOTE": 7,
-        "HATCH-SECTION": 8,
+        "H-SECTION": 8,
         "SYM-WELD": 1,
-        "EQUIP-OUTLINE": 140,
     }
+    layers.update(extra_layers or {})
     for name, color in layers.items():
         ensure_layer(doc, name, color)
     add_title_block(doc)
@@ -140,7 +137,7 @@ def add_dimension(msp: ezdxf.layouts.Modelspace, base: tuple[float, float], p1: 
 
 
 def add_hatch(msp: ezdxf.layouts.Modelspace, points: list[tuple[float, float]]) -> None:
-    hatch = msp.add_hatch(color=8, dxfattribs={"layer": "HATCH-SECTION"})
+    hatch = msp.add_hatch(color=8, dxfattribs={"layer": "H-SECTION"})
     hatch.paths.add_polyline_path(points, is_closed=True)
 
 
@@ -165,7 +162,7 @@ def add_section_mark(msp: ezdxf.layouts.Modelspace, insert: tuple[float, float],
 
 
 def build_complex_ship_section(path: Path) -> None:
-    doc = base_doc()
+    doc = base_doc({"S-HULL": 1, "S-CENTER": 6, "E-OUTLINE": 140})
     msp = doc.modelspace()
 
     hull = [(0, 0), (24, 18), (78, 27), (145, 26), (202, 18), (230, 0), (205, -18), (118, -27), (32, -18), (0, 0)]
@@ -181,7 +178,7 @@ def build_complex_ship_section(path: Path) -> None:
     for y in (-16, -8, 8, 16):
         msp.add_line((18, y), (212, y), dxfattribs={"layer": "S-STIFFENER"})
     for x in range(35, 210, 35):
-        msp.add_circle((x, 0), 3.5, dxfattribs={"layer": "EQUIP-OUTLINE"})
+        msp.add_circle((x, 0), 3.5, dxfattribs={"layer": "E-OUTLINE"})
 
     add_hatch(msp, [(18, -10), (56, 8), (112, 14), (176, 9), (212, -8), (198, -16), (115, -24), (32, -16)])
     add_hatch(msp, [(90, -5), (140, -5), (140, 5), (90, 5)])
@@ -200,7 +197,7 @@ def build_complex_ship_section(path: Path) -> None:
 
 
 def build_dense_deck_grid(path: Path) -> None:
-    doc = base_doc()
+    doc = base_doc({"S-HULL": 1, "S-BULKHEAD": 5, "E-OUTLINE": 140})
     msp = doc.modelspace()
 
     msp.add_lwpolyline([(0, 0), (360, 0), (360, 160), (0, 160), (0, 0)], dxfattribs={"layer": "S-HULL"})
@@ -214,7 +211,7 @@ def build_dense_deck_grid(path: Path) -> None:
         add_frame_mark(msp, (x, 170), f"D{x:03d}")
     for x in range(30, 340, 40):
         for y in range(25, 145, 40):
-            msp.add_circle((x, y), 4.0, dxfattribs={"layer": "EQUIP-OUTLINE"})
+            msp.add_circle((x, y), 4.0, dxfattribs={"layer": "E-OUTLINE"})
             add_weld_symbol(msp, (x + 7, y + 7), "FW", rotation=45)
     for x in range(18, 330, 60):
         add_hatch(msp, [(x, 18), (x + 42, 18), (x + 42, 48), (x, 48)])
@@ -233,7 +230,7 @@ def build_dense_deck_grid(path: Path) -> None:
 
 
 def build_bulkhead_penetration_plan(path: Path) -> None:
-    doc = base_doc()
+    doc = base_doc({"S-BULKHEAD": 5, "S-CENTER": 6})
     for name, color in {
         "PIPE-PENETRATION": 30,
         "PIPE-CL": 6,
@@ -315,7 +312,7 @@ CASES = [
         builder=build_complex_ship_section,
         parser_expectations={
             "minEntityCount": 70,
-            "requiredLayers": ["TITLE", "S-HULL", "S-FRAME", "S-STIFFENER", "S-CENTER", "DIM-MAIN", "TEXT-NOTE", "HATCH-SECTION", "SYM-WELD", "EQUIP-OUTLINE"],
+            "requiredLayers": ["TITLE", "S-HULL", "S-FRAME", "S-STIFFENER", "S-CENTER", "DIM-MAIN", "TEXT-NOTE", "H-SECTION", "SYM-WELD", "E-OUTLINE"],
             "requiredBlocks": ["TITLE_BLOCK", "FRAME_MARK", "WELD_SYMBOL"],
             "requiredEntityTypes": ["LINE", "LWPOLYLINE", "ARC", "CIRCLE", "HATCH", "INSERT", "ATTRIB", "DIMENSION", "TEXT", "MTEXT"],
             "minTypeCounts": {"LINE": 17, "INSERT": 17, "ATTRIB": 19, "DIMENSION": 3, "HATCH": 2},
@@ -337,7 +334,7 @@ CASES = [
         builder=build_dense_deck_grid,
         parser_expectations={
             "minEntityCount": 150,
-            "requiredLayers": ["TITLE", "S-HULL", "S-FRAME", "S-STIFFENER", "S-BULKHEAD", "DIM-MAIN", "TEXT-NOTE", "HATCH-SECTION", "SYM-WELD", "EQUIP-OUTLINE"],
+            "requiredLayers": ["TITLE", "S-HULL", "S-FRAME", "S-STIFFENER", "S-BULKHEAD", "DIM-MAIN", "TEXT-NOTE", "H-SECTION", "SYM-WELD", "E-OUTLINE"],
             "requiredBlocks": ["TITLE_BLOCK", "FRAME_MARK", "WELD_SYMBOL"],
             "requiredEntityTypes": ["LINE", "LWPOLYLINE", "CIRCLE", "HATCH", "INSERT", "ATTRIB", "DIMENSION", "TEXT", "MTEXT"],
             "minTypeCounts": {"LINE": 48, "CIRCLE": 20, "INSERT": 35, "ATTRIB": 37, "DIMENSION": 4, "HATCH": 6},
@@ -359,7 +356,7 @@ CASES = [
         builder=build_bulkhead_penetration_plan,
         parser_expectations={
             "minEntityCount": 100,
-            "requiredLayers": ["TITLE", "S-BULKHEAD", "S-FRAME", "S-STIFFENER", "S-CENTER", "DIM-MAIN", "TEXT-NOTE", "HATCH-SECTION", "SYM-WELD", "PIPE-PENETRATION", "PIPE-CL", "SYM-SECTION", "REINF-DOUBLER"],
+            "requiredLayers": ["TITLE", "S-BULKHEAD", "S-FRAME", "S-STIFFENER", "S-CENTER", "DIM-MAIN", "TEXT-NOTE", "H-SECTION", "SYM-WELD", "PIPE-PENETRATION", "PIPE-CL", "SYM-SECTION", "REINF-DOUBLER"],
             "requiredBlocks": ["TITLE_BLOCK", "FRAME_MARK", "WELD_SYMBOL", "PENETRATION_TAG", "SECTION_MARK"],
             "requiredEntityTypes": ["LINE", "LWPOLYLINE", "CIRCLE", "HATCH", "INSERT", "ATTRIB", "DIMENSION", "TEXT", "MTEXT"],
             "minTypeCounts": {"LINE": 45, "CIRCLE": 16, "INSERT": 23, "ATTRIB": 25, "DIMENSION": 5, "HATCH": 8},

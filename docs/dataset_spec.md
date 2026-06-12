@@ -281,6 +281,24 @@ Run `tools/validate_vision_dataset.py` before committing labels. The validator c
 
 The current backend can ingest model outputs as `YOLO_SYMBOL` evidence through `POST /api/versions/{versionId}/vision-detect` for manual diagnostic images, `POST /api/versions/{versionId}/vision-detect-rendered` for direct rendered-image detection, and `POST /api/review-tasks` with `autoVision=true` for task-orchestrated detection. `YOLO_TITLE_BLOCK_CAD_MISSING` can consume this evidence when it is already stored. The deterministic multimodal E2E script covers the task-orchestrated rendered-image API and rule chain with mock detections; real model accuracy still requires a separate labeled vision dataset. Do not store private ship drawings, private labels, or model weights in the repository.
 
+## Complex Review Scenario Dataset
+
+`datasets/scenarios/expected.json` references the three self-created parser fixtures and promotes them into full live review regressions. Each scenario uses exact rule-code and issue-count matching; `allowUnexpectedRuleCodes` remains `false`.
+
+Run against an existing backend and CAD Worker:
+
+```powershell
+.\deploy\run-complex-review-e2e.ps1
+```
+
+The scenario layer is separate from the isolated rule golden dataset:
+
+- rule golden cases prove one deterministic rule at a time and maintain positive/negative coverage;
+- complex scenarios detect interaction defects and false positives on denser ship-oriented drawings;
+- external DXF/DWG candidates remain compatibility inputs without compliance labels.
+
+The complex fixture generator creates only layers used by each scenario. Business layers must use the current controlled prefixes; DXF system layers `0` and `Defpoints` are the only permitted empty layers in the clean scenario baseline.
+
 ## OCR Dataset
 
 OCR evidence currently uses rendered PNG/JPG images and stores recognized text as `OCR_TEXT` evidence through `POST /api/versions/{versionId}/ocr-recognize` for manual diagnostic images, `POST /api/versions/{versionId}/ocr-recognize-rendered` for direct rendered-image OCR, and `POST /api/review-tasks` with `autoOcr=true` for task-orchestrated OCR. `OCR_PLACEHOLDER_TEXT` can consume this evidence when it is already stored. The deterministic multimodal E2E script covers the task-orchestrated rendered-image API and rule chain with mock OCR regions; real OCR accuracy still requires a separate OCR regression dataset.

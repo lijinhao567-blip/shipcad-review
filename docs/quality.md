@@ -25,6 +25,15 @@
 - DM8 兼容性基线：2026 年 6 月 7 日在 DM8 Pack8 `03134284404-20250930-295335-20164` 完成 V1/V2、Hibernate `validate`、健康检查和 Golden E2E 11/11；2026 年 6 月 8 日在同一本地隔离实例完成 V3/V4/V5 DIsql 执行、版本记录、新增列、当前后端 `prod` Profile Hibernate `validate`、数据库/队列/本地对象存储健康检查，并连接真实 CAD Worker 再次通过 DM8 Golden E2E 11/11。对象存储改造另已在 H2/local 和 H2/MinIO S3 链路通过 11/11。生产压测、备份恢复与高可用仍是独立验收项。
 - 运行可观测性：`deploy/start-dev.ps1` 应能启动核心开发链路，`/api/health` 和前端“系统状态”应能展示后端、数据库、审查任务队列、对象存储、OpenAPI、CAD Worker 以及可选 Vision/OCR Worker 状态，`deploy/test-health.ps1` 应能检查后端、数据库、审查任务队列、对象存储、OpenAPI、CAD Worker、前端和可选 Vision/OCR Worker。`deploy/run-mvp-acceptance.ps1` 是本地 MVP 主链路总门禁，必须按顺序覆盖 Golden 审查、双版本业务走查、正式 `dxf-viewer` 预览、问题定位高亮、失败任务重试、release preflight 和工件检查，并在 `.run/mvp-acceptance/` 生成 JSON/Markdown 汇总；任一步失败必须返回非零退出码。`deploy/run-demo.ps1`、`deploy/run-demo-walkthrough.ps1` 和 `deploy/run-task-retry-e2e.ps1` 保持为可单独排查的子验收。`deploy/run-redis-queue-e2e.ps1`、`deploy/run-object-storage-e2e.ps1` 和 `deploy/run-compose-e2e.ps1` 分别验证真实 Redis 协议队列、MinIO/S3 对象存储和 Docker Compose 容器栈，不由 MVP 总门禁替代。
 
+## Complex Scenario Regression
+
+- `datasets/scenarios/expected.json` must run through `deploy/run-complex-review-e2e.ps1` against the live backend and CAD Worker.
+- The three self-created ship-oriented fixtures must complete upload, parsing, deterministic review, evidence checks, report generation and authenticated downloads.
+- Scenario matching is strict: unexpected rule codes or issue counts fail the gate.
+- Clean complex fixtures may contain empty DXF system layers `0` and `Defpoints`, but must not contain unused business layers or nonstandard business layer names.
+- `.github/workflows/ci.yml` and `deploy/run-mvp-acceptance.ps1` both execute the complex scenario gate after the isolated rule golden E2E.
+- These checks establish regression confidence for the current MVP rules; they do not establish classification-society compliance.
+
 ## Evidence Regression Checks
 
 - Every generated `ReviewIssue` should include at least one `RULE_RESULT` evidence row.

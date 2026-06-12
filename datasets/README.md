@@ -73,6 +73,25 @@ datasets/
 .\.venv\Scripts\python.exe tools\run_golden_e2e.py --keep-going
 ```
 
+## Complex Review Scenarios
+
+复杂联合审查场景位于：
+
+```text
+datasets/
+  scenarios/
+    expected.json
+    README.md
+```
+
+当前场景清单引用 `datasets/parser/cases/` 中的 3 个自造船舶 DXF，并通过真实上传、解析、规则执行、证据保存、报告生成和文件下载链路验证复杂图纸不会产生非预期误报。运行命令：
+
+```powershell
+.\deploy\run-complex-review-e2e.ps1
+```
+
+规则 golden dataset 用于逐条验证规则正反样例；复杂场景用于验证多图层、重复块和多类实体共同出现时的联合行为；外部 CAD 候选只用于兼容性验证。三者不能混用为船级社规范合规证明。
+
 ## Vision Dataset
 
 视觉数据集工程结构位于 `datasets/vision/`。当前已建立四类首批 taxonomy、YOLO 目录、来源/许可证 manifest 和校验器，但尚未提交可训练图像；不能把目录存在误写成“已完成 YOLO 数据集”。

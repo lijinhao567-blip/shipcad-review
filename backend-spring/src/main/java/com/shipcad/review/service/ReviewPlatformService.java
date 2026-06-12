@@ -91,6 +91,7 @@ public class ReviewPlatformService implements ReviewTaskRunner {
     private final ObjectMapper mapper;
     private final ReviewTaskQueue reviewTaskQueue;
     private final ObjectStorageService objectStorage;
+    private final PreviousVersionReviewContextService previousVersionReviewContextService;
 
     public ReviewPlatformService(
             ProjectRepository projects,
@@ -116,7 +117,8 @@ public class ReviewPlatformService implements ReviewTaskRunner {
             AuditService audit,
             ObjectMapper mapper,
             ReviewTaskQueue reviewTaskQueue,
-            ObjectStorageService objectStorage
+            ObjectStorageService objectStorage,
+            PreviousVersionReviewContextService previousVersionReviewContextService
     ) {
         this.projects = projects;
         this.drawings = drawings;
@@ -142,6 +144,7 @@ public class ReviewPlatformService implements ReviewTaskRunner {
         this.mapper = mapper;
         this.reviewTaskQueue = reviewTaskQueue;
         this.objectStorage = objectStorage;
+        this.previousVersionReviewContextService = previousVersionReviewContextService;
     }
 
     @Transactional
@@ -511,6 +514,9 @@ public class ReviewPlatformService implements ReviewTaskRunner {
                     .filter(evidence -> evidence.issueId == null || evidence.issueId.isBlank())
                     .filter(evidence -> evidence.taskId == null || evidence.taskId.isBlank() || task.id.equals(evidence.taskId))
                     .toList();
+            PreviousVersionReviewContext previousContext = previousVersionReviewContextService
+                    .resolve(version)
+                    .orElse(null);
             List<ReviewRule> enabledRules = rules.findByEnabledTrue();
             List<ReviewIssue> generated;
             try {
@@ -521,7 +527,8 @@ public class ReviewPlatformService implements ReviewTaskRunner {
                         parsedEntities,
                         enabledRules,
                         knowledgeClauses.findAll(),
-                        versionEvidences
+                        versionEvidences,
+                        previousContext
                 );
                 issues.saveAll(generated);
                 evidences.saveAll(generated.stream()
@@ -530,7 +537,8 @@ public class ReviewPlatformService implements ReviewTaskRunner {
                 completeTaskStep(ruleStep, "规则审查完成", Map.of(
                         "ruleCount", enabledRules.size(),
                         "evidenceInputCount", versionEvidences.size(),
-                        "issueCount", generated.size()
+                        "issueCount", generated.size(),
+                        "previousVersionId", previousContext == null ? "" : previousContext.version().id
                 ));
             } catch (Exception exception) {
                 failTaskStep(ruleStep, messageOf(exception));

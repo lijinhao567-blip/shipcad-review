@@ -59,12 +59,26 @@ public class RuleEngine {
             List<KnowledgeClause> clauses,
             List<ReviewEvidence> versionEvidences
     ) {
+        return run(taskId, version, summary, entities, rules, clauses, versionEvidences, null);
+    }
+
+    public List<ReviewIssue> run(
+            String taskId,
+            DrawingVersion version,
+            WorkerSummary summary,
+            List<ParsedEntity> entities,
+            List<ReviewRule> rules,
+            List<KnowledgeClause> clauses,
+            List<ReviewEvidence> versionEvidences,
+            PreviousVersionReviewContext previousVersion
+    ) {
         ReviewContext context = new ReviewContext(
                 taskId,
                 version,
                 summary,
                 entities,
                 versionEvidences == null ? List.of() : versionEvidences,
+                previousVersion,
                 rules.stream().filter(rule -> rule.enabled).collect(Collectors.toMap(rule -> rule.code, rule -> rule)),
                 clauses.stream()
                         .filter(clause -> clause.code != null && !clause.code.isBlank())
@@ -105,6 +119,7 @@ public class RuleEngine {
             WorkerSummary summary,
             List<ParsedEntity> entities,
             List<ReviewEvidence> versionEvidences,
+            PreviousVersionReviewContext previousVersion,
             Map<String, ReviewRule> enabledRules,
             Map<String, KnowledgeClause> knowledgeClauses,
             List<ReviewIssue> issues

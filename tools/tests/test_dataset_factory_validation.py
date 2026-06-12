@@ -10,6 +10,7 @@ from tools.dataset_factory.validation import (
     ScenarioValidationError,
     load_and_validate_scenario,
     load_json,
+    validate_semantics,
 )
 
 
@@ -163,3 +164,64 @@ def test_wraps_invalid_utf8_with_path(tmp_path: Path) -> None:
     message = str(exc_info.value)
     assert str(scenario) in message
     assert "invalid UTF-8" in message
+
+
+def test_rejects_expected_outcome_version_not_defined(
+    tmp_path: Path,
+) -> None:
+    payload = minimal_scenario()
+    payload["expectedOutcomes"][1]["versionNo"] = "V3"
+    scenario = write_scenario(tmp_path, payload)
+
+    with pytest.raises(
+        ScenarioValidationError,
+        match=r"expectedOutcomes",
+    ):
+        load_and_validate_scenario(scenario)
+
+
+def test_validate_semantics_accepts_payload_without_path() -> None:
+    validate_semantics(minimal_scenario())
+
+
+def test_rejects_revision_rule_when_revision_record_exists(
+    tmp_path: Path,
+) -> None:
+    payload = minimal_scenario()
+    payload["versions"][1]["revisionRecords"].append(
+        {"revision": "V2", "description": "Added penetration"}
+    )
+    scenario = write_scenario(tmp_path, payload)
+
+    with pytest.raises(ScenarioValidationError) as exc_info:
+        load_and_validate_scenario(scenario)
+
+    message = str(exc_info.value)
+    assert "derived expectedRuleCodes" in message
+    assert "expectedOutcomes" in message
+
+
+def test_rejects_duplicate_version_numbers(tmp_path: Path) -> None:
+    payload = minimal_scenario()
+    payload["versions"][1]["versionNo"] = "V1"
+    scenario = write_scenario(tmp_path, payload)
+
+    with pytest.raises(
+        ScenarioValidationError,
+        match=r"versions",
+    ):
+        load_and_validate_scenario(scenario)
+
+
+def test_rejects_change_geometry_outside_bulkhead_bounds(
+    tmp_path: Path,
+) -> None:
+    payload = minimal_scenario()
+    payload["versions"][1]["changes"][0]["center"] = [355, 95]
+    scenario = write_scenario(tmp_path, payload)
+
+    with pytest.raises(
+        ScenarioValidationError,
+        match=r"geometry",
+    ):
+        load_and_validate_scenario(scenario)

@@ -1,14 +1,18 @@
 from __future__ import annotations
 
 from pathlib import Path
+import json
 
 import pytest
 from PIL import Image
 
+from tools.vision_dataset.config import load_generation_config
+from tools.vision_dataset.generator import generate_dataset, safe_clean_output
 from tools.vision_dataset.previews import write_box_preview
 from tools.vision_dataset.rendering import render_source_variants
 from tools.vision_dataset.sources import SUPPORTED_TEMPLATES, build_source
 from tools.vision_dataset.types import Bounds
+from tools.vision_dataset.manifest import split_group_ids
 
 
 def test_same_seed_produces_same_source(tmp_path: Path) -> None:
@@ -105,3 +109,48 @@ def test_preview_overlay_draws_visible_box(tmp_path: Path) -> None:
 
     with Image.open(output) as image:
         assert image.getpixel((20, 20)) != (255, 255, 255)
+
+
+def test_split_group_ids_is_deterministic_and_isolated() -> None:
+    groups = [f"source-{index:03d}" for index in range(10)]
+
+    first = split_group_ids(groups, {"train": 7, "val": 2, "test": 1}, seed=17)
+    second = split_group_ids(groups, {"train": 7, "val": 2, "test": 1}, seed=17)
+
+    assert first == second
+    assert list(first.values()).count("train") == 7
+    assert list(first.values()).count("val") == 2
+    assert list(first.values()).count("test") == 1
+    assert set(first) == set(groups)
+
+
+def test_generates_valid_three_source_smoke_dataset(tmp_path: Path) -> None:
+    config = load_generation_config(Path("datasets/vision/generation.json"))
+    config["render"] = {"width": 800, "height": 600, "variantsPerSource": 1}
+    config["tile"] = {
+        "width": 256,
+        "height": 256,
+        "overlap": 0.2,
+        "minimumRetainedFraction": 0.65,
+        "negativeTileRatio": 0.2,
+    }
+    output = tmp_path / "dataset"
+
+    statistics = generate_dataset(
+        config,
+        output,
+        source_limit=3,
+        minimum_observations_per_class=0,
+    )
+
+    manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+    assert statistics["sourceGroups"] == {"train": 1, "val": 1, "test": 1}
+    assert statistics["imagesByChannel"]["full"] == 3
+    assert statistics["imagesByChannel"]["tile"] > 0
+    assert statistics["negativeImages"] > 0
+    assert len(manifest["samples"]) == sum(statistics["imagesByChannel"].values())
+
+
+def test_safe_clean_rejects_paths_outside_run_directory(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="inside the repository .run directory"):
+        safe_clean_output(tmp_path / "unsafe")

@@ -10,6 +10,7 @@ from pathlib import Path
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png"}
 SPLITS = ("train", "val", "test")
+COORDINATE_EPSILON = 1e-9
 
 
 @dataclass
@@ -17,6 +18,9 @@ class ValidationResult:
     images: int
     labels: int
     boxes: int
+    groups: int
+    negative_images: int
+    class_counts: dict[str, int]
     errors: list[str]
     warnings: list[str]
 
@@ -36,7 +40,11 @@ def load_json(path: Path) -> dict:
         raise ValueError(f"cannot read {path}: {exc}") from exc
 
 
-def validate_dataset(root: Path, require_samples: bool = False) -> ValidationResult:
+def validate_dataset(
+    root: Path,
+    require_samples: bool = False,
+    minimum_observations_per_class: int = 0,
+) -> ValidationResult:
     root = root.resolve()
     errors: list[str] = []
     warnings: list[str] = []
@@ -47,7 +55,7 @@ def validate_dataset(root: Path, require_samples: bool = False) -> ValidationRes
         if not required.is_file():
             errors.append(f"missing required file: {required.relative_to(root)}")
     if errors:
-        return ValidationResult(0, 0, 0, errors, warnings)
+        return ValidationResult(0, 0, 0, 0, 0, {}, errors, warnings)
 
     classes_document = load_json(classes_path)
     classes = classes_document.get("classes")
@@ -71,6 +79,7 @@ def validate_dataset(root: Path, require_samples: bool = False) -> ValidationRes
             errors.append(f"data.yaml is missing split path: {expected}")
 
     manifest_document = load_json(manifest_path)
+    manifest_schema_version = manifest_document.get("schemaVersion", 1)
     samples = manifest_document.get("samples")
     if not isinstance(samples, list):
         errors.append("manifest.json must define a samples array")
@@ -110,6 +119,8 @@ def validate_dataset(root: Path, require_samples: bool = False) -> ValidationRes
             errors.append(f"{image}: publicReleaseApproved must be true before repository inclusion")
         if sample.get("annotationStatus") != "reviewed":
             errors.append(f"{image}: annotationStatus must be reviewed")
+        if manifest_schema_version == 2:
+            _validate_generated_sample(image, sample, errors)
         group_id = sample.get("groupId")
         if not isinstance(group_id, str) or not group_id.strip():
             errors.append(f"{image}: groupId is required to prevent split leakage")
@@ -121,6 +132,8 @@ def validate_dataset(root: Path, require_samples: bool = False) -> ValidationRes
     image_count = 0
     label_count = 0
     box_count = 0
+    negative_image_count = 0
+    class_counts: dict[str, int] = {}
     actual_images: set[str] = set()
     for split in SPLITS:
         image_dir = root / "images" / split
@@ -159,6 +172,7 @@ def validate_dataset(root: Path, require_samples: bool = False) -> ValidationRes
                 if not isinstance(expected_hash, str) or expected_hash.lower() != sha256(image_path):
                     errors.append(f"{relative_image}: manifest sha256 does not match image")
 
+            image_box_count = 0
             for line_number, raw_line in enumerate(label_path.read_text(encoding="utf-8").splitlines(), start=1):
                 line = raw_line.strip()
                 if not line:
@@ -180,11 +194,23 @@ def validate_dataset(root: Path, require_samples: bool = False) -> ValidationRes
                     errors.append(f"{label_path.relative_to(root)}:{line_number}: coordinates must be normalized")
                 if width <= 0.0 or height <= 0.0:
                     errors.append(f"{label_path.relative_to(root)}:{line_number}: box dimensions must be positive")
-                if not (width / 2 <= x_center <= 1 - width / 2):
+                if (
+                    x_center < width / 2 - COORDINATE_EPSILON
+                    or x_center > 1 - width / 2 + COORDINATE_EPSILON
+                ):
                     errors.append(f"{label_path.relative_to(root)}:{line_number}: box exceeds image width")
-                if not (height / 2 <= y_center <= 1 - height / 2):
+                if (
+                    y_center < height / 2 - COORDINATE_EPSILON
+                    or y_center > 1 - height / 2 + COORDINATE_EPSILON
+                ):
                     errors.append(f"{label_path.relative_to(root)}:{line_number}: box exceeds image height")
                 box_count += 1
+                image_box_count += 1
+                if class_id in class_ids:
+                    class_name = class_names[class_id]
+                    class_counts[class_name] = class_counts.get(class_name, 0) + 1
+            if image_box_count == 0:
+                negative_image_count += 1
         for label_path in labels:
             if label_path.stem not in image_by_stem:
                 errors.append(f"{label_path.relative_to(root)}: orphan label without matching image")
@@ -200,21 +226,71 @@ def validate_dataset(root: Path, require_samples: bool = False) -> ValidationRes
             warnings.append(message)
     if image_count and box_count == 0:
         errors.append("dataset contains images but no bounding boxes")
+    if minimum_observations_per_class > 0:
+        for class_name in class_names:
+            observed = class_counts.get(class_name, 0)
+            if observed < minimum_observations_per_class:
+                errors.append(
+                    f"{class_name} has {observed} observations; "
+                    f"requires {minimum_observations_per_class}"
+                )
 
-    return ValidationResult(image_count, label_count, box_count, errors, warnings)
+    return ValidationResult(
+        image_count,
+        label_count,
+        box_count,
+        len(group_splits),
+        negative_image_count,
+        class_counts,
+        errors,
+        warnings,
+    )
+
+
+def _validate_generated_sample(
+    image: str,
+    sample: dict,
+    errors: list[str],
+) -> None:
+    required = {
+        "channel": str,
+        "scenarioId": str,
+        "seed": int,
+        "renderVariant": int,
+        "sourceDxfSha256": str,
+        "targetIds": list,
+    }
+    for key, expected_type in required.items():
+        if not isinstance(sample.get(key), expected_type):
+            errors.append(f"{image}: generated sample field {key} is invalid")
+    if sample.get("channel") not in {"full", "tile"}:
+        errors.append(f"{image}: channel must be full or tile")
+    source_hash = sample.get("sourceDxfSha256")
+    if isinstance(source_hash, str) and len(source_hash) != 64:
+        errors.append(f"{image}: sourceDxfSha256 must contain 64 hexadecimal characters")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate ShipCAD YOLO detection data and provenance metadata.")
     parser.add_argument("--root", type=Path, default=Path("datasets/vision"))
     parser.add_argument("--require-samples", action="store_true")
+    parser.add_argument("--minimum-observations-per-class", type=int, default=0)
     args = parser.parse_args()
-    result = validate_dataset(args.root, require_samples=args.require_samples)
+    result = validate_dataset(
+        args.root,
+        require_samples=args.require_samples,
+        minimum_observations_per_class=args.minimum_observations_per_class,
+    )
     for warning in result.warnings:
         print(f"WARNING: {warning}")
     for error in result.errors:
         print(f"ERROR: {error}", file=sys.stderr)
-    print(f"Vision dataset: {result.images} images, {result.labels} label files, {result.boxes} boxes")
+    print(
+        "Vision dataset: "
+        f"{result.images} images, {result.labels} label files, "
+        f"{result.boxes} boxes, {result.groups} groups, "
+        f"{result.negative_images} negative images"
+    )
     return 1 if result.errors else 0
 
 

@@ -58,6 +58,9 @@ def test_accepts_valid_dataset(tmp_path):
     result = validate_dataset(tmp_path, require_samples=True)
     assert result.errors == []
     assert (result.images, result.labels, result.boxes) == (1, 1, 1)
+    assert result.groups == 1
+    assert result.class_counts == {"title_block": 1}
+    assert result.negative_images == 0
 
 
 def test_rejects_box_outside_image(tmp_path):
@@ -100,3 +103,28 @@ def test_rejects_same_drawing_group_across_splits(tmp_path):
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
     result = validate_dataset(tmp_path, require_samples=True)
     assert any("appears in both train and val" in error for error in result.errors)
+
+
+def test_rejects_class_below_configured_minimum(tmp_path):
+    write_dataset(tmp_path)
+
+    result = validate_dataset(
+        tmp_path,
+        require_samples=True,
+        minimum_observations_per_class=2,
+    )
+
+    assert any(
+        "title_block has 1 observations; requires 2" in error
+        for error in result.errors
+    )
+
+
+def test_reports_negative_images(tmp_path):
+    write_dataset(tmp_path, label="")
+
+    result = validate_dataset(tmp_path, require_samples=True)
+
+    assert result.negative_images == 1
+    assert result.boxes == 0
+    assert any("dataset contains images but no bounding boxes" in error for error in result.errors)

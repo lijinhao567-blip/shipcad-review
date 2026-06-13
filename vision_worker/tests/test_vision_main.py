@@ -1,14 +1,38 @@
-import pytest
+from io import BytesIO
 
-from vision_worker.app.main import capabilities, load_model
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from vision_worker.app import main as main_module
+from vision_worker.app.contracts import Detection, ModelMetadata
+from vision_worker.app.main import app, capabilities
 from vision_worker.app.model import (
     PHASE_ONE_CLASSES,
     file_sha256,
+    load_model_bundle,
     validate_model_classes,
 )
 
 
-def test_capabilities_reports_unconfigured_model(monkeypatch):
+client = TestClient(app)
+
+
+def valid_png_bytes() -> bytes:
+    output = BytesIO()
+    Image.new("RGB", (64, 48), "white").save(output, format="PNG")
+    return output.getvalue()
+
+
+def fake_metadata() -> ModelMetadata:
+    return ModelMetadata(
+        model_id="shipcad-yolov8n-phase1",
+        sha256="a" * 64,
+        class_names=PHASE_ONE_CLASSES,
+    )
+
+
+def test_capabilities_reports_unconfigured_model_without_local_path(monkeypatch):
     monkeypatch.delenv("YOLO_MODEL_PATH", raising=False)
 
     result = capabilities()
@@ -16,23 +40,135 @@ def test_capabilities_reports_unconfigured_model(monkeypatch):
     assert result["engine"] == "ultralytics-yolov8"
     assert result["license"] == "AGPL-3.0"
     assert result["modelConfigured"] is False
-    assert result["modelPath"] == ""
+    assert result["classNames"] == list(PHASE_ONE_CLASSES)
+    assert result["inferencePaths"]["full"] == ["title_block", "revision_block"]
+    assert result["inferencePaths"]["tile"] == ["welding_symbol", "section_marker"]
+    assert "modelPath" not in result
 
 
 def test_load_model_requires_configured_path(monkeypatch):
     monkeypatch.delenv("YOLO_MODEL_PATH", raising=False)
-    load_model.cache_clear()
+    load_model_bundle.cache_clear()
 
     with pytest.raises(RuntimeError, match="YOLO_MODEL_PATH is not configured"):
-        load_model()
+        load_model_bundle()
 
 
 def test_load_model_rejects_missing_weight_file(monkeypatch, tmp_path):
     monkeypatch.setenv("YOLO_MODEL_PATH", str(tmp_path / "missing.pt"))
-    load_model.cache_clear()
+    load_model_bundle.cache_clear()
 
     with pytest.raises(RuntimeError, match="does not exist"):
-        load_model()
+        load_model_bundle()
+
+
+def test_detect_returns_model_and_inference_metadata(monkeypatch):
+    monkeypatch.setattr(
+        main_module,
+        "load_model_bundle",
+        lambda: (object(), fake_metadata()),
+    )
+    monkeypatch.setattr(
+        main_module,
+        "run_dual_path_inference",
+        lambda image, model, config, confidence: [
+            Detection(
+                class_id=2,
+                class_name="title_block",
+                confidence=0.9,
+                xyxy=(5.0, 6.0, 40.0, 30.0),
+                inference_path="full",
+                tile=None,
+            )
+        ],
+    )
+
+    response = client.post(
+        "/detect?confidence=0.25",
+        files={"file": ("drawing.png", valid_png_bytes(), "image/png")},
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["model"]["modelId"] == "shipcad-yolov8n-phase1"
+    assert payload["detections"][0]["inferencePath"] == "full"
+    assert payload["inference"] == {
+        "tileWidth": 1024,
+        "tileHeight": 1024,
+        "tileOverlap": 0.2,
+        "nmsIou": 0.5,
+    }
+
+
+def test_detect_rejects_decompression_bomb_sized_image(monkeypatch):
+    monkeypatch.setattr(
+        main_module,
+        "decode_image",
+        lambda _: Image.new("RGB", (5000, 5000)),
+    )
+
+    response = client.post(
+        "/detect",
+        files={"file": ("drawing.png", b"valid-placeholder", "image/png")},
+    )
+
+    assert response.status_code == 400
+    assert "pixel limit" in response.json()["detail"]
+
+
+def test_detect_reports_tile_failure_as_422(monkeypatch):
+    monkeypatch.setattr(
+        main_module,
+        "load_model_bundle",
+        lambda: (object(), fake_metadata()),
+    )
+
+    def raising_tile_failure(*args, **kwargs):
+        raise RuntimeError("tile inference failed")
+
+    monkeypatch.setattr(
+        main_module,
+        "run_dual_path_inference",
+        raising_tile_failure,
+    )
+
+    response = client.post(
+        "/detect",
+        files={"file": ("drawing.png", valid_png_bytes(), "image/png")},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "YOLOv8 detection failed: tile inference failed"
+
+
+def test_detect_does_not_expose_model_path_on_load_failure(monkeypatch):
+    def raising_model_failure():
+        raise RuntimeError(r"YOLO model file does not exist: D:\private\models\phase-one.pt")
+
+    monkeypatch.setattr(
+        main_module,
+        "load_model_bundle",
+        raising_model_failure,
+    )
+
+    response = client.post(
+        "/detect",
+        files={"file": ("drawing.png", valid_png_bytes(), "image/png")},
+    )
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "YOLO model is unavailable or invalid."
+    assert "D:\\" not in response.text
+
+
+def test_detect_rejects_non_image_mime_type():
+    response = client.post(
+        "/detect",
+        files={"file": ("drawing.png", valid_png_bytes(), "text/plain")},
+    )
+
+    assert response.status_code == 400
+    assert "content type" in response.json()["detail"]
 
 
 def test_accepts_exact_phase_one_taxonomy():

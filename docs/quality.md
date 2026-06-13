@@ -121,3 +121,13 @@
 - The current public set measures `title_block` only. `welding_symbol`, `section_marker` and `revision_block` must remain visible as `not_measured`, not silently omitted or assigned zero-valued accuracy.
 - The current 24 drawings come from one public engineering repository. This establishes an independent compatibility and title-block generalization check, but not ship-domain, shipyard, classification-society or general CAD accuracy.
 - A one-epoch smoke checkpoint validates the training and evaluation pipeline only. Its metrics must not be published as a deliverable model claim.
+
+## YOLOv8 Phase 1 Baseline Gate
+
+- `docs/baselines/yolov8-phase1.md` records the standard `shipcad-yolov8n-phase1` checkpoint, dataset hashes, environment, per-class metrics, latency, domain gap and generated artifact links.
+- The standard checkpoint SHA-256 is `c75db9d387286f23cc17f8e3d9c8ec5f5dba5cf5114e57bd8d981ad6e8ac4bba`.
+- Synthetic validation, synthetic test and public test metrics must remain separate. Do not average public and synthetic scores into one headline metric.
+- Public-test `title_block` performance is currently zero: Precision `0.0000`, Recall `0.0000`, mAP50 `0.0000`, mAP50-95 `0.0000`, with 1 false positive and 24 false negatives. This is a required baseline finding and must not be hidden by fallback logic.
+- Public-test `welding_symbol`, `section_marker` and `revision_block` remain `not_measured` until reviewed labels exist for those classes.
+- The baseline proves the YOLO training/evaluation/Worker integration path. It does not prove real shipyard drawing accuracy, ship-domain coverage, or classification-society compliance.
+- Any future model update must rerun `tools/evaluate_vision_baseline.py` against the same frozen public test set and update the baseline document before changing model claims.

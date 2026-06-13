@@ -23,6 +23,7 @@ This project is licensed under GNU AGPL-3.0. Third-party dependencies keep their
 | [jsonschema 4.26.0](https://pypi.org/project/jsonschema/4.26.0/) | JSON Schema Draft 2020-12 validation for dataset-factory scenario inputs | MIT |
 | FastAPI | Python API framework | MIT |
 | Uvicorn | ASGI server | BSD-3-Clause |
+| PyYAML 6.0.3 | Runtime dataset configuration generation for YOLO training | MIT |
 | PyTorch 2.11.0 | Vision model training and inference runtime | BSD-3-Clause; local NVIDIA setup uses the official CUDA 12.8 wheel index |
 | TorchVision 0.26.0 | PyTorch vision operators used by Ultralytics | BSD-3-Clause; version paired with PyTorch 2.11.0 |
 | dxf-viewer | Main DXF WebGL preview viewer | MPL-2.0 |
@@ -78,6 +79,7 @@ The following asset is required only for local training and remains under the ig
 | Asset | Official source | Retrieved | SHA-256 | Purpose |
 |---|---|---|---|---|
 | `yolov8n.pt` | [Ultralytics assets v8.4.0](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8n.pt) | 2026-06-13 | `f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36` | Phase 1 transfer-learning initialization; not a ShipCAD-trained model |
+| `yolo26n.pt` | [Ultralytics assets v8.4.0](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt) | 2026-06-14 | `9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef` | Temporary Ultralytics AMP compatibility check; contained inside the ignored per-run directory and not redistributed |
 
 ## Repository Policy
 

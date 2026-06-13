@@ -16,8 +16,12 @@ def test_render_valid_sample_to_png(tmp_path: Path) -> None:
     assert metadata["height"] == 600
     assert metadata["modelBounds"]["minX"] < metadata["modelBounds"]["maxX"]
     assert metadata["modelBounds"]["minY"] < metadata["modelBounds"]["maxY"]
+    assert 0 <= metadata["rasterBounds"]["minX"] < metadata["rasterBounds"]["maxX"] <= 800
+    assert 0 <= metadata["rasterBounds"]["minY"] < metadata["rasterBounds"]["maxY"] <= 600
     assert output.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
     assert output.stat().st_size > 1000
+    with Image.open(output) as image:
+        assert image.size == (800, 600)
 
 
 def test_render_aci7_entities_on_white_background(tmp_path: Path) -> None:

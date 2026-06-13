@@ -21,17 +21,27 @@ def cad_to_raster_box(
     model: Bounds,
     image_width: int,
     image_height: int,
+    raster_bounds: Bounds | None = None,
 ) -> Bounds:
     _validate_bounds(cad)
     _validate_bounds(model)
     _validate_image_size(image_width, image_height)
-    scale_x = image_width / (model.max_x - model.min_x)
-    scale_y = image_height / (model.max_y - model.min_y)
+    viewport = raster_bounds or Bounds(0, 0, image_width, image_height)
+    _validate_bounds(viewport)
+    if (
+        viewport.min_x < 0
+        or viewport.min_y < 0
+        or viewport.max_x > image_width
+        or viewport.max_y > image_height
+    ):
+        raise ValueError("raster bounds must stay inside image dimensions")
+    scale_x = (viewport.max_x - viewport.min_x) / (model.max_x - model.min_x)
+    scale_y = (viewport.max_y - viewport.min_y) / (model.max_y - model.min_y)
     return Bounds(
-        (cad.min_x - model.min_x) * scale_x,
-        (model.max_y - cad.max_y) * scale_y,
-        (cad.max_x - model.min_x) * scale_x,
-        (model.max_y - cad.min_y) * scale_y,
+        viewport.min_x + (cad.min_x - model.min_x) * scale_x,
+        viewport.min_y + (model.max_y - cad.max_y) * scale_y,
+        viewport.min_x + (cad.max_x - model.min_x) * scale_x,
+        viewport.min_y + (model.max_y - cad.min_y) * scale_y,
     )
 
 

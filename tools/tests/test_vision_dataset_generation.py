@@ -3,8 +3,12 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
+from tools.vision_dataset.previews import write_box_preview
+from tools.vision_dataset.rendering import render_source_variants
 from tools.vision_dataset.sources import SUPPORTED_TEMPLATES, build_source
+from tools.vision_dataset.types import Bounds
 
 
 def test_same_seed_produces_same_source(tmp_path: Path) -> None:
@@ -53,3 +57,51 @@ def test_every_template_has_balanced_owned_targets(
 def test_rejects_unknown_template(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="unsupported vision source template"):
         build_source("unknown", 17, "src-001", tmp_path / "unknown.dxf")
+
+
+def test_render_variants_are_reproducible_and_materially_different(
+    tmp_path: Path,
+) -> None:
+    source = build_source(
+        "ship_section",
+        17,
+        "src-001",
+        tmp_path / "source.dxf",
+    )
+    first_metadata, first_paths = render_source_variants(
+        Path(source.dxf_path),
+        tmp_path / "first",
+        width=800,
+        height=600,
+        count=4,
+        seed=17,
+    )
+    second_metadata, second_paths = render_source_variants(
+        Path(source.dxf_path),
+        tmp_path / "second",
+        width=800,
+        height=600,
+        count=4,
+        seed=17,
+    )
+
+    assert first_metadata == second_metadata
+    assert [path.read_bytes() for path in first_paths] == [
+        path.read_bytes() for path in second_paths
+    ]
+    assert len({path.read_bytes() for path in first_paths}) == 4
+
+
+def test_preview_overlay_draws_visible_box(tmp_path: Path) -> None:
+    source = tmp_path / "source.png"
+    output = tmp_path / "preview.png"
+    Image.new("RGB", (200, 100), "white").save(source)
+
+    write_box_preview(
+        source,
+        output,
+        [("title_block", Bounds(20, 20, 180, 80))],
+    )
+
+    with Image.open(output) as image:
+        assert image.getpixel((20, 20)) != (255, 255, 255)

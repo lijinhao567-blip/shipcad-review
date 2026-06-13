@@ -58,21 +58,38 @@ def save_deterministic(doc: ezdxf.EzDxf, path: Path) -> None:
 
 
 def normalize_class_section(content: str) -> str:
-    marker = "0\nSECTION\n2\nCLASSES\n"
-    section_start = content.find(marker)
-    if section_start < 0:
+    lines = content.splitlines(keepends=True)
+    body_start = _find_group_sequence(lines, ("0", "SECTION", "2", "CLASSES"))
+    if body_start < 0:
         return content
-    body_start = section_start + len(marker)
-    section_end = content.find("\n0\nENDSEC", body_start)
+    body_start += 4
+    section_end = _find_group_sequence(lines, ("0", "ENDSEC"), body_start)
     if section_end < 0:
         return content
 
-    body = content[body_start:section_end]
+    body = "".join(lines[body_start:section_end])
     prefix, records = _split_class_records(body)
     if len(records) < 2:
         return content
     ordered = sorted(records, key=_class_record_name)
-    return content[:body_start] + prefix + "".join(ordered) + content[section_end:]
+    return (
+        "".join(lines[:body_start])
+        + prefix
+        + "".join(ordered)
+        + "".join(lines[section_end:])
+    )
+
+
+def _find_group_sequence(
+    lines: list[str],
+    values: tuple[str, ...],
+    start: int = 0,
+) -> int:
+    limit = len(lines) - len(values) + 1
+    for index in range(start, limit):
+        if tuple(line.strip() for line in lines[index : index + len(values)]) == values:
+            return index
+    return -1
 
 
 def _split_class_records(body: str) -> tuple[str, list[str]]:

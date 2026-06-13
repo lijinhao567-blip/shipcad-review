@@ -39,3 +39,35 @@ def write_box_preview(
         )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     image.save(output_path, format="PNG")
+
+
+def write_yolo_label_preview(
+    image_path: Path,
+    label_path: Path,
+    output_path: Path,
+    class_names: list[str],
+) -> None:
+    with Image.open(image_path) as opened:
+        width, height = opened.size
+    boxes: list[tuple[str, Bounds]] = []
+    for raw_line in label_path.read_text(encoding="utf-8").splitlines():
+        if not raw_line.strip():
+            continue
+        class_id_text, x_text, y_text, width_text, height_text = raw_line.split()
+        class_id = int(class_id_text)
+        x_center = float(x_text) * width
+        y_center = float(y_text) * height
+        box_width = float(width_text) * width
+        box_height = float(height_text) * height
+        boxes.append(
+            (
+                class_names[class_id],
+                Bounds(
+                    x_center - box_width / 2,
+                    y_center - box_height / 2,
+                    x_center + box_width / 2,
+                    y_center + box_height / 2,
+                ),
+            )
+        )
+    write_box_preview(image_path, output_path, boxes)

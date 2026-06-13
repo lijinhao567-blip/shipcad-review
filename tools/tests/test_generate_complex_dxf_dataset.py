@@ -43,6 +43,35 @@ def test_normalize_class_section_orders_classes_by_name() -> None:
     assert normalized.index("ACDBPLACEHOLDER") < normalized.index("LAYOUT")
 
 
+def test_normalize_class_section_orders_padded_dxf_group_codes() -> None:
+    content = "\n".join(
+        [
+            "  0",
+            "SECTION",
+            "  2",
+            "CLASSES",
+            "  0",
+            "CLASS",
+            "  1",
+            "LAYOUT",
+            "  2",
+            "AcDbLayout",
+            "  0",
+            "CLASS",
+            "  1",
+            "ACDBPLACEHOLDER",
+            "  2",
+            "AcDbPlaceHolder",
+            "  0",
+            "ENDSEC",
+        ]
+    )
+
+    normalized = normalize_class_section(content)
+
+    assert normalized.index("ACDBPLACEHOLDER") < normalized.index("LAYOUT")
+
+
 def test_complex_scenarios_have_no_unused_or_nonstandard_business_layers(tmp_path) -> None:
     allowed_prefixes = (
         "S-",

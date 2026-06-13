@@ -16,7 +16,7 @@ from tools.validate_vision_dataset import validate_dataset
 
 from .coordinates import cad_to_raster_box, clip_box, to_yolo_box
 from .manifest import GENERATOR_VERSION, sha256, split_group_ids, write_json
-from .previews import write_box_preview
+from .previews import write_box_preview, write_yolo_label_preview
 from .rendering import render_source_variants
 from .sources import SUPPORTED_TEMPLATES, build_source
 from .tiles import targets_for_tile, tile_windows
@@ -250,13 +250,32 @@ def _generate_source_observations(
         )
         samples.extend(tile_samples)
 
-    wrote_preview = preview_index < 20
+    wrote_preview = preview_index < 10
     if wrote_preview:
         write_box_preview(
             final_variant_paths[0],
-            output_root / "previews" / f"{source.group_id}.png",
+            output_root / "previews" / f"{source.group_id}-full-v00.png",
             [(item.target.class_name, item.bounds) for item in raster_targets],
         )
+        tile_preview = next(
+            (
+                sample
+                for sample in samples
+                if sample["channel"] == "tile" and sample["targetIds"]
+            ),
+            None,
+        )
+        if tile_preview is not None:
+            tile_image = output_root / tile_preview["image"]
+            tile_label = output_root / tile_preview["label"]
+            write_yolo_label_preview(
+                tile_image,
+                tile_label,
+                output_root
+                / "previews"
+                / f"{Path(tile_preview['image']).stem}-preview.png",
+                list(config["classNames"]),
+            )
     shutil.rmtree(work_dir)
     return samples, observation_counts, area_fractions, wrote_preview
 

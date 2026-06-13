@@ -144,11 +144,15 @@ def test_generates_valid_three_source_smoke_dataset(tmp_path: Path) -> None:
     )
 
     manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+    previews = sorted((output / "previews").glob("*.png"))
     assert statistics["sourceGroups"] == {"train": 1, "val": 1, "test": 1}
     assert statistics["imagesByChannel"]["full"] == 3
     assert statistics["imagesByChannel"]["tile"] > 0
     assert statistics["negativeImages"] > 0
     assert len(manifest["samples"]) == sum(statistics["imagesByChannel"].values())
+    assert any("-full-" in path.name for path in previews)
+    assert any("-tile-" in path.name for path in previews)
+    assert len(previews) <= 20
 
 
 def test_safe_clean_rejects_paths_outside_run_directory(tmp_path: Path) -> None:

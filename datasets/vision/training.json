@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "baselineId": "shipcad-yolov8n-phase1",
+  "seed": 20260613,
+  "baseModel": ".tools/downloads/yolov8/yolov8n.pt",
+  "imageSize": 640,
+  "batchSize": 8,
+  "fallbackBatchSize": 4,
+  "epochs": 100,
+  "patience": 20,
+  "workers": 4,
+  "device": 0,
+  "augmentation": {
+    "degrees": 3.0,
+    "translate": 0.08,
+    "scale": 0.15,
+    "fliplr": 0.0,
+    "flipud": 0.0,
+    "hsvH": 0.0,
+    "hsvS": 0.0,
+    "hsvV": 0.15
+  }
+}

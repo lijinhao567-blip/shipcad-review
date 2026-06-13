@@ -6,6 +6,7 @@ from PIL import Image
 
 from vision_worker.app import main as main_module
 from vision_worker.app.contracts import Detection, ModelMetadata
+from vision_worker.app.inference import InferenceError
 from vision_worker.app.main import app, capabilities
 from vision_worker.app.model import (
     PHASE_ONE_CLASSES,
@@ -124,7 +125,7 @@ def test_detect_reports_tile_failure_as_422(monkeypatch):
     )
 
     def raising_tile_failure(*args, **kwargs):
-        raise RuntimeError("tile inference failed")
+        raise InferenceError("tile inference failed")
 
     monkeypatch.setattr(
         main_module,
@@ -139,6 +140,32 @@ def test_detect_reports_tile_failure_as_422(monkeypatch):
 
     assert response.status_code == 422
     assert response.json()["detail"] == "YOLOv8 detection failed: tile inference failed"
+
+
+def test_detect_does_not_expose_internal_inference_error(monkeypatch):
+    monkeypatch.setattr(
+        main_module,
+        "load_model_bundle",
+        lambda: (object(), fake_metadata()),
+    )
+
+    def raising_internal_failure(*args, **kwargs):
+        raise RuntimeError(r"CUDA cache failure at D:\private\models\phase-one.pt")
+
+    monkeypatch.setattr(
+        main_module,
+        "run_dual_path_inference",
+        raising_internal_failure,
+    )
+
+    response = client.post(
+        "/detect",
+        files={"file": ("drawing.png", valid_png_bytes(), "image/png")},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "YOLOv8 detection failed."
+    assert "D:\\" not in response.text
 
 
 def test_detect_does_not_expose_model_path_on_load_failure(monkeypatch):

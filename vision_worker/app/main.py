@@ -9,7 +9,7 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from PIL import Image, UnidentifiedImageError
 
 from .config import InferenceConfig
-from .inference import run_dual_path_inference
+from .inference import InferenceError, run_dual_path_inference
 from .model import PHASE_ONE_CLASSES, load_model_bundle
 
 
@@ -145,10 +145,16 @@ async def detect(
             config,
             confidence,
         )
-    except Exception as exc:
+    except InferenceError as exc:
         raise HTTPException(
             status_code=422,
             detail=f"YOLOv8 detection failed: {exc}",
+        ) from exc
+    except Exception as exc:
+        logger.warning("Unexpected YOLO inference failure: %s", exc)
+        raise HTTPException(
+            status_code=422,
+            detail="YOLOv8 detection failed.",
         ) from exc
 
     return {

@@ -10,6 +10,10 @@ from .geometry import class_aware_nms, clip_box, map_tile_box, tile_windows
 from .model import PHASE_ONE_CLASSES
 
 
+class InferenceError(RuntimeError):
+    pass
+
+
 def _predict(
     image: Image.Image,
     model,
@@ -61,14 +65,17 @@ def run_dual_path_inference(
     confidence: float,
 ) -> list[Detection]:
     width, height = image.size
-    candidates = _predict(
-        image,
-        model,
-        confidence,
-        "full",
-        config.large_class_ids,
-        (width, height),
-    )
+    try:
+        candidates = _predict(
+            image,
+            model,
+            confidence,
+            "full",
+            config.large_class_ids,
+            (width, height),
+        )
+    except Exception as exc:
+        raise InferenceError("full inference failed") from exc
     windows = tile_windows(
         width,
         height,
@@ -98,5 +105,5 @@ def run_dual_path_inference(
                 )
             )
         except Exception as exc:
-            raise RuntimeError(f"tile inference failed at index {index}") from exc
+            raise InferenceError(f"tile inference failed at index {index}") from exc
     return class_aware_nms(candidates, config.nms_iou)

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import math
 import shutil
@@ -234,26 +235,32 @@ def evaluate_domain(
         exist_ok=True,
         verbose=False,
     )
-    validate_checkpoint_classes(metrics_object.names)
-    metrics = extract_ultralytics_metrics(metrics_object)
-    metrics["domain"] = domain_name
-    metrics["split"] = split
-    metrics["galleryConfidenceThreshold"] = confidence
-    metrics["datasetManifestSha256"] = file_sha256(dataset_root / "manifest.json")
-    _write_json(domain_directory / "metrics.json", metrics)
-
-    source_confusion = Path(metrics_object.save_dir) / "confusion_matrix.png"
-    if not source_confusion.is_file():
-        raise RuntimeError(f"Ultralytics did not generate {source_confusion}")
-    shutil.copy2(source_confusion, domain_directory / "confusion_matrix.png")
-
-    curves = extract_ultralytics_pr_curves(metrics_object)
-    for class_name, curve in curves.items():
-        render_precision_recall_curve(
-            domain_directory / "pr_curves" / f"{class_name}.png",
-            class_name,
-            curve,
+    try:
+        validate_checkpoint_classes(metrics_object.names)
+        metrics = extract_ultralytics_metrics(metrics_object)
+        metrics["domain"] = domain_name
+        metrics["split"] = split
+        metrics["galleryConfidenceThreshold"] = confidence
+        metrics["datasetManifestSha256"] = file_sha256(
+            dataset_root / "manifest.json"
         )
+        _write_json(domain_directory / "metrics.json", metrics)
+
+        source_confusion = Path(metrics_object.save_dir) / "confusion_matrix.png"
+        if not source_confusion.is_file():
+            raise RuntimeError(f"Ultralytics did not generate {source_confusion}")
+        shutil.copy2(source_confusion, domain_directory / "confusion_matrix.png")
+
+        curves = extract_ultralytics_pr_curves(metrics_object)
+        for class_name, curve in curves.items():
+            render_precision_recall_curve(
+                domain_directory / "pr_curves" / f"{class_name}.png",
+                class_name,
+                curve,
+            )
+    finally:
+        del metrics_object
+        release_model_runtime(model, "validator", "metrics")
 
     samples = collect_prediction_samples(
         model,
@@ -261,6 +268,7 @@ def evaluate_domain(
         split,
         confidence=confidence,
     )
+    release_model_runtime(model, "predictor")
     gallery_counts = render_failure_galleries(
         samples,
         domain_directory,
@@ -283,6 +291,7 @@ def evaluate_domain(
         [sample["imagePath"] for sample in samples],
         confidence=confidence,
     )
+    release_model_runtime(model, "predictor")
     _write_json(domain_directory / "latency.json", latency)
     (domain_directory / "summary.md").write_text(
         domain_summary_markdown(
@@ -319,7 +328,7 @@ def collect_prediction_samples(
     if not image_paths:
         raise RuntimeError(f"no images found for {split}: {image_directory}")
     results = model.predict(
-        source=[path.as_posix() for path in image_paths],
+        source=image_directory.as_posix(),
         conf=confidence,
         imgsz=640,
         device=0,
@@ -328,7 +337,19 @@ def collect_prediction_samples(
         verbose=False,
     )
     samples: list[dict] = []
-    for image_path, result in zip(image_paths, results, strict=True):
+    expected_paths = {path.resolve() for path in image_paths}
+    seen_paths: set[Path] = set()
+    for result in results:
+        image_path = Path(result.path).resolve()
+        if image_path not in expected_paths:
+            raise RuntimeError(
+                f"prediction returned an unexpected image: {image_path}"
+            )
+        if image_path in seen_paths:
+            raise RuntimeError(
+                f"prediction returned a duplicate image: {image_path}"
+            )
+        seen_paths.add(image_path)
         height, width = result.orig_shape
         label_path = dataset_root / "labels" / split / f"{image_path.stem}.txt"
         predictions: list[dict] = []
@@ -356,7 +377,27 @@ def collect_prediction_samples(
                 "predictions": predictions,
             }
         )
-    return samples
+    missing_paths = expected_paths - seen_paths
+    if missing_paths:
+        first_missing = min(missing_paths)
+        raise RuntimeError(
+            "prediction did not return every image; "
+            f"first missing image: {first_missing}"
+        )
+    return sorted(samples, key=lambda sample: sample["imagePath"].name)
+
+
+def release_model_runtime(model, *attributes: str) -> None:
+    for attribute in attributes:
+        if hasattr(model, attribute):
+            setattr(model, attribute, None)
+    gc.collect()
+    try:
+        import torch
+    except ImportError:
+        return
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
 
 
 def measure_dual_path_latency(

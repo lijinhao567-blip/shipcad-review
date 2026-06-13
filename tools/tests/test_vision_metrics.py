@@ -15,9 +15,11 @@ from tools.vision_training.metrics import (
     validate_checkpoint_classes,
 )
 from tools.evaluate_vision_baseline import (
+    collect_prediction_samples,
     confidence_distribution,
     domain_summary_markdown,
     load_yolo_ground_truth,
+    release_model_runtime,
     render_precision_recall_curve,
 )
 
@@ -217,6 +219,64 @@ def test_confidence_distribution_has_fixed_bins():
 
     assert result["edges"] == [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
     assert result["counts"] == [2, 1, 0, 0, 2]
+
+
+def test_releases_selected_ultralytics_runtime_references():
+    model = SimpleNamespace(
+        validator=object(),
+        predictor=object(),
+        metrics=object(),
+    )
+
+    release_model_runtime(model, "validator", "predictor")
+
+    assert model.validator is None
+    assert model.predictor is None
+    assert model.metrics is not None
+
+    release_model_runtime(model, "metrics")
+
+    assert model.metrics is None
+
+
+def test_collects_predictions_from_streamed_directory(tmp_path):
+    dataset_root = tmp_path / "dataset"
+    image_directory = dataset_root / "images" / "test"
+    label_directory = dataset_root / "labels" / "test"
+    image_directory.mkdir(parents=True)
+    label_directory.mkdir(parents=True)
+    image_path = image_directory / "drawing.png"
+    Image.new("RGB", (100, 80), "white").save(image_path)
+    (label_directory / "drawing.txt").write_text(
+        "2 0.5 0.5 0.4 0.2\n",
+        encoding="utf-8",
+    )
+
+    class StreamingModel:
+        def predict(self, **kwargs):
+            self.arguments = kwargs
+            return iter(
+                [
+                    SimpleNamespace(
+                        path=str(image_path),
+                        orig_shape=(80, 100),
+                        boxes=None,
+                    )
+                ]
+            )
+
+    model = StreamingModel()
+    samples = collect_prediction_samples(
+        model,
+        dataset_root,
+        "test",
+        confidence=0.25,
+    )
+
+    assert model.arguments["source"] == image_directory.as_posix()
+    assert model.arguments["stream"] is True
+    assert len(samples) == 1
+    assert samples[0]["imagePath"] == image_path.resolve()
 
 
 def test_domain_summary_keeps_missing_classes_and_curve_links():

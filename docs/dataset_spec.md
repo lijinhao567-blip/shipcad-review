@@ -340,6 +340,44 @@ Run `tools/validate_vision_dataset.py` before training or publishing data:
 
 The validator checks class ID stability, split directories, image/label pairing, normalized boxes, manifest provenance, explicit license, public-release approval, image and source DXF hashes, class counts, negative counts and source-group isolation. Full-image observations carry title/revision regions; tile observations carry small welding/section symbols. Empty tile label files are intentional negatives.
 
+### Frozen Public Vision Test
+
+`datasets/vision/public_test_manifest.json` freezes an independent public engineering-drawing test set without vendoring third-party CAD files. Version `0.1.0` contains 24 reviewed Oxcart DXF drawings pinned to commit `8b985484d738cbd412e027a4a9271681ee155cae`. Each manifest entry records the immutable download URL, source page, source path, SHA-256, file size, GPL-3.0-only license, annotation method and generated runtime paths.
+
+The source DXF files use an explicit `ISO_TITLEBLOCK` block. `tools/build_public_vision_test.py` downloads each pinned file into the ignored `.run/public-vision-test/` directory, verifies its SHA-256, renders it through the CAD Worker renderer, maps the reviewed CAD block extent into raster coordinates and writes one YOLO `title_block` label. The checked-in manifest uses `redistribution: manifest-only`; source DXF files, rendered images and generated labels are not committed.
+
+Build and validate the frozen set with:
+
+```powershell
+.\.venv\Scripts\python.exe tools\validate_public_vision_test.py
+.\.venv\Scripts\python.exe tools\build_public_vision_test.py
+.\.venv\Scripts\python.exe tools\validate_public_vision_test.py --require-files
+.\.venv\Scripts\python.exe tools\validate_vision_dataset.py `
+  --root .run\public-vision-test `
+  --require-samples
+```
+
+The validator enforces a final size of 20-30 samples, immutable revisions, unique hashes, reviewed annotations, explicit licenses, repository-safe paths and no source-group overlap with the synthetic dataset. The current frozen result is 24 images, 24 labels, 24 title-block boxes and 24 independent source groups.
+
+This public test is independent of the synthetic generator, but it is not yet a ship-domain benchmark:
+
+- all 24 drawings come from one open engineering repository;
+- only `title_block` has reviewed ground truth;
+- `welding_symbol`, `section_marker` and `revision_block` must be reported as `not_measured`;
+- no result from this set may be described as shipyard, classification-society or general CAD accuracy.
+
+Run domain-separated evaluation with:
+
+```powershell
+.\.venv\Scripts\python.exe tools\evaluate_vision_baseline.py `
+  --model .run\vision-training\<run>\shipcad-yolov8n-phase1\weights\best.pt `
+  --synthetic .run\vision-dataset `
+  --public .run\public-vision-test `
+  --output .run\vision-evaluation
+```
+
+The evaluator writes separate synthetic validation, synthetic test and public test metrics. It preserves absent classes as `not_measured`, creates per-class precision-recall plots, confusion matrices, fixed-threshold failure galleries and dual-path latency reports. Passing synthetic metrics must never be merged with the public test into one headline score.
+
 The current backend can ingest model outputs as `YOLO_SYMBOL` evidence through `POST /api/versions/{versionId}/vision-detect` for manual diagnostic images, `POST /api/versions/{versionId}/vision-detect-rendered` for direct rendered-image detection, and `POST /api/review-tasks` with `autoVision=true` for task-orchestrated detection. `YOLO_TITLE_BLOCK_CAD_MISSING` can consume this evidence when it is already stored. The deterministic multimodal E2E script covers the task-orchestrated rendered-image API and rule chain with mock detections; real model accuracy still requires a separate labeled vision dataset. Do not store private ship drawings, private labels, or model weights in the repository.
 
 ## Complex Review Scenario Dataset

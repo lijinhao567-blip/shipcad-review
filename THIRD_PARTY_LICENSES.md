@@ -71,6 +71,7 @@ The following CAD files are referenced by immutable URLs in `datasets/external/m
 | Baby AUV `mech/baby.dxf` | Dense real-world CAD parser and preview compatibility candidate | CC-BY-SA-4.0; attribution and share-alike obligations apply if redistributed |
 | rc_boat_hull `dxf/03__tunnel_hull.dxf` | Small real-world hull profile compatibility candidate | MIT; retain copyright and permission notice if redistributed |
 | LibreDWG `test/test-data/*.dwg` | Official DWG decode/conversion regression candidates | GPL-3.0-or-later; remote-cache-only, do not vendor without explicit release review |
+| Oxcart engineering drawings | Frozen independent `title_block` vision test referenced by `datasets/vision/public_test_manifest.json` | GPL-3.0-only; pinned to commit `8b985484d738cbd412e027a4a9271681ee155cae`; manifest-only, generated files remain under ignored `.run/` storage |
 
 ## Locally Downloaded AI Assets
 

@@ -111,3 +111,13 @@
 - 问题状态可以流转到整改中、待复核和关闭，并保留可审计的整改时间线。
 - 可导出包含 evidence chain 和 AI 辅助解释的审查报告。
 - OpenAPI 文档可访问。
+
+## Public Vision Test Gate
+
+- `datasets/vision/public_test_manifest.json` must remain frozen, contain 20-30 reviewed samples, use immutable source revisions, record SHA-256 and explicit licenses, and remain source-group independent from the synthetic dataset.
+- `tools/build_public_vision_test.py` must rebuild the ignored runtime set from the manifest, verify source hashes, render every DXF, and produce one reviewed `title_block` label per current Oxcart sample.
+- `tools/validate_public_vision_test.py --require-files` and `tools/validate_vision_dataset.py --root .run/public-vision-test --require-samples` must both pass before formal evaluation.
+- Evaluation must report synthetic validation, synthetic test and public test as separate domains. It must never average them into one headline score.
+- The current public set measures `title_block` only. `welding_symbol`, `section_marker` and `revision_block` must remain visible as `not_measured`, not silently omitted or assigned zero-valued accuracy.
+- The current 24 drawings come from one public engineering repository. This establishes an independent compatibility and title-block generalization check, but not ship-domain, shipyard, classification-society or general CAD accuracy.
+- A one-epoch smoke checkpoint validates the training and evaluation pipeline only. Its metrics must not be published as a deliverable model claim.

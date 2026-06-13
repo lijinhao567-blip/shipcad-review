@@ -311,7 +311,34 @@ Coordinates are normalized to image width and height.
 
 Recommended first symbol classes are defined in `docs/yolov8_symbol_taxonomy.md`.
 
-Run `tools/validate_vision_dataset.py` before committing labels. The validator checks class ID stability, split directories, image/label pairing, normalized boxes, manifest provenance, explicit license, public-release approval, and image SHA-256. The repository currently contains the dataset structure but no trainable samples; `--require-samples` must pass before the first training run.
+The versioned factory configuration is `datasets/vision/generation.json`. Generate the standard synthetic baseline with:
+
+```powershell
+.\.venv\Scripts\python.exe tools\generate_vision_dataset.py `
+  --config datasets\vision\generation.json `
+  --output .run\vision-dataset `
+  --clean
+```
+
+The standard baseline contains 200 isolated CAD source groups split `140/30/30`, 800 full-image renders, 8,376 tiles, 1,600 target-free negative images, and 12,552 labeled boxes. Generated DXF sources, images and labels remain under the ignored `.run/vision-dataset/` directory. Git stores the versioned configuration, generator, tests, manifest schema, documentation and a small reviewed preview subset.
+
+Counting has two explicit levels:
+
+- `uniqueCadTargetsByClass` counts distinct targets owned by deterministic CAD geometry: 1,200 welding symbols, 1,200 section markers, 200 title blocks and 200 revision blocks.
+- `renderedObservationsByClass` counts YOLO training observations after deterministic render variants and tiling: 6,152 welding symbols, 4,800 section markers, 800 title blocks and 800 revision blocks.
+
+The 800 minimum applies to rendered observations, not 800 independent real-world drawings. Synthetic validation proves the data-generation, annotation, grouping and training-input contracts; it must not be presented as shipyard accuracy or real-world model confidence.
+
+Run `tools/validate_vision_dataset.py` before training or publishing data:
+
+```powershell
+.\.venv\Scripts\python.exe tools\validate_vision_dataset.py `
+  --root .run\vision-dataset `
+  --require-samples `
+  --minimum-observations-per-class 800
+```
+
+The validator checks class ID stability, split directories, image/label pairing, normalized boxes, manifest provenance, explicit license, public-release approval, image and source DXF hashes, class counts, negative counts and source-group isolation. Full-image observations carry title/revision regions; tile observations carry small welding/section symbols. Empty tile label files are intentional negatives.
 
 The current backend can ingest model outputs as `YOLO_SYMBOL` evidence through `POST /api/versions/{versionId}/vision-detect` for manual diagnostic images, `POST /api/versions/{versionId}/vision-detect-rendered` for direct rendered-image detection, and `POST /api/review-tasks` with `autoVision=true` for task-orchestrated detection. `YOLO_TITLE_BLOCK_CAD_MISSING` can consume this evidence when it is already stored. The deterministic multimodal E2E script covers the task-orchestrated rendered-image API and rule chain with mock detections; real model accuracy still requires a separate labeled vision dataset. Do not store private ship drawings, private labels, or model weights in the repository.
 

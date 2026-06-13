@@ -98,7 +98,9 @@
 - `tools/check_python_requirements.py` 要求 CAD、Vision 和 OCR Worker 的直接 Python 依赖必须用 `==` 显式锁定；传递依赖以 SBOM 和 CI 安装结果记录，后续如进入正式发布可升级为哈希锁定。
 - `tools/check_action_pins.py` 要求所有外部 GitHub Actions 引用固定到 40 位提交 SHA，并保留版本注释；Dependabot 负责后续升级提醒。
 - `tools/check_release_readiness.py` 汇总开源必需文件、工作树、remote、禁止文件、GitHub 文件大小、依赖/Action 固定、复杂 DXF 解析基线、外部 DXF/DWG manifest、规则 golden 覆盖、Vision 数据和秘密扫描状态；正式发布模式下缺少 remote 或存在失败项必须阻止发布。
-- `tools/validate_vision_dataset.py` 校验四类 Phase 1 taxonomy、YOLO 目录、图像/标签配对、归一化边界框、许可证、来源、公开批准、复核状态、文件哈希及原图分组隔离。当前仓库为 `0 images / 0 boxes`，只能证明数据工程结构就绪，不能证明模型可训练或具备识别精度。
+- `tools/validate_vision_dataset.py` 校验四类 Phase 1 taxonomy、YOLO 目录、图像/标签配对、归一化边界框、许可证、来源、公开批准、复核状态、图像/DXF 哈希、类别计数、负样本及原图分组隔离。标准合成基线包含 200 个源组、9,176 张图像、12,552 个框和 1,600 张负样本图像；组级划分为 `140/30/30`，不存在跨 split 泄漏。
+- 标准基线的独立 CAD 目标数为焊接符号 1,200、剖切符号 1,200、标题栏 200、修订栏 200；经过四种确定性渲染和切片后，训练观察数分别为 6,152、4,800、800、800。每类 800 的门禁针对训练观察，不等于独立真实图纸数量。
+- 两次完整生成的 `manifest.json` SHA-256 均为 `A2A4CE43C3417F53F00D588F83A6B08DC079CC5E87672DE3057B908D2C0372DE`，用于证明当前版本配置和生成器的可复现性。合成数据指标只能证明工程链路和标签契约，不能证明真实船厂图纸上的模型精度。
 - 上述 GitHub 安全能力只有在仓库发布到 GitHub 且启用 Actions、Dependency Graph 和 Code Security 后才会执行；本地存在配置文件不等于扫描已经通过。
 - Docker Compose、MinIO、Redis/Valkey、DM8 和真实 YOLO 模型精度测试仍属于独立环境验收，不由基础 CI 伪造覆盖。
 

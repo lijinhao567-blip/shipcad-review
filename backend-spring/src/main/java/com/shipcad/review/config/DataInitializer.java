@@ -82,6 +82,10 @@ public class DataInitializer {
                 "项目内部审查依据：图纸版本号应采用稳定格式，并与标题栏记录保持一致，避免整改和复核阶段出现版本歧义。",
                 "MVP_INTERNAL_RULE_BASIS", "version,traceability",
                 "统一系统上传版次与标题栏版次，并使用 V1/V2/A/B/R1 等可追踪格式。");
+        addClauseIfMissing("BASIS_REVISION_CHANGE_TRACEABILITY", "版本变更与修订记录追溯依据",
+                "项目内部审查依据：同一图纸的新版本发生非标题栏CAD实体变化时，应存在与当前版次匹配的修订记录，说明变更范围并支持审查追溯。",
+                "MVP_INTERNAL_RULE_BASIS", "revision,version,change,traceability",
+                "补充当前版次修订记录，并核对记录内容与版本差异摘要。");
         addClauseIfMissing("BASIS_TEXT_COMPLETENESS", "文本完整性依据",
                 "项目内部审查依据：TBD、TODO、XXX、待定、未定等占位内容表示设计表达尚未完成，不应进入正式审查或交付报告。",
                 "MVP_INTERNAL_RULE_BASIS", "text,completeness",
@@ -98,10 +102,30 @@ public class DataInitializer {
                 "项目内部审查依据：结构图纸应保留关键尺寸标注，且尺寸实体应放置在约定的尺寸图层，以便审图人员快速定位和复核。",
                 "MVP_INTERNAL_RULE_BASIS", "dimension,layer,review",
                 "补充关键结构尺寸，并将 DIMENSION 实体移动到 DIM-* 图层。");
+        addClauseIfMissing("BASIS_TEXT_LAYER_STANDARD", "文字标注图层审查依据",
+                "项目内部审查依据：说明文字、批注和标题栏文字应放置在可识别的文字/标注图层，避免与结构线、管路或补强实体混用而影响问题定位和版本对比。",
+                "MVP_INTERNAL_RULE_BASIS", "text,layer,annotation",
+                "将说明文字移动到 TEXT-*、TITLE、DIM-* 或 A-* 图层，并避免在 S-/P-/PIPE-/REINF-* 等实体图层混入文字标注。");
+        addClauseIfMissing("BASIS_SYMBOL_LAYER_STANDARD", "符号块图层审查依据",
+                "项目内部审查依据：焊接符号、剖面标记和修订标记等符号块应使用专用符号图层，避免与结构实体混放而影响符号提取、审查定位和版本对比。",
+                "MVP_INTERNAL_RULE_BASIS", "symbol,weld,section,layer",
+                "将焊接符号、剖面标记等符号块移动到 SYM-* 专用图层，并保持块命名可识别。");
+        addClauseIfMissing("BASIS_WELD_SYMBOL_TRACEABILITY", "焊接符号可追溯性审查依据",
+                "项目内部审查依据：焊接符号应保留可解析的焊接类型或工艺编码，使审查问题、整改记录和后续知识规则能够追溯到明确的焊接表达。",
+                "MVP_INTERNAL_RULE_BASIS", "symbol,weld,attribute,traceability",
+                "在 WELD_SYMBOL 块中保留 WELD_CODE 属性，并填写可追溯的焊接类型或工艺编码。");
+        addClauseIfMissing("BASIS_SECTION_MARK_TRACEABILITY", "剖面标记可追溯性审查依据",
+                "项目内部审查依据：每个剖面标记应保留可解析的剖面编号，使剖切位置、方向和对应剖面视图能够稳定关联，避免审图和整改过程中出现剖面指代歧义。",
+                "MVP_INTERNAL_RULE_BASIS", "symbol,section,attribute,traceability",
+                "在 SECTION_MARK 块中补充 SEC_ID、SECTION_ID、SEC_NO 或 SECTION_NO 属性，并填写对应剖面编号。");
         addClauseIfMissing("BASIS_VISUAL_CAD_CROSS_CHECK", "视觉证据与CAD解析交叉校验依据",
                 "项目内部审查依据：视觉识别与CAD结构化解析结果不一致时，应暴露为复核提示，避免单一证据源遗漏标题栏、符号或关键标注。",
                 "MVP_INTERNAL_RULE_BASIS", "vision,cad,cross-check",
                 "复核视觉检测区域、CAD块命名和DXF导出方式，必要时完善解析适配。");
+        addClauseIfMissing("BASIS_PENETRATION_REINFORCEMENT", "开孔补强审查依据",
+                "项目内部审查依据：舱壁或管路穿舱开孔应能追溯到加强圈、补强板或等效结构说明；CAD结构化解析发现开孔但缺少补强证据时，应提示审图人员复核。",
+                "MVP_INTERNAL_RULE_BASIS", "penetration,reinforcement,bulkhead",
+                "复核开孔周边加强圈、补强板或结构说明，并使用 REINF-* 图层表达补强实体。");
 
         addRuleIfMissing("LAYER_NAME_STANDARD", "图层命名规范检查", "检查图层是否使用推荐前缀。", Severity.MEDIUM, "BASIS_LAYER_NAMING");
         addRuleIfMissing("EMPTY_LAYER_CHECK", "空图层检查", "发现没有任何实体的非系统图层。", Severity.LOW, "BASIS_EMPTY_LAYER");
@@ -110,11 +134,18 @@ public class DataInitializer {
         addRuleIfMissing("TEXT_PLACEHOLDER", "占位文本检查", "检查 TBD、待定、XXX 等未完成标注。", Severity.MEDIUM, "BASIS_TEXT_COMPLETENESS");
         addRuleIfMissing("ENTITY_DENSITY", "实体数量异常检查", "检查图纸实体数量是否异常偏少。", Severity.HIGH, "BASIS_ENTITY_DENSITY");
         addRuleIfMissing("TITLE_ATTRIBUTE_REQUIRED", "标题栏属性完整性检查", "检查标题栏块属性是否包含图号和版次。", Severity.HIGH, "BASIS_TITLE_TRACEABILITY");
+        addRuleIfMissing("TITLE_DRAWING_NO_FORMAT", "标题栏图号格式检查", "检查标题栏图号是否采用可追溯的分段格式。", Severity.MEDIUM, "BASIS_TITLE_TRACEABILITY");
         addRuleIfMissing("VERSION_TITLE_CONSISTENCY", "标题栏版次一致性检查", "检查标题栏版次是否与系统上传版次一致。", Severity.MEDIUM, "BASIS_VERSION_TRACEABILITY");
+        addRuleIfMissing("REVISION_RECORD_CHANGE_REQUIRED", "版本变更修订记录完整性检查", "检查同一图纸发生结构变化时是否具有匹配当前版次的修订记录。", Severity.MEDIUM, "BASIS_REVISION_CHANGE_TRACEABILITY");
         addRuleIfMissing("DIMENSION_REQUIRED", "尺寸标注存在性检查", "检查结构图纸是否包含尺寸标注。", Severity.MEDIUM, "BASIS_DIMENSION_EVIDENCE");
         addRuleIfMissing("DIMENSION_LAYER_STANDARD", "尺寸标注图层规范检查", "检查尺寸标注是否位于 DIM-* 图层。", Severity.MEDIUM, "BASIS_DIMENSION_EVIDENCE");
+        addRuleIfMissing("TEXT_LAYER_STANDARD", "文字标注图层规范检查", "检查说明文字和批注文字是否位于文字或标注图层。", Severity.MEDIUM, "BASIS_TEXT_LAYER_STANDARD");
+        addRuleIfMissing("SYMBOL_LAYER_STANDARD", "符号块图层规范检查", "检查焊接符号、剖面标记等符号块是否位于 SYM-* 图层。", Severity.MEDIUM, "BASIS_SYMBOL_LAYER_STANDARD");
+        addRuleIfMissing("WELD_SYMBOL_CODE_REQUIRED", "焊接符号编码完整性检查", "检查 WELD_SYMBOL 块是否具有非空的 WELD_CODE 属性证据。", Severity.MEDIUM, "BASIS_WELD_SYMBOL_TRACEABILITY");
+        addRuleIfMissing("SECTION_MARK_ID_REQUIRED", "剖面标记编号完整性检查", "检查每个 SECTION_MARK 块是否具有可关联的非空剖面编号属性。", Severity.MEDIUM, "BASIS_SECTION_MARK_TRACEABILITY");
         addRuleIfMissing("OCR_PLACEHOLDER_TEXT", "OCR占位文本检查", "检查OCR文字证据中是否存在 TBD、待定、XXX 等未完成标注。", Severity.MEDIUM, "BASIS_OCR_TEXT_EVIDENCE");
         addRuleIfMissing("YOLO_TITLE_BLOCK_CAD_MISSING", "视觉标题栏与CAD解析交叉校验", "检查YOLO识别到标题栏但CAD解析未提取标题栏块的证据冲突。", Severity.MEDIUM, "BASIS_VISUAL_CAD_CROSS_CHECK");
+        addRuleIfMissing("PENETRATION_REINFORCEMENT_REQUIRED", "管路穿舱开孔加强证据检查", "检查管路/舱壁开孔是否具有加强圈或补强板CAD证据。", Severity.HIGH, "BASIS_PENETRATION_REINFORCEMENT");
     }
 
     private void addUserIfMissing(String id, String username, String displayName, UserRole role, String password) {

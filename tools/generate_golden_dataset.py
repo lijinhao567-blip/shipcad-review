@@ -162,6 +162,14 @@ def build_missing_title_attribute(path: Path) -> None:
     save_deterministic(doc, path)
 
 
+def build_invalid_drawing_no_format(path: Path) -> None:
+    doc = base_doc()
+    msp = doc.modelspace()
+    add_title(msp, drawing_no="TEMP001")
+    add_standard_geometry(msp)
+    save_deterministic(doc, path)
+
+
 def build_version_mismatch(path: Path) -> None:
     doc = base_doc()
     msp = doc.modelspace()
@@ -183,6 +191,100 @@ def build_dimension_wrong_layer(path: Path) -> None:
     msp = doc.modelspace()
     add_title(msp)
     add_standard_geometry(msp, dimension_layer="S-HULL")
+    save_deterministic(doc, path)
+
+
+def build_text_wrong_layer(path: Path) -> None:
+    doc = base_doc()
+    msp = doc.modelspace()
+    add_title(msp)
+    add_standard_geometry(msp)
+    msp.add_text("CHECK BRACKET DETAIL", dxfattribs={"layer": "S-HULL", "height": 2.0}).set_placement((30, 52))
+    save_deterministic(doc, path)
+
+
+def build_symbol_wrong_layer(path: Path) -> None:
+    doc = base_doc()
+    weld_symbol = doc.blocks.new("WELD_SYMBOL")
+    weld_symbol.add_line((0, 0), (10, 0), dxfattribs={"layer": "S-HULL"})
+    weld_symbol.add_line((4, 0), (2, -3), dxfattribs={"layer": "S-HULL"})
+    weld_symbol.add_line((4, 0), (6, -3), dxfattribs={"layer": "S-HULL"})
+    weld_symbol.add_attdef("WELD_CODE", (5, 2), dxfattribs={"layer": "S-HULL", "height": 2.0})
+    msp = doc.modelspace()
+    add_title(msp)
+    add_standard_geometry(msp)
+    insert = msp.add_blockref("WELD_SYMBOL", (72, 28), dxfattribs={"layer": "S-HULL"})
+    insert.add_attrib("WELD_CODE", "FW-6", insert=(77, 30), dxfattribs={"layer": "S-HULL", "height": 2.0})
+    save_deterministic(doc, path)
+
+
+def build_weld_symbol_missing_code(path: Path) -> None:
+    doc = base_doc()
+    ensure_layer(doc, "SYM-WELD")
+    weld_symbol = doc.blocks.new("WELD_SYMBOL")
+    weld_symbol.add_line((0, 0), (10, 0), dxfattribs={"layer": "SYM-WELD"})
+    weld_symbol.add_line((4, 0), (2, -3), dxfattribs={"layer": "SYM-WELD"})
+    weld_symbol.add_line((4, 0), (6, -3), dxfattribs={"layer": "SYM-WELD"})
+    weld_symbol.add_attdef("WELD_CODE", (5, 2), dxfattribs={"layer": "SYM-WELD", "height": 2.0})
+    msp = doc.modelspace()
+    add_title(msp)
+    add_standard_geometry(msp)
+    coded_insert = msp.add_blockref("WELD_SYMBOL", (52, 28), dxfattribs={"layer": "SYM-WELD"})
+    coded_insert.add_attrib("WELD_CODE", "FW-6", insert=(57, 30), dxfattribs={"layer": "SYM-WELD", "height": 2.0})
+    msp.add_blockref("WELD_SYMBOL", (82, 28), dxfattribs={"layer": "SYM-WELD"})
+    save_deterministic(doc, path)
+
+
+def build_section_mark_missing_id(path: Path) -> None:
+    doc = base_doc()
+    ensure_layer(doc, "SYM-SECTION")
+    section_mark = doc.blocks.new("SECTION_MARK")
+    section_mark.add_lwpolyline([(0, 0), (8, 3), (8, -3), (0, 0)], dxfattribs={"layer": "SYM-SECTION"})
+    section_mark.add_line((8, 0), (18, 0), dxfattribs={"layer": "SYM-SECTION"})
+    section_mark.add_attdef("SEC_ID", (20, -1.5), dxfattribs={"layer": "SYM-SECTION", "height": 2.0})
+    msp = doc.modelspace()
+    add_title(msp)
+    add_standard_geometry(msp)
+    coded_insert = msp.add_blockref("SECTION_MARK", (42, 28), dxfattribs={"layer": "SYM-SECTION"})
+    coded_insert.add_attrib("SEC_ID", "A-A", insert=(62, 26.5), dxfattribs={"layer": "SYM-SECTION", "height": 2.0})
+    msp.add_blockref("SECTION_MARK", (92, 28), dxfattribs={"layer": "SYM-SECTION"})
+    save_deterministic(doc, path)
+
+
+def build_penetration_missing_reinforcement(path: Path) -> None:
+    doc = base_doc()
+    ensure_layer(doc, "S-BULKHEAD")
+    ensure_layer(doc, "PIPE-PENETRATION")
+    ensure_layer(doc, "PIPE-CL")
+    msp = doc.modelspace()
+    add_title(msp)
+    add_standard_geometry(msp)
+    msp.add_lwpolyline([(10, 12), (132, 12), (132, 72), (10, 72), (10, 12)], dxfattribs={"layer": "S-BULKHEAD"})
+    msp.add_circle((62, 42), 8, dxfattribs={"layer": "PIPE-PENETRATION"})
+    msp.add_line((46, 42), (78, 42), dxfattribs={"layer": "PIPE-CL"})
+    msp.add_line((62, 26), (62, 58), dxfattribs={"layer": "PIPE-CL"})
+    msp.add_text("PIPE PENETRATION P01", dxfattribs={"layer": "TEXT-NOTE", "height": 2.0}).set_placement((82, 45))
+    save_deterministic(doc, path)
+
+
+def build_penetration_partial_reinforcement(path: Path) -> None:
+    doc = base_doc()
+    ensure_layer(doc, "S-BULKHEAD")
+    ensure_layer(doc, "PIPE-PENETRATION")
+    ensure_layer(doc, "PIPE-CL")
+    ensure_layer(doc, "REINF-DOUBLER")
+    msp = doc.modelspace()
+    add_title(msp)
+    add_standard_geometry(msp)
+    msp.add_lwpolyline([(10, 12), (132, 12), (132, 72), (10, 72), (10, 12)], dxfattribs={"layer": "S-BULKHEAD"})
+
+    for x, tag in ((45, "P01"), (95, "P02")):
+        msp.add_circle((x, 42), 8, dxfattribs={"layer": "PIPE-PENETRATION"})
+        msp.add_line((x - 14, 42), (x + 14, 42), dxfattribs={"layer": "PIPE-CL"})
+        msp.add_line((x, 28), (x, 56), dxfattribs={"layer": "PIPE-CL"})
+        msp.add_text(f"PIPE PENETRATION {tag}", dxfattribs={"layer": "TEXT-NOTE", "height": 2.0}).set_placement((x - 18, 62))
+
+    msp.add_circle((45, 42), 13, dxfattribs={"layer": "REINF-DOUBLER"})
     save_deterministic(doc, path)
 
 
@@ -272,6 +374,19 @@ CASES = [
         expected_evidence={"TITLE_ATTRIBUTE_REQUIRED": {"layerName": "TITLE", "requireEntityRef": False}},
     ),
     Case(
+        case_id="invalid_drawing_no_format",
+        file_name="invalid_drawing_no_format.dxf",
+        version_no="V1",
+        expected_rule_codes=["TITLE_DRAWING_NO_FORMAT"],
+        builder=build_invalid_drawing_no_format,
+        min_entity_count=6,
+        required_layers=["TITLE", "S-HULL", "DIM-MAIN", "TEXT-NOTE"],
+        required_blocks=["TITLE_BLOCK"],
+        description="Title block exists, but DRAWING_NO uses a temporary unsegmented value instead of a traceable drawing number.",
+        required_entity_types=["DIMENSION", "ATTRIB"],
+        expected_evidence={"TITLE_DRAWING_NO_FORMAT": {"layerName": "TITLE", "requireEntityRef": True}},
+    ),
+    Case(
         case_id="version_mismatch",
         file_name="version_mismatch.dxf",
         version_no="V1",
@@ -309,6 +424,113 @@ CASES = [
         description="Contains a DIMENSION entity placed on S-HULL instead of a DIM-* layer.",
         required_entity_types=["DIMENSION", "ATTRIB"],
         expected_evidence={"DIMENSION_LAYER_STANDARD": {"layerName": "S-HULL", "requireEntityRef": True}},
+    ),
+    Case(
+        case_id="text_wrong_layer",
+        file_name="text_wrong_layer.dxf",
+        version_no="V1",
+        expected_rule_codes=["TEXT_LAYER_STANDARD"],
+        builder=build_text_wrong_layer,
+        min_entity_count=7,
+        required_layers=["TITLE", "S-HULL", "DIM-MAIN", "TEXT-NOTE"],
+        required_blocks=["TITLE_BLOCK"],
+        description="Contains a TEXT annotation placed on S-HULL instead of TEXT-*, TITLE, DIM-* or A-* annotation layers.",
+        required_entity_types=["TEXT", "DIMENSION", "ATTRIB"],
+        expected_evidence={"TEXT_LAYER_STANDARD": {"layerName": "S-HULL", "requireEntityRef": True}},
+    ),
+    Case(
+        case_id="symbol_wrong_layer",
+        file_name="symbol_wrong_layer.dxf",
+        version_no="V1",
+        expected_rule_codes=["SYMBOL_LAYER_STANDARD"],
+        builder=build_symbol_wrong_layer,
+        min_entity_count=7,
+        required_layers=["TITLE", "S-HULL", "DIM-MAIN", "TEXT-NOTE"],
+        required_blocks=["TITLE_BLOCK", "WELD_SYMBOL"],
+        description="Contains a WELD_SYMBOL block reference placed on S-HULL instead of a SYM-* symbol layer.",
+        required_entity_types=["INSERT", "DIMENSION", "ATTRIB"],
+        expected_evidence={"SYMBOL_LAYER_STANDARD": {"layerName": "S-HULL", "requireEntityRef": True}},
+    ),
+    Case(
+        case_id="weld_symbol_missing_code",
+        file_name="weld_symbol_missing_code.dxf",
+        version_no="V1",
+        expected_rule_codes=["WELD_SYMBOL_CODE_REQUIRED"],
+        builder=build_weld_symbol_missing_code,
+        min_entity_count=9,
+        required_layers=["TITLE", "S-HULL", "SYM-WELD", "DIM-MAIN", "TEXT-NOTE"],
+        required_blocks=["TITLE_BLOCK", "WELD_SYMBOL"],
+        description="Contains two WELD_SYMBOL block references; one has a populated WELD_CODE and the other has no matching attribute.",
+        required_entity_types=["INSERT", "DIMENSION", "ATTRIB"],
+        expected_evidence={
+            "WELD_SYMBOL_CODE_REQUIRED": {
+                "layerName": "SYM-WELD",
+                "requireEntityRef": True,
+                "missingOwnedAttributeTag": "WELD_CODE",
+                "requireMatchedSibling": True,
+            }
+        },
+    ),
+    Case(
+        case_id="section_mark_missing_id",
+        file_name="section_mark_missing_id.dxf",
+        version_no="V1",
+        expected_rule_codes=["SECTION_MARK_ID_REQUIRED"],
+        builder=build_section_mark_missing_id,
+        min_entity_count=9,
+        required_layers=["TITLE", "S-HULL", "SYM-SECTION", "DIM-MAIN", "TEXT-NOTE"],
+        required_blocks=["TITLE_BLOCK", "SECTION_MARK"],
+        description="Contains two SECTION_MARK block references; one has a populated SEC_ID and the other has no matching section identifier.",
+        required_entity_types=["INSERT", "DIMENSION", "ATTRIB"],
+        expected_evidence={
+            "SECTION_MARK_ID_REQUIRED": {
+                "layerName": "SYM-SECTION",
+                "requireEntityRef": True,
+                "missingOwnedAttributeTag": "SEC_ID",
+                "requireMatchedSibling": True,
+            }
+        },
+    ),
+    Case(
+        case_id="penetration_missing_reinforcement",
+        file_name="penetration_missing_reinforcement.dxf",
+        version_no="V1",
+        expected_rule_codes=["PENETRATION_REINFORCEMENT_REQUIRED"],
+        builder=build_penetration_missing_reinforcement,
+        min_entity_count=10,
+        required_layers=["TITLE", "S-HULL", "S-BULKHEAD", "PIPE-PENETRATION", "PIPE-CL", "DIM-MAIN", "TEXT-NOTE"],
+        required_blocks=["TITLE_BLOCK"],
+        description="Contains a pipe penetration opening on PIPE-PENETRATION without a REINF-* reinforcement entity.",
+        required_entity_types=["CIRCLE", "DIMENSION", "ATTRIB"],
+        expected_evidence={"PENETRATION_REINFORCEMENT_REQUIRED": {"layerName": "PIPE-PENETRATION", "requireEntityRef": True}},
+    ),
+    Case(
+        case_id="penetration_partial_reinforcement",
+        file_name="penetration_partial_reinforcement.dxf",
+        version_no="V1",
+        expected_rule_codes=["PENETRATION_REINFORCEMENT_REQUIRED"],
+        builder=build_penetration_partial_reinforcement,
+        min_entity_count=16,
+        required_layers=[
+            "TITLE",
+            "S-HULL",
+            "S-BULKHEAD",
+            "PIPE-PENETRATION",
+            "PIPE-CL",
+            "REINF-DOUBLER",
+            "DIM-MAIN",
+            "TEXT-NOTE",
+        ],
+        required_blocks=["TITLE_BLOCK"],
+        description="Contains two pipe penetrations; only the opening at (45, 42) has a spatially matched reinforcement ring.",
+        required_entity_types=["CIRCLE", "LWPOLYLINE", "DIMENSION", "ATTRIB"],
+        expected_evidence={
+            "PENETRATION_REINFORCEMENT_REQUIRED": {
+                "layerName": "PIPE-PENETRATION",
+                "requireEntityRef": True,
+                "geometryCenter": [95.0, 42.0],
+            }
+        },
     ),
     Case(
         case_id="low_entity_density",

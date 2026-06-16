@@ -1,6 +1,6 @@
 {
-  "datasetVersion": "0.1.0",
-  "generatedBy": "tools/generate_complex_dxf_dataset.py",
+  "datasetVersion": "0.3.0",
+  "generatedBy": "multiple deterministic generators",
   "samples": [
     {
       "id": "complex_ship_section",
@@ -12,7 +12,7 @@
       "license": "AGPL-3.0-only",
       "generatedBy": "tools/generate_complex_dxf_dataset.py",
       "generationProfile": "complex_ship_section",
-      "sha256": "8832d926a9bccf4d3ac2bbb07be9e15aae74632c9b5dbab3c55554fc6e7b352f",
+      "sha256": "5d20baa32313c4fb8bd60ed9ba0b46b0b6fe8c20274f43f3f6d939bbcba0fabd",
       "parserExpectations": {
         "minEntityCount": 70,
         "requiredLayers": [
@@ -23,9 +23,9 @@
           "S-CENTER",
           "DIM-MAIN",
           "TEXT-NOTE",
-          "HATCH-SECTION",
+          "H-SECTION",
           "SYM-WELD",
-          "EQUIP-OUTLINE"
+          "E-OUTLINE"
         ],
         "requiredBlocks": [
           "TITLE_BLOCK",
@@ -78,7 +78,7 @@
       "license": "AGPL-3.0-only",
       "generatedBy": "tools/generate_complex_dxf_dataset.py",
       "generationProfile": "dense_deck_grid",
-      "sha256": "1e69b02c77f388e391dfc069eb5b431790bf23c6e1c186ffbd41e59d2027232d",
+      "sha256": "eeb23bc362cf412af9270fbb960805b3fcd52597569a53364834de76dfc1badd",
       "parserExpectations": {
         "minEntityCount": 150,
         "requiredLayers": [
@@ -89,9 +89,9 @@
           "S-BULKHEAD",
           "DIM-MAIN",
           "TEXT-NOTE",
-          "HATCH-SECTION",
+          "H-SECTION",
           "SYM-WELD",
-          "EQUIP-OUTLINE"
+          "E-OUTLINE"
         ],
         "requiredBlocks": [
           "TITLE_BLOCK",
@@ -130,6 +130,310 @@
         "dxfViewerParser": "required",
         "minDxfViewerEntities": 130,
         "minLayerCount": 10,
+        "requiresWebglSmoke": true
+      }
+    },
+    {
+      "id": "bulkhead_penetration_plan",
+      "file": "cases/bulkhead_penetration_plan.dxf",
+      "format": "dxf",
+      "title": "Bulkhead Penetration Plan",
+      "description": "Synthetic watertight bulkhead plan with pipe penetrations, reinforcement collars, centerlines, section marks, dimensions, title attributes and weld symbols.",
+      "source": "Self-created synthetic CAD fixture generated inside this repository.",
+      "license": "AGPL-3.0-only",
+      "generatedBy": "tools/generate_complex_dxf_dataset.py",
+      "generationProfile": "bulkhead_penetration_plan",
+      "sha256": "23bdb2b426d70135305b4132fa5d05f8d1f431041ececec8d369b05ee1101130",
+      "parserExpectations": {
+        "minEntityCount": 100,
+        "requiredLayers": [
+          "TITLE",
+          "S-BULKHEAD",
+          "S-FRAME",
+          "S-STIFFENER",
+          "S-CENTER",
+          "DIM-MAIN",
+          "TEXT-NOTE",
+          "H-SECTION",
+          "SYM-WELD",
+          "PIPE-PENETRATION",
+          "PIPE-CL",
+          "SYM-SECTION",
+          "REINF-DOUBLER"
+        ],
+        "requiredBlocks": [
+          "TITLE_BLOCK",
+          "FRAME_MARK",
+          "WELD_SYMBOL",
+          "PENETRATION_TAG",
+          "SECTION_MARK"
+        ],
+        "requiredEntityTypes": [
+          "LINE",
+          "LWPOLYLINE",
+          "CIRCLE",
+          "HATCH",
+          "INSERT",
+          "ATTRIB",
+          "DIMENSION",
+          "TEXT",
+          "MTEXT"
+        ],
+        "minTypeCounts": {
+          "LINE": 45,
+          "CIRCLE": 16,
+          "INSERT": 23,
+          "ATTRIB": 25,
+          "DIMENSION": 5,
+          "HATCH": 8
+        },
+        "requiredTexts": [
+          "W.T. BULKHEAD",
+          "PIPE SLEEVE",
+          "Synthetic bulkhead"
+        ],
+        "bounds": {
+          "minWidth": 380,
+          "minHeight": 240
+        }
+      },
+      "previewExpectations": {
+        "dxfViewerParser": "required",
+        "minDxfViewerEntities": 100,
+        "minLayerCount": 13,
+        "requiresWebglSmoke": true
+      }
+    },
+    {
+      "id": "bulkhead_multi_defect_review",
+      "file": "cases/bulkhead_multi_defect_review.dxf",
+      "format": "dxf",
+      "title": "Bulkhead Multi-Defect Review",
+      "description": "Synthetic watertight bulkhead plan with five controlled deterministic review defects.",
+      "source": "Self-created synthetic CAD fixture generated inside this repository.",
+      "license": "AGPL-3.0-only",
+      "generatedBy": "tools/generate_complex_dxf_dataset.py",
+      "generationProfile": "bulkhead_multi_defect_review",
+      "sha256": "7126244eeb16152380ed71ff765e9c6d9943dcc1cdaa4ea1507e30bc25c32d6c",
+      "parserExpectations": {
+        "minEntityCount": 100,
+        "requiredLayers": [
+          "TITLE",
+          "S-BULKHEAD",
+          "S-FRAME",
+          "S-STIFFENER",
+          "S-CENTER",
+          "DIM-MAIN",
+          "TEXT-NOTE",
+          "H-SECTION",
+          "SYM-WELD",
+          "PIPE-PENETRATION",
+          "PIPE-CL",
+          "SYM-SECTION",
+          "REINF-DOUBLER"
+        ],
+        "requiredBlocks": [
+          "TITLE_BLOCK",
+          "FRAME_MARK",
+          "WELD_SYMBOL",
+          "PENETRATION_TAG",
+          "SECTION_MARK"
+        ],
+        "requiredEntityTypes": [
+          "LINE",
+          "LWPOLYLINE",
+          "CIRCLE",
+          "HATCH",
+          "INSERT",
+          "ATTRIB",
+          "DIMENSION",
+          "TEXT",
+          "MTEXT"
+        ],
+        "minTypeCounts": {
+          "LINE": 45,
+          "CIRCLE": 16,
+          "INSERT": 24,
+          "ATTRIB": 24,
+          "DIMENSION": 5,
+          "HATCH": 8
+        },
+        "requiredTexts": [
+          "W.T. BULKHEAD",
+          "PIPE SLEEVE",
+          "TBD PENETRATION MATERIAL"
+        ],
+        "bounds": {
+          "minWidth": 360,
+          "minHeight": 240
+        }
+      },
+      "previewExpectations": {
+        "dxfViewerParser": "required",
+        "minDxfViewerEntities": 100,
+        "minLayerCount": 13,
+        "requiresWebglSmoke": true
+      }
+    },
+    {
+      "id": "bulkhead_revision_pair_001_v1",
+      "file": "cases/factory_bulkhead_revision_v1.dxf",
+      "format": "dxf",
+      "title": "SYN-BH-REV-001 V1",
+      "description": "Deterministic dataset-factory bulkhead revision sample.",
+      "source": "Self-created synthetic CAD fixture generated from a reviewed dataset-factory scenario.",
+      "license": "AGPL-3.0-only",
+      "generatedBy": "tools/generate_dataset_factory.py",
+      "scenarioId": "bulkhead_revision_pair_001",
+      "versionNo": "V1",
+      "seed": 20260612,
+      "sha256": "30344bf7910e1b47584ca1454df6f0a1aa8fab3272b2a40429363ef303cb9469",
+      "expectedRuleCodes": [],
+      "expectedIssueCount": 0,
+      "parserExpectations": {
+        "minEntityCount": 66,
+        "requiredLayers": [
+          "DIM-MAIN",
+          "H-SECTION",
+          "PIPE-CL",
+          "PIPE-PENETRATION",
+          "REINF-DOUBLER",
+          "S-BULKHEAD",
+          "S-CENTER",
+          "S-FRAME",
+          "S-STIFFENER",
+          "SYM-REVISION",
+          "SYM-SECTION",
+          "SYM-WELD",
+          "TEXT-NOTE",
+          "TEXT-REVISION",
+          "TITLE"
+        ],
+        "requiredBlocks": [
+          "FRAME_MARK",
+          "PENETRATION_TAG",
+          "REVISION_BLOCK",
+          "SECTION_MARK",
+          "TITLE_BLOCK",
+          "WELD_SYMBOL"
+        ],
+        "requiredEntityTypes": [
+          "ATTRIB",
+          "CIRCLE",
+          "DIMENSION",
+          "HATCH",
+          "INSERT",
+          "LINE",
+          "LWPOLYLINE",
+          "MTEXT",
+          "TEXT"
+        ],
+        "minTypeCounts": {
+          "ATTRIB": 17,
+          "CIRCLE": 4,
+          "DIMENSION": 2,
+          "HATCH": 1,
+          "INSERT": 14,
+          "LINE": 23,
+          "LWPOLYLINE": 1,
+          "MTEXT": 1,
+          "TEXT": 3
+        },
+        "requiredTexts": [
+          "W.T. BULKHEAD",
+          "REV V1 Initial issue"
+        ],
+        "bounds": {
+          "minWidth": 422.0,
+          "minHeight": 274.0
+        }
+      },
+      "previewExpectations": {
+        "dxfViewerParser": "required",
+        "minDxfViewerEntities": 61,
+        "minLayerCount": 15,
+        "requiresWebglSmoke": true
+      }
+    },
+    {
+      "id": "bulkhead_revision_pair_001_v2",
+      "file": "cases/factory_bulkhead_revision_v2.dxf",
+      "format": "dxf",
+      "title": "SYN-BH-REV-001 V2",
+      "description": "Deterministic dataset-factory bulkhead revision sample.",
+      "source": "Self-created synthetic CAD fixture generated from a reviewed dataset-factory scenario.",
+      "license": "AGPL-3.0-only",
+      "generatedBy": "tools/generate_dataset_factory.py",
+      "scenarioId": "bulkhead_revision_pair_001",
+      "versionNo": "V2",
+      "seed": 20260612,
+      "sha256": "f4551e4380693a779c9c57fcdd3f1a587e4f18ecf7825bdbaccc34cf44c10c03",
+      "expectedRuleCodes": [
+        "REVISION_RECORD_CHANGE_REQUIRED"
+      ],
+      "expectedIssueCount": 1,
+      "parserExpectations": {
+        "minEntityCount": 76,
+        "requiredLayers": [
+          "DIM-MAIN",
+          "H-SECTION",
+          "PIPE-CL",
+          "PIPE-PENETRATION",
+          "REINF-DOUBLER",
+          "S-BULKHEAD",
+          "S-CENTER",
+          "S-FRAME",
+          "S-STIFFENER",
+          "SYM-REVISION",
+          "SYM-SECTION",
+          "SYM-WELD",
+          "TEXT-NOTE",
+          "TEXT-REVISION",
+          "TITLE"
+        ],
+        "requiredBlocks": [
+          "FRAME_MARK",
+          "PENETRATION_TAG",
+          "REVISION_BLOCK",
+          "SECTION_MARK",
+          "TITLE_BLOCK",
+          "WELD_SYMBOL"
+        ],
+        "requiredEntityTypes": [
+          "ATTRIB",
+          "CIRCLE",
+          "DIMENSION",
+          "HATCH",
+          "INSERT",
+          "LINE",
+          "LWPOLYLINE",
+          "MTEXT",
+          "TEXT"
+        ],
+        "minTypeCounts": {
+          "ATTRIB": 19,
+          "CIRCLE": 6,
+          "DIMENSION": 2,
+          "HATCH": 1,
+          "INSERT": 16,
+          "LINE": 27,
+          "LWPOLYLINE": 1,
+          "MTEXT": 1,
+          "TEXT": 3
+        },
+        "requiredTexts": [
+          "W.T. BULKHEAD",
+          "REV V1 Initial issue"
+        ],
+        "bounds": {
+          "minWidth": 422.0,
+          "minHeight": 274.0
+        }
+      },
+      "previewExpectations": {
+        "dxfViewerParser": "required",
+        "minDxfViewerEntities": 71,
+        "minLayerCount": 15,
         "requiresWebglSmoke": true
       }
     }

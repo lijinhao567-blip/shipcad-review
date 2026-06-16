@@ -1,4 +1,6 @@
-from tools.check_rule_golden_coverage import validate
+from pathlib import Path
+
+from tools.check_rule_golden_coverage import factory_outcome_cases, validate
 
 
 def test_accepts_positive_and_negative_coverage():
@@ -34,3 +36,11 @@ def test_rejects_duplicate_rule_codes():
 
     assert "duplicate: duplicate expectedRuleCodes ['RULE_A']" in errors
     assert "duplicate: expectedIssueCount=1 is smaller than expectedRuleCodes=['RULE_A', 'RULE_A']" in errors
+
+
+def test_factory_version_outcomes_cover_revision_record_rule():
+    cases = factory_outcome_cases([
+        Path("datasets/factory/scenarios/bulkhead_revision_pair_001.json")
+    ])
+
+    assert validate(["REVISION_RECORD_CHANGE_REQUIRED"], cases) == []

@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "datasetVersion": "0.1.0",
+  "scope": "Public CAD candidates for YOLO/OCR visual-evidence improvement. These entries are metadata only and are not reviewed labels, training data, or accuracy evidence.",
+  "storagePolicy": "Third-party CAD files are not vendored. Candidate validation is metadata-only unless a maintainer explicitly downloads pinned files into an ignored D-drive .run directory.",
+  "candidatePolicy": [
+    "A candidate must not be promoted into public_test_manifest.json until a human has rendered it, reviewed license terms, annotated visible classes, and recorded hashes.",
+    "Manifest-only candidates may guide CVAT annotation and negative evaluation, but must not be used to claim ship-domain recognition accuracy.",
+    "Source files must remain pinned to immutable revisions. Branch URLs such as main, master, HEAD and latest are not acceptable."
+  ],
+  "candidates": [
+    {
+      "id": "baby_auv_mechanical_layout_visual",
+      "sourceTitle": "Baby AUV mechanical layout",
+      "sourceRepository": "https://github.com/htarold/baby-auv",
+      "sourcePath": "mech/baby.dxf",
+      "sourceUrl": "https://raw.githubusercontent.com/htarold/baby-auv/e31ffa611c913359f8580ca4ce95f61e3795714e/mech/baby.dxf",
+      "sourcePage": "https://github.com/htarold/baby-auv/blob/e31ffa611c913359f8580ca4ce95f61e3795714e/mech/baby.dxf",
+      "revision": "e31ffa611c913359f8580ca4ce95f61e3795714e",
+      "format": "dxf",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://github.com/htarold/baby-auv/blob/e31ffa611c913359f8580ca4ce95f61e3795714e/LICENCE",
+      "redistribution": "manifest-only",
+      "status": "candidate-unreviewed",
+      "intendedUse": "annotation-candidate",
+      "expectedClassesToInspect": [
+        "section_marker",
+        "text_region",
+        "dimension_marker"
+      ],
+      "inclusionReason": "A public underwater-vehicle mechanical DXF with dense layers, dimensions and engineering annotations; closer to the project domain than generic floorplans.",
+      "riskNotes": "Not a shipyard production drawing and CC-BY-SA obligations must be reviewed before any redistribution beyond manifest metadata.",
+      "nextAction": "Render the pinned DXF, inspect visible symbols and dimensions, then annotate only classes that are actually present."
+    },
+    {
+      "id": "rc_boat_tunnel_hull_visual",
+      "sourceTitle": "RC boat tunnel hull profile",
+      "sourceRepository": "https://github.com/ayaromenok/rc_boat_hull",
+      "sourcePath": "dxf/03__tunnel_hull.dxf",
+      "sourceUrl": "https://raw.githubusercontent.com/ayaromenok/rc_boat_hull/3c27832a9d8101e62cfb2de23bd813c059e0a535/dxf/03__tunnel_hull.dxf",
+      "sourcePage": "https://github.com/ayaromenok/rc_boat_hull/blob/3c27832a9d8101e62cfb2de23bd813c059e0a535/dxf/03__tunnel_hull.dxf",
+      "revision": "3c27832a9d8101e62cfb2de23bd813c059e0a535",
+      "format": "dxf",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/ayaromenok/rc_boat_hull/blob/3c27832a9d8101e62cfb2de23bd813c059e0a535/LICENSE",
+      "redistribution": "manifest-only",
+      "status": "candidate-unreviewed",
+      "intendedUse": "negative-evaluation-candidate",
+      "expectedClassesToInspect": [
+        "section_marker",
+        "dimension_marker"
+      ],
+      "inclusionReason": "A small public hull-profile DXF useful as a marine-adjacent negative or weak-label evaluation candidate.",
+      "riskNotes": "The drawing is simple and may not contain target symbols; it should improve false-positive checks rather than symbol recall.",
+      "nextAction": "Render and confirm whether it is useful as a negative sample before adding any YOLO labels."
+    },
+    {
+      "id": "dxfblocks_architecture_block_negative",
+      "sourceTitle": "DXF Blocks architecture block collection",
+      "sourceRepository": "https://github.com/GSStnb/dxfBlocks",
+      "sourcePath": "Architecture/Doors/Exterior/ExtrSwng-36RH.dxf",
+      "sourceUrl": "https://raw.githubusercontent.com/GSStnb/dxfBlocks/65c95bbff7580a6162812c3e82b91b4705057afa/Architecture/Doors/Exterior/ExtrSwng-36RH.dxf",
+      "sourcePage": "https://github.com/GSStnb/dxfBlocks/blob/65c95bbff7580a6162812c3e82b91b4705057afa/Architecture/Doors/Exterior/ExtrSwng-36RH.dxf",
+      "revision": "65c95bbff7580a6162812c3e82b91b4705057afa",
+      "format": "dxf",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/GSStnb/dxfBlocks/blob/65c95bbff7580a6162812c3e82b91b4705057afa/LICENSE",
+      "redistribution": "manifest-only",
+      "status": "candidate-unreviewed",
+      "intendedUse": "negative-evaluation-candidate",
+      "expectedClassesToInspect": [
+        "text_region",
+        "dimension_marker"
+      ],
+      "inclusionReason": "A public architectural block DXF can act as a hard negative to check whether the YOLO model over-detects ship symbols on unrelated CAD blocks.",
+      "riskNotes": "This is not ship-domain data and should not be promoted as a positive symbol sample; use it only for parser compatibility or false-positive review.",
+      "nextAction": "Render the pinned block and confirm that ship-specific symbol detections remain absent or clearly flagged as false positives."
+    }
+  ]
+}

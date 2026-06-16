@@ -1,5 +1,8 @@
 .tools/
 .venv/
+.venv-paddleocr/
+.venv-paddleocr2/
+.m2/
 .npm-cache/
 .run/
 data/

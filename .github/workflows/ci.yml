@@ -51,6 +51,9 @@ jobs:
       - name: Validate complex DXF parser dataset
         run: python tools/check_complex_dxf_dataset.py
 
+      - name: Validate AI-assisted dataset factory
+        run: python tools/validate_dataset_factory.py
+
       - name: Validate external DXF candidate manifest
         run: python tools/check_external_dxf_candidates.py --manifest-only
 
@@ -92,6 +95,13 @@ jobs:
 
       - name: Check dxf-viewer parser compatibility
         run: node tools/check_dxf_viewer_dataset.mjs
+
+      - name: Check dataset-factory dxf-viewer compatibility
+        run: node tools/check_dxf_viewer_dataset.mjs datasets/factory/manifest.json
+
+      - name: Test frontend UI state
+        working-directory: frontend-vue
+        run: npm run test:ui
 
       - name: Build frontend
         working-directory: frontend-vue
@@ -178,6 +188,12 @@ jobs:
 
       - name: Run golden dataset E2E
         run: python tools/run_golden_e2e.py --keep-going
+
+      - name: Run complex review scenarios
+        run: python tools/run_golden_e2e.py --manifest datasets/scenarios/expected.json --keep-going
+
+      - name: Run dataset factory version-pair E2E
+        run: python tools/run_dataset_factory_e2e.py
 
       - name: Run task retry E2E
         run: python tools/run_task_retry_e2e.py

@@ -24,7 +24,9 @@ $goldenArgs = @(
     "--base-url", $BackendUrl,
     "--username", $Username,
     "--password", $Password,
-    "--keep-going"
+    "--keep-going",
+    "--mock-vision-port", "$VisionPort",
+    "--mock-ocr-port", "$OcrPort"
 )
 & $python $goldenArgs
 if ($LASTEXITCODE -ne 0) {

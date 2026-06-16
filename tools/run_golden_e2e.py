@@ -18,6 +18,30 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MANIFEST = ROOT / "datasets" / "rules" / "expected.json"
 
 
+def assert_geometry_center(
+    rule_code: str,
+    entity: dict[str, Any],
+    expected_center: list[float],
+    tolerance: float = 1e-6,
+) -> None:
+    geometry = entity.get("geometry") or {}
+    actual_center = geometry.get("center")
+    if not isinstance(expected_center, list) or len(expected_center) < 2:
+        raise AssertionError(f"{rule_code} expected geometryCenter must contain x and y")
+    if not isinstance(actual_center, list) or len(actual_center) < 2:
+        raise AssertionError(f"{rule_code} issue entity is missing geometry center")
+    try:
+        actual_x, actual_y = float(actual_center[0]), float(actual_center[1])
+        expected_x, expected_y = float(expected_center[0]), float(expected_center[1])
+    except (TypeError, ValueError) as exception:
+        raise AssertionError(f"{rule_code} geometry center contains non-numeric coordinates") from exception
+    if abs(actual_x - expected_x) > tolerance or abs(actual_y - expected_y) > tolerance:
+        raise AssertionError(
+            f"{rule_code} geometry center mismatch: expected [{expected_x}, {expected_y}], "
+            f"got [{actual_x}, {actual_y}]"
+        )
+
+
 @dataclass
 class CaseResult:
     case_id: str
@@ -47,6 +71,30 @@ class MockEvidenceProfile:
     ocr: dict[str, Any] = {"regions": [], "imageWidth": 640, "imageHeight": 480, "engine": "mock-ocr", "language": "eng"}
 
 
+def consume_http_request_body(handler: BaseHTTPRequestHandler) -> None:
+    transfer_encoding = (handler.headers.get("Transfer-Encoding") or "").lower()
+    if "chunked" in transfer_encoding:
+        while True:
+            size_line = handler.rfile.readline()
+            if not size_line:
+                return
+            size_text = size_line.split(b";", 1)[0].strip()
+            if not size_text:
+                continue
+            chunk_size = int(size_text, 16)
+            if chunk_size == 0:
+                while True:
+                    trailer_line = handler.rfile.readline()
+                    if trailer_line in {b"", b"\r\n", b"\n"}:
+                        return
+            handler.rfile.read(chunk_size)
+            handler.rfile.read(2)
+    else:
+        length = int(handler.headers.get("Content-Length") or 0)
+        if length:
+            handler.rfile.read(length)
+
+
 class MockVisionHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         if self.path.startswith("/health"):
@@ -68,9 +116,7 @@ class MockVisionHandler(BaseHTTPRequestHandler):
         return
 
     def consume_body(self) -> None:
-        length = int(self.headers.get("Content-Length") or 0)
-        if length:
-            self.rfile.read(length)
+        consume_http_request_body(self)
 
     def write_json(self, payload: dict[str, Any]) -> None:
         body = json.dumps(payload).encode("utf-8")
@@ -105,9 +151,7 @@ class MockOcrHandler(BaseHTTPRequestHandler):
         return
 
     def consume_body(self) -> None:
-        length = int(self.headers.get("Content-Length") or 0)
-        if length:
-            self.rfile.read(length)
+        consume_http_request_body(self)
 
     def write_json(self, payload: dict[str, Any]) -> None:
         body = json.dumps(payload).encode("utf-8")
@@ -369,6 +413,18 @@ class GoldenE2E:
                 if expected_layer is not None and entity.get("layerName") != expected_layer:
                     raise AssertionError(f"{rule_code} entityRef layer mismatch: expected {expected_layer}, got {entity.get('layerName')}")
                 self.assert_embedded_evidence(issue, "CAD_ENTITY", entity_ref)
+                expected_center = expected.get("geometryCenter")
+                if expected_center is not None:
+                    assert_geometry_center(rule_code, entity, expected_center)
+                missing_owned_tag = expected.get("missingOwnedAttributeTag")
+                if missing_owned_tag:
+                    self.assert_missing_owned_attribute(
+                        rule_code,
+                        entity,
+                        parsed_entities.values(),
+                        str(missing_owned_tag),
+                        bool(expected.get("requireMatchedSibling")),
+                    )
             elif expected_layer is not None:
                 self.assert_embedded_evidence(issue, "CAD_LAYER", expected_layer)
 
@@ -377,6 +433,49 @@ class GoldenE2E:
                 expected_space = expected.get("locationCoordinateSpace")
                 if expected_space and not any((item.get("location") or {}).get("coordinateSpace") == expected_space for item in matches):
                     raise AssertionError(f"{rule_code} expected {evidence_type} evidence in {expected_space} space")
+
+    def assert_missing_owned_attribute(
+        self,
+        rule_code: str,
+        issue_entity: dict[str, Any],
+        parsed_entities: Any,
+        attribute_tag: str,
+        require_matched_sibling: bool,
+    ) -> None:
+        entities = list(parsed_entities)
+        issue_handle = str(issue_entity.get("cadHandle") or "").upper()
+        expected_tag = attribute_tag.upper()
+
+        def is_matching_attribute(entity: dict[str, Any], parent_handle: str) -> bool:
+            geometry = entity.get("geometry") or {}
+            return (
+                entity.get("entityType") == "ATTRIB"
+                and str(geometry.get("tag") or "").upper() == expected_tag
+                and str(geometry.get("parentHandle") or "").upper() == parent_handle
+                and bool(str(entity.get("textValue") or "").strip())
+            )
+
+        if not issue_handle:
+            raise AssertionError(f"{rule_code} issue entity is missing cadHandle")
+        if any(is_matching_attribute(entity, issue_handle) for entity in entities):
+            raise AssertionError(f"{rule_code} issue entity unexpectedly owns populated {expected_tag}")
+        if not require_matched_sibling:
+            return
+
+        block_name = issue_entity.get("blockName")
+        sibling_handles = [
+            str(entity.get("cadHandle") or "").upper()
+            for entity in entities
+            if entity.get("entityType") == "INSERT"
+            and entity.get("id") != issue_entity.get("id")
+            and entity.get("blockName") == block_name
+        ]
+        if not any(
+            sibling_handle
+            and any(is_matching_attribute(entity, sibling_handle) for entity in entities)
+            for sibling_handle in sibling_handles
+        ):
+            raise AssertionError(f"{rule_code} expected another {block_name} instance with populated {expected_tag}")
 
     def assert_embedded_evidence(self, issue: dict[str, Any], evidence_type: str, source_id: str) -> None:
         matches = [

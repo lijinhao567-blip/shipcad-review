@@ -26,7 +26,17 @@ REQUIRED_FILES = [
     "datasets/vision/classes.json",
     "datasets/vision/data.yaml",
     "datasets/vision/manifest.json",
+    "datasets/vision/public_candidate_manifest.json",
+    "datasets/vision/positive_boost_generation.json",
+    "datasets/scenarios/expected.json",
     "datasets/external/manifest.json",
+    "datasets/external/dwg_manifest.json",
+    "tools/prepare_public_vision_candidates.py",
+    "tools/diagnose_public_vision_candidates.py",
+    "tools/export_public_vision_negatives.py",
+    "tools/create_vision_annotation_task.py",
+    "docs/vision_annotation_guidelines.md",
+    "deploy/run-vision-positive-boost-smoke.ps1",
 ]
 PROHIBITED_SUFFIXES = {
     ".env",
@@ -112,6 +122,8 @@ def run_python_check(repo: Path, script: str, *script_args: str) -> Check:
         [sys.executable, script, *script_args],
         cwd=repo,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         capture_output=True,
         check=False,
     )
@@ -210,9 +222,11 @@ def main() -> int:
     checks.append(run_python_check(repo, "tools/check_rule_golden_coverage.py"))
     checks.append(run_python_check(repo, "tools/check_complex_dxf_dataset.py"))
     checks.append(run_python_check(repo, "tools/check_external_dxf_candidates.py", "--manifest-only"))
+    checks.append(run_python_check(repo, "tools/check_external_dwg_candidates.py", "--manifest-only"))
     checks.append(
         run_python_check(repo, "tools/validate_vision_dataset.py")
     )
+    checks.append(run_python_check(repo, "tools/validate_public_vision_candidates.py"))
     if not args.skip_secret_scan:
         checks.append(run_python_check(repo, "tools/run_secret_scan.py"))
 

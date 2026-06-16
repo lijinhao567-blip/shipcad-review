@@ -1,6 +1,6 @@
-# External DXF Candidates
+# External CAD Candidates
 
-This directory stores metadata only. Third-party DXF files are not committed to the repository.
+This directory stores metadata only. Third-party DXF/DWG files are not committed to the repository.
 
 `manifest.json` pins every candidate to a specific source commit and records:
 
@@ -21,6 +21,13 @@ To validate only the tracked manifest without network access:
 
 ```powershell
 .\.venv\Scripts\python.exe tools\check_external_dxf_candidates.py --manifest-only
+```
+
+`dwg_manifest.json` records official LibreDWG DWG regression files pinned to a specific LibreDWG commit. They validate DWG decode, `dwg2dxf` conversion, and structured parsing:
+
+```powershell
+.\.venv\Scripts\python.exe tools\check_external_dwg_candidates.py --manifest-only
+.\.venv\Scripts\python.exe tools\check_external_dwg_candidates.py
 ```
 
 These samples are compatibility and regression candidates. They are not rule-compliance ground truth and must not be used to claim classification-society compliance.

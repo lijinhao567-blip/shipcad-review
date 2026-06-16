@@ -1,6 +1,10 @@
 package com.shipcad.review.dto;
 
 import com.shipcad.review.domain.IssueStatus;
+import com.shipcad.review.domain.Drawing;
+import com.shipcad.review.domain.DrawingVersion;
+import com.shipcad.review.domain.Project;
+import com.shipcad.review.domain.ReviewTask;
 import com.shipcad.review.domain.UserRole;
 import jakarta.validation.constraints.NotBlank;
 import java.time.Instant;
@@ -104,6 +108,44 @@ public final class ApiDtos {
     }
 
     public record ReportRequest(@NotBlank String taskId) {
+    }
+
+    public record DemoImportResponse(
+            Project project,
+            Drawing drawing,
+            DrawingVersion leftVersion,
+            DrawingVersion rightVersion,
+            ReviewTask leftTask,
+            ReviewTask rightTask,
+            String message
+    ) {
+    }
+
+    public record KnowledgeGraphNode(
+            String id,
+            String type,
+            String label,
+            String detail,
+            Map<String, Object> metrics
+    ) {
+    }
+
+    public record KnowledgeGraphEdge(String from, String to, String relation, String label) {
+    }
+
+    public record KnowledgeGraphResponse(
+            List<KnowledgeGraphNode> nodes,
+            List<KnowledgeGraphEdge> edges,
+            int ruleCount,
+            int clauseCount,
+            int issueCount,
+            int evidenceCount,
+            List<String> evidenceTypes,
+            int ruleCoveragePercent,
+            List<String> rulesWithoutClause,
+            List<String> clausesWithoutRule,
+            List<String> qualityNotes
+    ) {
     }
 
     public record WorkerParseResponse(List<WorkerEntity> entities, WorkerSummary summary) {

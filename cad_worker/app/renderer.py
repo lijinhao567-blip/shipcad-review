@@ -23,6 +23,7 @@ def render_dxf_to_png(path: Path, output_path: Path, width: int = 1600, height: 
         import matplotlib.pyplot as plt
         from ezdxf.addons.drawing import Frontend, RenderContext
         from ezdxf.addons.drawing.matplotlib import MatplotlibBackend
+        from ezdxf.addons.drawing.properties import LayoutProperties
     except ImportError as exc:
         raise DxfRenderUnavailable("DXF rendering requires matplotlib. Install cad_worker requirements.") from exc
 
@@ -41,10 +42,18 @@ def render_dxf_to_png(path: Path, output_path: Path, width: int = 1600, height: 
 
     try:
         context = RenderContext(doc)
-        backend = MatplotlibBackend(ax)
-        Frontend(context, backend).draw_layout(modelspace, finalize=True)
+        layout_properties = LayoutProperties.from_layout(modelspace)
+        layout_properties.set_colors("#ffffff")
+        backend = MatplotlibBackend(ax, adjust_figure=False)
+        Frontend(context, backend).draw_layout(
+            modelspace,
+            finalize=True,
+            layout_properties=layout_properties,
+        )
+        fig.canvas.draw()
         x_min, x_max = ax.get_xlim()
         y_min, y_max = ax.get_ylim()
+        display_x, display_y, display_width, display_height = ax.get_window_extent().bounds
         fig.savefig(output_path, dpi=dpi, facecolor="white", edgecolor="white")
     finally:
         plt.close(fig)
@@ -60,5 +69,11 @@ def render_dxf_to_png(path: Path, output_path: Path, width: int = 1600, height: 
             "minY": min(float(y_min), float(y_max)),
             "maxX": max(float(x_min), float(x_max)),
             "maxY": max(float(y_min), float(y_max)),
+        },
+        "rasterBounds": {
+            "minX": float(display_x),
+            "minY": float(height - (display_y + display_height)),
+            "maxX": float(display_x + display_width),
+            "maxY": float(height - display_y),
         },
     }

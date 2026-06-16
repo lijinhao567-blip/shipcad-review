@@ -51,6 +51,11 @@ function errorMessage(value: unknown): string {
   return value instanceof Error ? value.message : String(value)
 }
 
+// Keep normal preview fast; only automated smoke needs a readable WebGL buffer.
+function preserveDrawingBufferForSmoke(): boolean {
+  return new URLSearchParams(window.location.search).has('dxf-preview-smoke')
+}
+
 async function load(url: string) {
   if (!viewer || !url) return
   const seq = ++loadSeq
@@ -302,6 +307,7 @@ onMounted(async () => {
     clearColor: new Color('#ffffff'),
     clearAlpha: 1,
     colorCorrection: true,
+    preserveDrawingBuffer: preserveDrawingBufferForSmoke(),
     retainParsedDxf: true
   })
   viewer.Subscribe('message', (event) => {
@@ -354,9 +360,10 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 520px;
   overflow: hidden;
-  border: 1px solid #d9e1ea;
+  border: 1px solid #263244;
   border-radius: 8px;
-  background: #fff;
+  background: #0b1120;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.03);
 }
 
 .dxf-webgl-host {
@@ -373,17 +380,18 @@ onBeforeUnmount(() => {
   width: min(260px, calc(100% - 24px));
   max-height: calc(100% - 24px);
   overflow: auto;
-  border: 1px solid #d9e1ea;
+  border: 1px solid rgba(148, 163, 184, .28);
   border-radius: 8px;
   padding: 12px;
-  background: rgba(255,255,255,.94);
-  color: #172033;
+  background: rgba(15, 23, 42, .88);
+  color: #f8fafc;
   font-size: 13px;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, .10);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .28);
+  backdrop-filter: blur(10px);
 }
 
 .dxf-meta span {
-  color: #667085;
+  color: #cbd5e1;
 }
 
 .viewer-tools {
@@ -394,8 +402,15 @@ onBeforeUnmount(() => {
 
 .viewer-tools button {
   flex: 1;
+  border: 1px solid rgba(148, 163, 184, .28);
   padding: 7px 8px;
+  background: rgba(255,255,255,.08);
+  color: #f8fafc;
   font-size: 12px;
+}
+
+.viewer-tools button:hover {
+  background: rgba(20, 184, 166, .22);
 }
 
 .viewer-tools button:disabled {
@@ -429,17 +444,18 @@ onBeforeUnmount(() => {
 }
 
 .layer-row.marked {
-  background: #fff7ed;
+  background: rgba(251, 146, 60, .16);
 }
 
 .layer-row.selected {
   outline: 2px solid #dc2626;
+  outline-offset: 1px;
 }
 
 .layer-row i {
   width: 10px;
   height: 10px;
-  border: 1px solid #d9e1ea;
+  border: 1px solid rgba(255,255,255,.35);
   border-radius: 999px;
   flex: 0 0 auto;
 }

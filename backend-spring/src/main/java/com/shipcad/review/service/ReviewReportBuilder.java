@@ -90,6 +90,15 @@ public class ReviewReportBuilder {
             if (entity != null) {
                 builder.append("- CAD实体证据：").append(entityDetail(entity)).append("\n");
             }
+            String knowledgeBasis = knowledgeBasis(issue);
+            if (!knowledgeBasis.isBlank()) {
+                builder.append("- 审查依据与整改建议：").append(knowledgeBasis).append("\n");
+            }
+            String visionBasis = visionEvidenceBasis(issue);
+            if (!visionBasis.isBlank()) {
+                builder.append("- YOLO视觉证据：").append(visionBasis).append("\n")
+                        .append("- 视觉证据边界：当前视觉证据仅证明模型检测结果，不单独代表真实图纸准确率或最终审图结论。\n");
+            }
             if (issue.aiExplanation != null) {
                 builder.append("- AI辅助解释：").append(value(issue.aiExplanation.summary)).append("\n")
                         .append("- AI证据原因：").append(value(issue.aiExplanation.reason)).append("\n")
@@ -200,8 +209,98 @@ public class ReviewReportBuilder {
                 .collect(Collectors.joining(" | "));
     }
 
+    private String knowledgeBasis(ReviewIssue issue) {
+        if (issue.evidences == null || issue.evidences.isEmpty()) {
+            return "";
+        }
+        return issue.evidences.stream()
+                .filter(evidence -> evidence.evidenceType != null && "KNOWLEDGE_CLAUSE".equals(evidence.evidenceType.name()))
+                .map(evidence -> shorten(value(evidence.summary), 180))
+                .distinct()
+                .collect(Collectors.joining("；"));
+    }
+
+    private String visionEvidenceBasis(ReviewIssue issue) {
+        if (issue.evidences == null || issue.evidences.isEmpty()) {
+            return "";
+        }
+        return issue.evidences.stream()
+                .filter(evidence -> evidence.evidenceType != null && "YOLO_SYMBOL".equals(evidence.evidenceType.name()))
+                .map(this::visionEvidenceSummary)
+                .distinct()
+                .collect(Collectors.joining("；"));
+    }
+
+    private String visionEvidenceSummary(ReviewEvidence evidence) {
+        Map<String, Object> payload = jsonMap(evidence.payloadJson);
+        String className = stringValue(payload.get("className"));
+        if (className.isBlank()) {
+            className = classFromSourceId(evidence.sourceId);
+        }
+        if (className.isBlank()) {
+            className = "unknown";
+        }
+        String confidence = confidenceText(numberValue(payload.get("confidence"), evidence.confidence));
+        String box = boxText(payload.get("xyxy"));
+        String inputSource = stringValue(payload.get("inputSource"));
+        String engine = stringValue(payload.get("engine"));
+        if (engine.isBlank()) {
+            engine = value(evidence.sourceLabel);
+        }
+        return "类别 " + className
+                + "，置信度 " + confidence
+                + (box.isBlank() ? "" : "，像素框 " + box)
+                + (inputSource.isBlank() ? "" : "，来源 " + inputSource)
+                + (engine.isBlank() || "-".equals(engine) ? "" : "，引擎 " + engine);
+    }
+
     private String evidenceSummary(ReviewEvidence evidence) {
         return value(evidence.evidenceType) + ": " + shorten(value(evidence.summary), 120);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> jsonMap(String value) {
+        if (value == null || value.isBlank()) {
+            return Map.of();
+        }
+        try {
+            Map<String, Object> parsed = mapper.readValue(value, Map.class);
+            return parsed == null ? Map.of() : parsed;
+        } catch (JsonProcessingException ignored) {
+            return Map.of();
+        }
+    }
+
+    private String stringValue(Object value) {
+        return value instanceof String string && !string.isBlank() ? string : "";
+    }
+
+    private Double numberValue(Object primary, Double fallback) {
+        if (primary instanceof Number number) {
+            return number.doubleValue();
+        }
+        return fallback;
+    }
+
+    private String confidenceText(Double value) {
+        return value == null ? "-" : String.format(java.util.Locale.ROOT, "%.2f", value);
+    }
+
+    private String boxText(Object value) {
+        if (!(value instanceof List<?> values) || values.size() != 4) {
+            return "";
+        }
+        return values.stream()
+                .map(item -> item instanceof Number number ? String.format(java.util.Locale.ROOT, "%.1f", number.doubleValue()) : "-")
+                .collect(Collectors.joining(", ", "[", "]"));
+    }
+
+    private String classFromSourceId(String sourceId) {
+        if (sourceId == null || !sourceId.startsWith("symbol:")) {
+            return "";
+        }
+        int end = sourceId.indexOf('#');
+        return end > "symbol:".length() ? sourceId.substring("symbol:".length(), end) : "";
     }
 
     private void appendGeometryValue(StringBuilder builder, Map<String, Object> geometry, String key) {

@@ -340,6 +340,25 @@ Run `tools/validate_vision_dataset.py` before training or publishing data:
 
 The validator checks class ID stability, split directories, image/label pairing, normalized boxes, manifest provenance, explicit license, public-release approval, image and source DXF hashes, class counts, negative counts and source-group isolation. Full-image observations carry title/revision regions; tile observations carry small welding/section symbols. Empty tile label files are intentional negatives.
 
+### Positive Boost Dataset
+
+`datasets/vision/positive_boost_generation.json` defines a smaller reproducible synthetic boost set for Phase 1 YOLO iteration. It reuses the same reviewed generator and taxonomy as the standard baseline, but reduces the source count to 30 groups and raises near-term emphasis on `welding_symbol` and `section_marker` so quick retraining smoke tests can exercise positive symbol learning without regenerating the full baseline.
+
+Generate and validate it with:
+
+```powershell
+.\deploy\run-vision-positive-boost-smoke.ps1
+```
+
+The current smoke output under `.run/vision-positive-boost/` contains 30 source groups split `22/4/4`, 1,372 images, 1,880 labeled boxes and 240 target-free negative images. The current rendered observations are:
+
+- `welding_symbol`: 920
+- `section_marker`: 720
+- `title_block`: 120
+- `revision_block`: 120
+
+This dataset is a synthetic positive-sample accelerator for small retraining and regression checks. It proves the generation, annotation, split-isolation and validation contracts for additional positive examples; it does not prove real shipyard drawing accuracy, public-domain generalization, or final model quality.
+
 ### Frozen Public Vision Test
 
 `datasets/vision/public_test_manifest.json` freezes an independent public engineering-drawing test set without vendoring third-party CAD files. Version `0.1.0` contains 24 reviewed Oxcart DXF drawings pinned to commit `8b985484d738cbd412e027a4a9271681ee155cae`. Each manifest entry records the immutable download URL, source page, source path, SHA-256, file size, GPL-3.0-only license, annotation method and generated runtime paths.

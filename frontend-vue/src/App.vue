@@ -1,6 +1,20 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { api, type AccessProfile, type AuditLogPage, type Dashboard, type Drawing, type DrawingVersion, type HealthComponent, type ManagedUser, type ParsedEntity, type Project, type ProjectMember, type RemediationRecord, type ReportDocument, type ReviewEvidence, type ReviewIssue, type ReviewTask, type ReviewTaskStep, type SystemHealth, type UserView, type VersionCompareResponse } from './api'
+import {
+  Activity,
+  BadgeAlert,
+  FileBarChart,
+  FolderKanban,
+  LayoutDashboard,
+  Network,
+  RefreshCcw,
+  Search,
+  ShieldCheck,
+  ShipWheel,
+  UsersRound,
+} from '@lucide/vue'
+import cytoscape, { type Core } from 'cytoscape'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, reactive, ref, watch, type Component } from 'vue'
+import { api, type AccessProfile, type AuditLogPage, type Dashboard, type DemoImportResponse, type Drawing, type DrawingVersion, type HealthComponent, type KnowledgeGraphResponse, type ManagedUser, type ParsedEntity, type Project, type ProjectMember, type RemediationRecord, type ReportDocument, type ReviewEvidence, type ReviewIssue, type ReviewTask, type ReviewTaskStep, type SystemHealth, type UserView, type VersionCompareResponse } from './api'
 import {
   buildContextCards,
   buildReviewTaskStatus,
@@ -17,11 +31,19 @@ import {
   buildReportActionState,
   filterTaskIssues,
 } from './reviewWorkspace'
+import {
+  buildKnowledgeGraphElements,
+  buildKnowledgeGraphReadiness,
+  filterKnowledgeGraphNodes,
+  summarizeKnowledgeCoverage,
+} from './knowledgeGraph'
+import { formatVisionEvidence, summarizeVisionEvidenceSet } from './visionEvidence'
+import { type MainTab, visibleNavItems } from './navigation'
 
 const DxfViewerPreview = defineAsyncComponent(() => import('./components/DxfViewerPreview.vue'))
 const DxfCanvasDiagnostics = defineAsyncComponent(() => import('./components/DxfCanvas.vue'))
 
-const tab = ref<'dashboard' | 'projects' | 'issues' | 'reports' | 'status' | 'audit' | 'users'>('dashboard')
+const tab = ref<MainTab>('dashboard')
 const loginState = reactive({ username: '', password: '', label: '未登录' })
 const authenticated = ref(Boolean(api.token))
 const currentUser = ref<UserView | null>(null)
@@ -124,6 +146,16 @@ const issues = ref<ReviewIssue[]>([])
 const entities = ref<ParsedEntity[]>([])
 const versionEvidences = ref<ReviewEvidence[]>([])
 const loading = ref(false)
+const demoImporting = ref(false)
+const demoImportMessage = ref('')
+const multimodalDemoRunning = ref(false)
+const multimodalDemoMessage = ref('')
+const knowledgeGraph = ref<KnowledgeGraphResponse | null>(null)
+const knowledgeLoading = ref(false)
+const knowledgeMessage = ref('')
+const knowledgeSearch = ref('')
+const knowledgeGraphCanvas = ref<HTMLDivElement | null>(null)
+let knowledgeCy: Core | null = null
 const selectedManagedUser = computed(() => managedUsers.value.find((user) => user.id === selectedManagedUserId.value))
 const availableProjectMemberUsers = computed(() => {
   const assigned = new Set(projectMembers.value.map((member) => member.userId))
@@ -193,6 +225,7 @@ const selectedIssueReportRef = computed(() => {
   return reportDocument.value.id
 })
 const previewVisionEvidences = computed(() => versionEvidences.value.filter((evidence) => evidence.evidenceType === 'YOLO_SYMBOL'))
+const previewVisionSummary = computed(() => summarizeVisionEvidenceSet(previewVisionEvidences.value))
 const previewOcrEvidences = computed(() => versionEvidences.value.filter((evidence) => evidence.evidenceType === 'OCR_TEXT'))
 const selectedReportTask = computed(() => tasks.value.find((task) => task.id === selectedTask.value))
 const selectedReportVersion = computed(() => versions.value.find((version) => version.id === selectedReportTask.value?.versionId))
@@ -323,6 +356,79 @@ const compareTextChangeCount = computed(() => (compareResult.value?.addedTexts.l
 const compareLayerChangeCount = computed(() => (compareResult.value?.addedLayers.length ?? 0) + (compareResult.value?.removedLayers.length ?? 0))
 const compareBlockChangeCount = computed(() => (compareResult.value?.addedBlocks.length ?? 0) + (compareResult.value?.removedBlocks.length ?? 0))
 const compareRiskCount = computed(() => compareResult.value?.riskHints.length ?? 0)
+const knowledgeGraphNodes = computed(() => knowledgeGraph.value?.nodes ?? [])
+const filteredKnowledgeGraphNodes = computed(() => filterKnowledgeGraphNodes(knowledgeGraphNodes.value, knowledgeSearch.value))
+const knowledgeGraphEdges = computed(() => knowledgeGraph.value?.edges ?? [])
+const knowledgeEvidenceLabels = computed(() => (knowledgeGraph.value?.evidenceTypes ?? []).map(evidenceTypeLabel))
+const knowledgeGraphElements = computed(() => buildKnowledgeGraphElements(knowledgeGraph.value, knowledgeSearch.value))
+const knowledgeCoverageText = computed(() => summarizeKnowledgeCoverage(knowledgeGraph.value))
+const knowledgeReadiness = computed(() => buildKnowledgeGraphReadiness(knowledgeGraph.value))
+const knowledgeNodeTypeCounts = computed(() => knowledgeGraphNodes.value.reduce<Record<string, number>>((counts, node) => {
+  counts[node.type] = (counts[node.type] ?? 0) + 1
+  return counts
+}, {}))
+const knowledgeRuleCoverageText = computed(() => `${knowledgeGraph.value?.ruleCoveragePercent ?? 0}%`)
+const navIconComponents: Record<string, Component> = {
+  'activity': Activity,
+  'badge-alert': BadgeAlert,
+  'file-bar-chart': FileBarChart,
+  'folder-kanban': FolderKanban,
+  'layout-dashboard': LayoutDashboard,
+  'network': Network,
+  'shield-check': ShieldCheck,
+  'users-round': UsersRound,
+}
+const visibleNavigation = computed(() => visibleNavItems(authenticated.value, can))
+const activeNavItem = computed(() => visibleNavigation.value.find((item) => item.key === tab.value))
+const pageChrome = computed(() => {
+  const issueCount = selectedTaskDetailIssues.value.length
+  const projectLabel = selectedProject.value?.name ?? '未选择项目'
+  const drawingLabel = selectedDrawing.value?.drawingNo ?? '未选择图纸'
+  const versionLabelText = currentVersion.value?.versionNo ?? '未选择版本'
+  const labels: Record<MainTab, { eyebrow: string; title: string; detail: string }> = {
+    dashboard: {
+      eyebrow: 'Overview',
+      title: '统计看板',
+      detail: `项目 ${dashboard.value?.projectCount ?? 0} 个，未关闭问题 ${dashboard.value?.openIssueCount ?? 0} 项`,
+    },
+    projects: {
+      eyebrow: 'Project archive',
+      title: '项目与图纸',
+      detail: `${projectLabel} / ${drawingLabel} / ${versionLabelText}`,
+    },
+    issues: {
+      eyebrow: 'Review workspace',
+      title: '问题闭环',
+      detail: selectedTaskDetail.value ? `${taskStageLabel(selectedTaskDetail.value)} / ${issueCount} 项问题` : '选择版本后发起审查任务',
+    },
+    reports: {
+      eyebrow: 'Reports',
+      title: '报告与对比',
+      detail: selectedReportTask.value ? taskLabel(selectedReportTask.value) : '生成审查报告并对比版本差异',
+    },
+    knowledge: {
+      eyebrow: 'Knowledge graph',
+      title: '知识图谱',
+      detail: knowledgeGraph.value ? knowledgeCoverageText.value : '规则、条款、问题与证据关系',
+    },
+    users: {
+      eyebrow: 'Access control',
+      title: '账号与用户',
+      detail: currentUser.value ? `${roleName(currentUser.value.role)} / ${currentUser.value.username}` : '管理账号、角色与项目成员',
+    },
+    audit: {
+      eyebrow: 'Audit trail',
+      title: '审计日志',
+      detail: `${auditPage.value?.total ?? 0} 条关键操作记录`,
+    },
+    status: {
+      eyebrow: 'Runtime health',
+      title: '系统状态',
+      detail: systemHealth.value ? healthStatusLabel(systemHealth.value.status) : '检查后端、队列、存储和 Worker',
+    },
+  }
+  return labels[tab.value]
+})
 
 function versionLabel(version: DrawingVersion): string {
   const drawing = drawings.value.find((item) => item.id === version.drawingId)
@@ -1105,6 +1211,99 @@ async function runReview() {
   await waitForTask(task.id)
 }
 
+async function importDemoSample() {
+  demoImporting.value = true
+  demoImportMessage.value = '正在创建演示项目、图纸、两个版本和审查任务...'
+  try {
+    const result = await api.request<DemoImportResponse>('/api/demo/import-sample', { method: 'POST' })
+    drawingForm.projectId = result.project.id
+    uploadForm.drawingId = result.drawing.id
+    selectedReviewVersion.value = result.leftVersion.id
+    previewVersionId.value = result.leftVersion.id
+    selectedTask.value = result.leftTask.id
+    selectedTaskDetailId.value = result.leftTask.id
+    compare.leftId = result.leftVersion.id
+    compare.rightId = result.rightVersion.id
+    compareResult.value = null
+    compareMessage.value = ''
+    tab.value = 'issues'
+    demoImportMessage.value = `${result.message} 正在等待审查任务完成...`
+    await refreshAll()
+    await waitForTask(result.leftTask.id)
+    await waitForTask(result.rightTask.id)
+    selectedReviewVersion.value = result.leftVersion.id
+    previewVersionId.value = result.leftVersion.id
+    selectedTask.value = result.leftTask.id
+    selectedTaskDetailId.value = result.leftTask.id
+    compare.leftId = result.leftVersion.id
+    compare.rightId = result.rightVersion.id
+    await refreshAll()
+    await refreshKnowledgeGraph()
+    demoImportMessage.value = '演示样例导入完成：可查看问题定位、生成报告，并在“报告与对比”中执行版本对比。'
+  } catch (reason) {
+    demoImportMessage.value = `演示样例导入失败：${messageOf(reason)}`
+  } finally {
+    demoImporting.value = false
+  }
+}
+
+async function runMultimodalDemoReview() {
+  const versionId = selectedReviewVersion.value || currentVersion.value?.id || ''
+  if (!versionId) {
+    multimodalDemoMessage.value = '请先导入演示样例或选择一个图纸版本'
+    return
+  }
+  multimodalDemoRunning.value = true
+  multimodalDemoMessage.value = '正在发起自动 Vision/OCR 多模态审查任务...'
+  try {
+    const task = await api.request<ReviewTask>('/api/review-tasks', {
+      method: 'POST',
+      body: JSON.stringify({
+        versionId,
+        autoVision: true,
+        autoOcr: true,
+        forceRender: false,
+        visionConfidence: Number(reviewOptions.visionConfidence),
+        ocrConfidence: Number(reviewOptions.ocrConfidence)
+      })
+    })
+    selectedReviewVersion.value = versionId
+    selectedTask.value = task.id
+    selectedTaskDetailId.value = task.id
+    previewVersionId.value = versionId
+    tab.value = 'issues'
+    await refreshAll()
+    await waitForTask(task.id)
+    await refreshKnowledgeGraph()
+    const finished = tasks.value.find((item) => item.id === task.id)
+    if (finished?.status === 'FINISHED') {
+      multimodalDemoMessage.value = '多模态审查完成：任务步骤中可查看 RENDER、VISION、OCR、RULES，问题详情可查看 YOLO/OCR/知识条款证据。'
+    } else {
+      multimodalDemoMessage.value = `多模态审查未完成：${finished?.errorMessage || finished?.status || '未知状态'}`
+    }
+  } catch (reason) {
+    multimodalDemoMessage.value = `多模态审查启动失败：${messageOf(reason)}`
+  } finally {
+    multimodalDemoRunning.value = false
+  }
+}
+
+async function refreshKnowledgeGraph() {
+  if (!api.token) {
+    knowledgeGraph.value = null
+    return
+  }
+  knowledgeLoading.value = true
+  knowledgeMessage.value = ''
+  try {
+    knowledgeGraph.value = await api.request<KnowledgeGraphResponse>('/api/knowledge-clauses/graph')
+  } catch (reason) {
+    knowledgeMessage.value = `知识图谱加载失败：${messageOf(reason)}`
+  } finally {
+    knowledgeLoading.value = false
+  }
+}
+
 async function runVisionDetection() {
   if (!previewVersionId.value) {
     visionMessage.value = '请选择图纸版本'
@@ -1439,6 +1638,9 @@ function taskStepDetail(step: ReviewTaskStep): string {
 }
 
 function formatEvidence(evidence: ReviewEvidence): string {
+  if (evidence.evidenceType === 'YOLO_SYMBOL') {
+    return formatVisionEvidence(evidence)
+  }
   const source = evidence.sourceId || evidence.sourceLabel || '-'
   const sourceEvidenceId = sourceEvidenceIdOf(evidence)
   const summary = evidence.summary || evidence.payloadJson || '-'
@@ -1489,6 +1691,93 @@ function evidenceTypeLabel(type: string): string {
     OCR_TEXT: 'OCR文字'
   }
   return labels[type] ?? type
+}
+
+function graphTypeLabel(type: string): string {
+  const labels: Record<string, string> = {
+    RULE: '规则',
+    CLAUSE: '知识条款',
+    ISSUE: '问题',
+    EVIDENCE_TYPE: '证据类型'
+  }
+  return labels[type] ?? type
+}
+
+function graphRelationLabel(relation: string): string {
+  const labels: Record<string, string> = {
+    BASED_ON: '依据',
+    TRIGGERED_BY: '命中',
+    SUPPORTED_BY: '支撑',
+    CITES: '引用'
+  }
+  return labels[relation] ?? relation
+}
+
+function graphNodeLabel(id: string): string {
+  const node = knowledgeGraph.value?.nodes.find((item) => item.id === id)
+  return node ? `${graphTypeLabel(node.type)} / ${node.label}` : id
+}
+
+function graphNodeMetricsText(node: KnowledgeGraphResponse['nodes'][number]): string {
+  const entries = Object.entries(node.metrics ?? {})
+    .filter(([, value]) => value !== null && value !== undefined && value !== '')
+    .map(([key, value]) => `${key}=${String(value)}`)
+  return entries.length ? entries.join(' / ') : '-'
+}
+
+function renderKnowledgeGraph(): void {
+  if (tab.value !== 'knowledge' || !knowledgeGraphCanvas.value || !knowledgeGraph.value) return
+  knowledgeCy?.destroy()
+  knowledgeCy = cytoscape({
+    container: knowledgeGraphCanvas.value,
+    elements: knowledgeGraphElements.value,
+    layout: { name: 'breadthfirst', directed: true, spacingFactor: 1.25, padding: 24 },
+    style: [
+      {
+        selector: 'node',
+        style: {
+          'background-color': '#64748b',
+          color: '#172033',
+          label: 'data(label)',
+          'font-size': '10px',
+          'text-valign': 'center',
+          'text-halign': 'center',
+          'text-wrap': 'wrap',
+          'text-max-width': '120px',
+          width: '58px',
+          height: '58px',
+          'border-width': '2px',
+          'border-color': '#ffffff',
+        },
+      },
+      { selector: '.kg-clause', style: { 'background-color': '#0f766e', color: '#064e3b' } },
+      { selector: '.kg-rule', style: { 'background-color': '#2563eb', color: '#1e3a8a' } },
+      { selector: '.kg-issue', style: { 'background-color': '#b45309', color: '#78350f' } },
+      { selector: '.kg-evidence-type', style: { 'background-color': '#7c3aed', color: '#4c1d95' } },
+      {
+        selector: 'edge',
+        style: {
+          width: '2px',
+          'line-color': '#94a3b8',
+          'target-arrow-color': '#94a3b8',
+          'target-arrow-shape': 'triangle',
+          'curve-style': 'bezier',
+          label: 'data(label)',
+          'font-size': '9px',
+          color: '#475467',
+          'text-background-color': '#ffffff',
+          'text-background-opacity': 0.85,
+          'text-background-padding': '2px',
+        },
+      },
+    ],
+  })
+  knowledgeCy.fit(undefined, 24)
+}
+
+function destroyKnowledgeGraph(): void {
+  knowledgeCy?.destroy()
+  knowledgeCy = null
 }
 
 function barRows(data: Record<string, number> = {}) {
@@ -1548,6 +1837,15 @@ watch(tab, (nextTab) => {
   if (nextTab === 'projects' && can('PROJECT_MEMBER_MANAGE')) {
     refreshManagedUsers().then(refreshProjectMembers).catch(() => undefined)
   }
+  if (nextTab === 'knowledge') {
+    requestAnimationFrame(renderKnowledgeGraph)
+  } else {
+    destroyKnowledgeGraph()
+  }
+})
+
+watch(knowledgeGraphElements, () => {
+  requestAnimationFrame(renderKnowledgeGraph)
 })
 
 watch(() => selectedProject.value?.id, () => {
@@ -1556,7 +1854,10 @@ watch(() => selectedProject.value?.id, () => {
   }
 })
 
-onBeforeUnmount(releasePreviewFileUrl)
+onBeforeUnmount(() => {
+  releasePreviewFileUrl()
+  destroyKnowledgeGraph()
+})
 
 onMounted(() => {
   refreshSystemHealth().catch(() => undefined)
@@ -1574,9 +1875,12 @@ onMounted(() => {
 <template>
   <main class="shell">
     <aside class="sidebar">
-      <div>
-        <p class="eyebrow">ShipCAD Review</p>
-        <h1>船舶CAD图纸AI智能审查平台</h1>
+      <div class="brand-block">
+        <span class="brand-mark" aria-hidden="true"><ShipWheel :size="24" /></span>
+        <div>
+          <p class="eyebrow">ShipCAD Review</p>
+          <h1>船舶CAD图纸AI智能审查平台</h1>
+        </div>
       </div>
 
       <form class="login panel" @submit.prevent="login">
@@ -1590,24 +1894,43 @@ onMounted(() => {
         <span v-if="currentUser">{{ roleLabel }} / {{ currentUser.username }}</span>
       </form>
 
-      <nav>
-        <button :class="{ active: tab === 'dashboard' }" @click="tab = 'dashboard'">统计看板</button>
-        <button :class="{ active: tab === 'projects' }" @click="tab = 'projects'">项目与图纸</button>
-        <button :class="{ active: tab === 'issues' }" @click="tab = 'issues'">问题闭环</button>
-        <button :class="{ active: tab === 'reports' }" @click="tab = 'reports'">报告与对比</button>
-        <button v-if="authenticated" :class="{ active: tab === 'users' }" @click="tab = 'users'">账号与用户</button>
-        <button v-if="can('AUDIT_VIEW')" :class="{ active: tab === 'audit' }" @click="tab = 'audit'">审计日志</button>
-        <button :class="{ active: tab === 'status' }" @click="tab = 'status'">系统状态</button>
+      <nav class="main-nav" aria-label="主导航">
+        <button
+          v-for="item in visibleNavigation"
+          :key="item.key"
+          type="button"
+          :class="{ active: tab === item.key }"
+          @click="tab = item.key; if (item.key === 'knowledge') refreshKnowledgeGraph()"
+        >
+          <component :is="navIconComponents[item.icon]" :size="18" aria-hidden="true" />
+          <span>{{ item.label }}</span>
+        </button>
       </nav>
     </aside>
 
     <section class="content">
       <div class="topline">
-        <div>
-          <strong>{{ loading ? '同步中...' : '商业化MVP工作台' }}</strong>
-          <span class="role-badge">{{ roleLabel }}</span>
+        <div class="page-heading">
+          <span class="page-icon" aria-hidden="true">
+            <component :is="activeNavItem ? navIconComponents[activeNavItem.icon] : LayoutDashboard" :size="22" />
+          </span>
+          <div>
+            <p class="eyebrow">{{ pageChrome.eyebrow }}</p>
+            <strong>{{ pageChrome.title }}</strong>
+            <small>{{ pageChrome.detail }}</small>
+          </div>
         </div>
-        <button @click="refreshAll">刷新</button>
+        <div class="top-actions">
+          <div class="command-chip">
+            <Search :size="15" aria-hidden="true" />
+            <span>{{ loading ? '同步中...' : '工作台已就绪' }}</span>
+          </div>
+          <span class="role-badge">{{ roleLabel }}</span>
+          <button type="button" class="icon-button" aria-label="刷新全部数据" @click="refreshAll">
+            <RefreshCcw :size="17" aria-hidden="true" />
+            <span>刷新</span>
+          </button>
+        </div>
       </div>
 
       <div class="workflow-panel">
@@ -1673,6 +1996,33 @@ onMounted(() => {
       </section>
 
       <section v-if="tab === 'dashboard'">
+        <div v-if="can('PROJECT_WRITE') && can('VERSION_UPLOAD') && can('REVIEW_EXECUTE')" class="panel">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">Demo setup</p>
+              <h2>一键演示样例导入</h2>
+              <p class="hint">自动创建演示项目、图纸、V1缺陷样例、V2正常样例，并发起两个审查任务。</p>
+            </div>
+            <button type="button" :disabled="demoImporting || loading" @click="importDemoSample">
+              {{ demoImporting ? '导入中...' : '导入演示样例' }}
+            </button>
+          </div>
+          <p v-if="demoImportMessage" class="hint">{{ demoImportMessage }}</p>
+        </div>
+        <div v-if="can('REVIEW_EXECUTE')" class="panel">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">Multimodal review</p>
+              <h2>多模态审查演示</h2>
+              <p class="hint">对当前版本发起自动渲染、YOLOv8视觉识别、OCR文字识别和规则审查，适合讲解企业架构中的证据融合链路。</p>
+            </div>
+            <button type="button" :disabled="multimodalDemoRunning || (!selectedReviewVersion && !currentVersion)" @click="runMultimodalDemoReview">
+              {{ multimodalDemoRunning ? '审查中...' : '发起多模态审查' }}
+            </button>
+          </div>
+          <p class="hint">当前版本：{{ currentVersion ? versionLabel(currentVersion) : '未选择' }}；Vision/OCR Worker 未配置时任务会明确失败，不会伪造证据。</p>
+          <p v-if="multimodalDemoMessage" class="hint">{{ multimodalDemoMessage }}</p>
+        </div>
         <div class="kpis">
           <div class="kpi"><span>项目</span><strong>{{ dashboard?.projectCount ?? 0 }}</strong></div>
           <div class="kpi"><span>图纸</span><strong>{{ dashboard?.drawingCount ?? 0 }}</strong></div>
@@ -2104,10 +2454,12 @@ onMounted(() => {
                 <button type="submit" class="secondary" :disabled="visionDetecting || !visionForm.file">{{ visionDetecting ? '检测中' : '上传图检测' }}</button>
               </div>
               <p v-if="visionMessage" class="hint">{{ visionMessage }}</p>
-              <div v-if="previewVisionEvidences.length" class="vision-evidence-list">
+              <div class="vision-evidence-list">
                 <strong>视觉证据</strong>
+                <p class="hint">{{ previewVisionSummary }}</p>
                 <ul>
                   <li v-for="evidence in previewVisionEvidences" :key="evidence.id">{{ formatEvidence(evidence) }}</li>
+                  <li v-if="!previewVisionEvidences.length">暂无可列出的 YOLO_SYMBOL 证据</li>
                 </ul>
               </div>
             </form>
@@ -2489,6 +2841,105 @@ onMounted(() => {
             </div>
           </section>
         </article>
+      </section>
+
+      <section v-if="tab === 'knowledge'">
+        <div class="panel">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">Knowledge graph</p>
+              <h2>知识依据 / 轻量知识图谱</h2>
+              <p class="hint">当前以规则、知识条款、命中问题和证据类型的关系结构表达知识图谱，不依赖独立图数据库。</p>
+            </div>
+            <button type="button" :disabled="knowledgeLoading" @click="refreshKnowledgeGraph">
+              {{ knowledgeLoading ? '加载中...' : '刷新图谱' }}
+            </button>
+          </div>
+          <p v-if="knowledgeMessage" class="error">{{ knowledgeMessage }}</p>
+          <div v-if="knowledgeGraph" class="knowledge-metrics">
+            <div><span>规则节点</span><strong>{{ knowledgeGraph.ruleCount }}</strong></div>
+            <div><span>条款节点</span><strong>{{ knowledgeGraph.clauseCount }}</strong></div>
+            <div><span>依据覆盖率</span><strong>{{ knowledgeRuleCoverageText }}</strong></div>
+            <div><span>问题节点</span><strong>{{ knowledgeGraph.issueCount }}</strong></div>
+            <div><span>证据引用</span><strong>{{ knowledgeGraph.evidenceCount }}</strong></div>
+          </div>
+          <div v-if="knowledgeGraph" class="knowledge-readiness" :class="knowledgeReadiness.tone">
+            <strong>{{ knowledgeReadiness.summary }}</strong>
+            <p v-if="knowledgeReadiness.gaps.length">
+              <span v-for="gap in knowledgeReadiness.gaps" :key="gap">{{ gap }}</span>
+            </p>
+          </div>
+          <div v-if="knowledgeGraph" class="knowledge-filter">
+            <label>
+              图谱筛选
+              <input v-model="knowledgeSearch" placeholder="输入 ocr、layer、BASIS、规则码或条款关键词" />
+            </label>
+            <span>当前显示 {{ filteredKnowledgeGraphNodes.length }} / {{ knowledgeGraphNodes.length }} 个节点</span>
+          </div>
+          <div v-if="knowledgeGraph" class="knowledge-graph-shell">
+            <div class="knowledge-graph-head">
+              <strong>关系图谱</strong>
+              <span>{{ knowledgeCoverageText }}</span>
+            </div>
+            <div ref="knowledgeGraphCanvas" class="knowledge-graph-canvas" aria-label="规则、条款、问题和证据关系图"></div>
+          </div>
+          <div v-if="knowledgeGraph" class="knowledge-summary">
+            <div>
+              <strong>节点类型</strong>
+              <p>
+                <span v-for="(count, type) in knowledgeNodeTypeCounts" :key="type">{{ graphTypeLabel(String(type)) }}：{{ count }}</span>
+              </p>
+            </div>
+            <div>
+              <strong>证据来源</strong>
+              <p>
+                <span v-for="label in knowledgeEvidenceLabels" :key="label">{{ label }}</span>
+                <span v-if="!knowledgeEvidenceLabels.length">暂无证据来源</span>
+              </p>
+            </div>
+          </div>
+          <div v-else-if="!knowledgeLoading" class="empty-state">
+            <strong>尚未加载知识图谱</strong>
+            <p>点击刷新图谱，系统会从当前可访问的规则、条款、问题和证据中生成关系视图。</p>
+          </div>
+        </div>
+
+        <div v-if="knowledgeGraph" class="grid two">
+          <div class="panel">
+            <h2>节点</h2>
+            <div class="report-table-wrap">
+              <table class="report-table compact-table knowledge-table">
+                <thead><tr><th>类型</th><th>名称</th><th>说明</th><th>指标</th></tr></thead>
+                <tbody>
+                  <tr v-if="!filteredKnowledgeGraphNodes.length"><td colspan="4">暂无匹配节点</td></tr>
+                  <tr v-for="node in filteredKnowledgeGraphNodes" :key="node.id">
+                    <td><span class="knowledge-chip">{{ graphTypeLabel(node.type) }}</span></td>
+                    <td><strong>{{ node.label }}</strong><small>{{ node.id }}</small></td>
+                    <td>{{ node.detail || '-' }}</td>
+                    <td>{{ graphNodeMetricsText(node) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>关系</h2>
+            <div class="report-table-wrap">
+              <table class="report-table compact-table knowledge-table">
+                <thead><tr><th>起点</th><th>关系</th><th>终点</th></tr></thead>
+                <tbody>
+                  <tr v-if="!knowledgeGraphEdges.length"><td colspan="3">暂无关系</td></tr>
+                  <tr v-for="edge in knowledgeGraphEdges" :key="`${edge.from}-${edge.relation}-${edge.to}`">
+                    <td>{{ graphNodeLabel(edge.from) }}</td>
+                    <td><span class="knowledge-relation">{{ graphRelationLabel(edge.relation) }}</span></td>
+                    <td>{{ graphNodeLabel(edge.to) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </section>
     </section>
   </main>

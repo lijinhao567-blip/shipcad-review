@@ -27,6 +27,11 @@ class ReviewReportBuilderTest {
         issue.evidences.add(evidence("evidence_rule", issue, EvidenceType.RULE_RESULT, "Rule VERSION_TITLE_CONSISTENCY generated this review issue."));
         issue.evidences.add(evidence("evidence_entity", issue, EvidenceType.CAD_ENTITY, "CAD entity entity_revision supports this issue."));
         issue.evidences.add(evidence("evidence_clause", issue, EvidenceType.KNOWLEDGE_CLAUSE, "版次可追溯依据: 标题栏版次应与系统上传版次一致。"));
+        ReviewEvidence yoloEvidence = evidence("evidence_yolo", issue, EvidenceType.YOLO_SYMBOL, "检测到视觉符号 title_block，置信度 0.87，边界框 [10.0, 20.0, 110.0, 80.0]");
+        yoloEvidence.sourceId = "symbol:title_block#0";
+        yoloEvidence.sourceLabel = "vision_worker.yolov8";
+        yoloEvidence.payloadJson = "{\"className\":\"title_block\",\"confidence\":0.873,\"xyxy\":[10,20,110,80],\"inputSource\":\"rendered-version-image\",\"engine\":\"ultralytics-yolov8\"}";
+        issue.evidences.add(yoloEvidence);
         issue.aiExplanation = explanation();
         ParsedEntity revision = entity(
                 "entity_revision",
@@ -62,11 +67,17 @@ class ReviewReportBuilderTest {
         assertThat(report).contains("text=V2");
         assertThat(report).contains("MEDIUM 1");
         assertThat(report).contains("Evidence chain");
+        assertThat(report).contains("审查依据与整改建议");
+        assertThat(report).contains("版次可追溯依据");
         assertThat(report).contains("AI辅助解释");
         assertThat(report).contains("规则 VERSION_TITLE_CONSISTENCY 命中");
         assertThat(report).contains("RULE_RESULT");
         assertThat(report).contains("KNOWLEDGE_CLAUSE");
-        assertThat(report).contains("结构化证据 3 条");
+        assertThat(report).contains("YOLO视觉证据");
+        assertThat(report).contains("title_block");
+        assertThat(report).contains("置信度 0.87");
+        assertThat(report).contains("当前视觉证据仅证明模型检测结果");
+        assertThat(report).contains("结构化证据 4 条");
         assertThat(report).contains("实体类型：ATTRIB=1, DIMENSION=1, LINE=2");
     }
 

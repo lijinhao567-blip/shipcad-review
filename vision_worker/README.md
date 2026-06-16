@@ -52,7 +52,7 @@ Optional settings:
 ## Interfaces
 
 - `GET /health`: process liveness.
-- `GET /capabilities`: exact taxonomy, full/tile routes, runtime settings, and loadable model ID/hash. It never returns the local model path.
+- `GET /capabilities`: exact taxonomy, full/tile routes, runtime settings, quality boundary, and loadable model ID/hash. It never returns the local model path.
 - `POST /detect?confidence=0.25`: multipart PNG/JPG input. Confidence must be in `[0.01, 1.0]`.
 
 Successful detection responses include:
@@ -65,3 +65,7 @@ Successful detection responses include:
 Client limit violations return `400`, invalid image or inference output returns `422`, and unavailable/invalid runtime configuration or model returns `503`. Model paths are not exposed in API responses.
 
 The Spring Boot backend stores detections as `YOLO_SYMBOL` evidence through manual image, rendered-version, or review-task orchestration APIs.
+
+## Quality Boundary
+
+The worker is an evidence producer, not a review decision engine. `/capabilities.quality` explicitly marks the current role as `visual-evidence` and the accuracy claim as `not-validated-for-production`. A missing detection means no YOLO evidence was produced; it must not be presented as proof that a symbol is absent. Frontend and reports should display class name, confidence, pixel box, input source and engine, then let deterministic rules and human review decide whether the evidence matters.

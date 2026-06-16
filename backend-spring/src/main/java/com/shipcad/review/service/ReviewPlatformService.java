@@ -17,6 +17,7 @@ import com.shipcad.review.domain.ReviewRule;
 import com.shipcad.review.domain.ReviewTask;
 import com.shipcad.review.domain.ReviewTaskStep;
 import com.shipcad.review.domain.UserRole;
+import com.shipcad.review.dto.ApiDtos.DemoImportResponse;
 import com.shipcad.review.dto.ApiDtos.DrawingRequest;
 import com.shipcad.review.dto.ApiDtos.IssueUpdateRequest;
 import com.shipcad.review.dto.ApiDtos.OcrRegion;
@@ -44,11 +45,13 @@ import com.shipcad.review.repo.ReviewTaskStepRepository;
 import com.shipcad.review.storage.ObjectStorageService;
 import com.shipcad.review.storage.StoredObject;
 import jakarta.transaction.Transactional;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
@@ -160,6 +163,52 @@ public class ReviewPlatformService implements ReviewTaskRunner {
         projectAccess.addCreatorMembership(project.id, actor);
         audit.record(actor.username, "PROJECT_CREATE", "project", project.id, project);
         return project;
+    }
+
+    @Transactional(rollbackOn = Exception.class)
+    public DemoImportResponse importDemoSample(AppUser actor) throws IOException {
+        Project project = createProject(new ProjectRequest(
+                "演示审图项目",
+                "DEMO-SHIP-001",
+                "ShipCAD Demo",
+                "由一键演示样例导入生成，用于固定 MVP 演示流程。"
+        ), actor);
+        Drawing drawing = createDrawing(new DrawingRequest(
+                project.id,
+                "DEMO-HULL-SECTION-001",
+                "演示船体剖面审查图",
+                "船体结构"
+        ), actor);
+        DrawingVersion leftVersion = uploadVersion(
+                drawing.id,
+                "V1",
+                sampleMultipart("samples/dxf/invalid_ship_section.dxf", "invalid_ship_section.dxf"),
+                actor
+        );
+        DrawingVersion rightVersion = uploadVersion(
+                drawing.id,
+                "V2",
+                sampleMultipart("samples/dxf/valid_ship_section.dxf", "valid_ship_section.dxf"),
+                actor
+        );
+        ReviewTask leftTask = createReviewTask(leftVersion.id, actor);
+        ReviewTask rightTask = createReviewTask(rightVersion.id, actor);
+        audit.record(actor.username, "DEMO_IMPORT", "project", project.id, Map.of(
+                "drawingId", drawing.id,
+                "leftVersionId", leftVersion.id,
+                "rightVersionId", rightVersion.id,
+                "leftTaskId", leftTask.id,
+                "rightTaskId", rightTask.id
+        ));
+        return new DemoImportResponse(
+                project,
+                drawing,
+                leftVersion,
+                rightVersion,
+                leftTask,
+                rightTask,
+                "演示样例已导入：已创建项目、图纸、V1缺陷样例、V2正常样例，并发起两个审查任务。"
+        );
     }
 
     public Drawing createDrawing(DrawingRequest request, AppUser actor) {
@@ -994,6 +1043,30 @@ public class ReviewPlatformService implements ReviewTaskRunner {
         return exception.getMessage() == null ? exception.getClass().getSimpleName() : exception.getMessage();
     }
 
+    private MultipartFile sampleMultipart(String relativePath, String originalName) throws IOException {
+        Path path = resolveSamplePath(relativePath);
+        if (!Files.isRegularFile(path) || !Files.isReadable(path)) {
+            throw new IllegalStateException("演示样例文件不可读取: " + relativePath);
+        }
+        return new PathMultipartFile(path, originalName, contentTypeForFileName(originalName, "application/octet-stream"));
+    }
+
+    private Path resolveSamplePath(String relativePath) {
+        Path cwd = Path.of("").toAbsolutePath().normalize();
+        Path direct = cwd.resolve(relativePath).normalize();
+        if (Files.isRegularFile(direct)) {
+            return direct;
+        }
+        Path parent = cwd.getParent();
+        if (parent != null) {
+            Path fromParent = parent.resolve(relativePath).normalize();
+            if (Files.isRegularFile(fromParent)) {
+                return fromParent;
+            }
+        }
+        return direct;
+    }
+
     private Path storeEvidenceImage(String versionId, MultipartFile file, String folderName, String idPrefix, String fallbackName, String label) throws IOException {
         String fileName = safeFileName(file.getOriginalFilename(), fallbackName);
         String lowerName = fileName.toLowerCase(Locale.ROOT);
@@ -1202,5 +1275,70 @@ public class ReviewPlatformService implements ReviewTaskRunner {
 
     private List<ReviewEvidence> safeEvidences(ReviewIssue issue) {
         return issue.evidences == null ? List.of() : issue.evidences;
+    }
+
+    private static final class PathMultipartFile implements MultipartFile {
+        private final Path path;
+        private final String originalName;
+        private final String contentType;
+
+        private PathMultipartFile(Path path, String originalName, String contentType) {
+            this.path = path;
+            this.originalName = originalName;
+            this.contentType = contentType;
+        }
+
+        @Override
+        public String getName() {
+            return "file";
+        }
+
+        @Override
+        public String getOriginalFilename() {
+            return originalName;
+        }
+
+        @Override
+        public String getContentType() {
+            return contentType;
+        }
+
+        @Override
+        public boolean isEmpty() {
+            try {
+                return Files.size(path) == 0;
+            } catch (IOException exception) {
+                return true;
+            }
+        }
+
+        @Override
+        public long getSize() {
+            try {
+                return Files.size(path);
+            } catch (IOException exception) {
+                throw new IllegalStateException("演示样例文件大小读取失败: " + path, exception);
+            }
+        }
+
+        @Override
+        public byte[] getBytes() throws IOException {
+            return Files.readAllBytes(path);
+        }
+
+        @Override
+        public InputStream getInputStream() throws IOException {
+            return Files.newInputStream(path);
+        }
+
+        @Override
+        public void transferTo(File dest) throws IOException {
+            Path target = dest.toPath().toAbsolutePath().normalize();
+            Path parent = target.getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
+            Files.copy(path, target, StandardCopyOption.REPLACE_EXISTING);
+        }
     }
 }

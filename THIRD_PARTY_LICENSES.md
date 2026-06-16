@@ -19,6 +19,7 @@ This project is licensed under GNU AGPL-3.0. Third-party dependencies keep their
 | Dameng Hibernate 6.6 Dialect | Optional DM8 production Hibernate dialect | Apache-2.0 |
 | Vue | Frontend framework | MIT |
 | Vite | Frontend build tool | MIT |
+| Lucide Vue (`@lucide/vue`) | Frontend navigation and action icons | ISC |
 | ezdxf | DXF parsing | MIT |
 | [jsonschema 4.26.0](https://pypi.org/project/jsonschema/4.26.0/) | JSON Schema Draft 2020-12 validation for dataset-factory scenario inputs | MIT |
 | FastAPI | Python API framework | MIT |

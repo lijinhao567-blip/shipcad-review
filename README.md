@@ -10,7 +10,7 @@
 - 对象存储：本地默认文件系统；后端提供 S3 兼容适配，可接 MinIO 或其它 S3-compatible 对象存储
 - CAD Worker：Python + FastAPI + ezdxf + matplotlib 渲染 + LibreDWG 命令行适配
 - Vision Worker：Python + FastAPI + Ultralytics YOLOv8
-- OCR Worker：Python + FastAPI + Tesseract OCR
+- OCR Worker：Python + FastAPI + OCR Gateway（PaddleOCR 主力适配，Tesseract OCR 轻量兜底）
 - 规则引擎：Easy Rules
 - 开发数据库：H2 + Flyway；生产数据库：达梦 DM8 + 显式 DIsql 版本脚本
 - 部署目标：开源自托管、私有化内网部署
@@ -23,6 +23,8 @@
 
 工具已统一放在当前项目 `.tools` 目录，Python 依赖放在 `.venv`。
 
+DDL 前演示优先看：`docs/ddl_mvp_demo_guide.md`。该文件只保留主链路演示步骤、最低验收命令和答辩边界，适合最后阶段快速彩排。前端统计看板提供“一键演示样例导入”，可自动创建演示项目、图纸、V1/V2 版本并发起审查任务。
+
 推荐使用开发脚本启动核心链路：
 
 ```powershell
@@ -31,6 +33,9 @@
 
 # 启动时同时拉起 Vision/OCR Worker
 .\deploy\start-dev.ps1 -WithVision -WithOcr
+
+# 使用 PaddleOCR 作为 OCR Gateway 主力引擎（需要 .venv-paddleocr2）
+.\deploy\start-dev.ps1 -WithOcr -OcrEngine paddleocr
 
 # 如果只需要跑后端验收，不启动前端
 .\deploy\start-dev.ps1 -NoFrontend
@@ -67,6 +72,24 @@
 # 跑 golden dataset + mock Vision/OCR 多模态验收
 .\deploy\run-demo.ps1 -Multimodal
 
+# 校验真实 YOLOv8 Worker 模型可加载并返回检测结构
+.\deploy\run-real-yolo-smoke.ps1
+
+# 校验真实 OCR Worker 能找到 Tesseract 并返回文字区域结构
+.\deploy\run-real-ocr-smoke.ps1
+
+# 校验 PaddleOCR Gateway 主力引擎（使用 .venv-paddleocr2 + PaddleOCR 2.10.0）
+.\deploy\run-paddleocr-smoke.ps1
+
+# 跑自动渲染 + Vision + OCR + Rules + 报告的多模态演示验收
+.\deploy\run-multimodal-demo-smoke.ps1
+
+# 跑真实 CAD 渲染 + 真实 Vision/OCR Worker + 任务级证据 + 报告的多模态接入验收
+.\deploy\run-real-multimodal-worker-smoke.ps1
+
+# 若当前 OCR Worker 使用 PaddleOCR Gateway 主力引擎
+.\deploy\run-real-multimodal-worker-smoke.ps1 -OcrEngine paddleocr
+
 # 跑真实 MinIO/S3 对象存储验收，会临时启动独立 MinIO 和后端
 .\deploy\run-object-storage-e2e.ps1
 
@@ -100,6 +123,11 @@
 # 3. 可选：启动 OCR Worker
 # 需要先安装 ocr_worker/requirements.txt 和 Tesseract OCR
 .\.venv\Scripts\python.exe -m uvicorn ocr_worker.app.main:app --host 127.0.0.1 --port 9200
+
+# 3b. 可选：使用 PaddleOCR 主力引擎启动 OCR Worker
+$env:OCR_ENGINE="paddleocr"
+$env:PADDLEOCR_LANG="ch"
+.\.venv-paddleocr2\Scripts\python.exe -m uvicorn ocr_worker.app.main:app --host 127.0.0.1 --port 9200
 
 # 4. 启动 Spring Boot 后端
 $env:JAVA_HOME=(Resolve-Path .tools\jdk-17).Path
@@ -299,7 +327,8 @@ If Windows blocks `9100/9200`, start the backend with matching ports and pass th
 - dxf-viewer DXF正式预览，支持图层查看、问题聚焦和 CAD 范围高亮；Canvas仅用于人工诊断解析实体；复杂 DXF 样例已纳入 `dxf-viewer` parser 兼容门禁
 - 问题定位高亮：优先按 `ReviewEvidence.location` 的 CAD 范围定位，缺少证据范围时按解析图元或图层范围辅助定位
 - YOLOv8 Vision Worker 骨架：支持使用版本渲染图或手动上传图像生成符号检测框，需配置模型权重
-- OCR Worker 骨架：支持使用版本渲染图或手动上传图像生成文字区域，需安装 Tesseract OCR
+- OCR Worker 骨架：支持使用版本渲染图或手动上传图像生成文字区域；当前 Gateway 支持 PaddleOCR 与 Tesseract。Windows CPU 可运行基线为 PaddleOCR 2.10.0 / PaddlePaddle 2.6.2，使用 `.\deploy\run-paddleocr-smoke.ps1` 验证；Tesseract 仍保留为轻量兜底。
+- 轻量知识图谱：后端 `GET /api/knowledge-clauses/graph` 返回规则、条款、问题和证据类型关系，前端“知识图谱”页可展示企业架构中的知识依据链路
 - Easy Rules 规则审查：图层命名、空图层、标题栏、版次格式、占位文本、实体数量、尺寸、开孔补强、修订记录追溯、OCR占位文本、YOLO/CAD标题栏交叉校验
 - 带时间线的整改闭环、按问题状态约束的整改/复核动作、按来源分组的证据链展示、当前任务报告生成/下载入口、统计看板和结构化版本对比
 - 四角色操作级权限控制：管理员、审图专家、设计工程师、只读访客；管理员可筛选查看关键操作与越权拒绝审计日志
@@ -314,6 +343,7 @@ If Windows blocks `9100/9200`, start the backend with matching ports and pass th
 - 演示讲解脚本：`docs/demo_storyboard.md`
 - 演示主链路验收：`.\deploy\run-mvp-acceptance.ps1`；单项排查可使用 `.\deploy\run-demo.ps1`、`.\deploy\run-demo-walkthrough.ps1`
 - 正式预览验收：`.\deploy\run-dxf-viewer-smoke.ps1`、`.\deploy\run-dxf-issue-focus-smoke.ps1`
+- 企业架构能力 smoke：`.\deploy\run-real-yolo-smoke.ps1`、`.\deploy\run-real-ocr-smoke.ps1`、`.\deploy\run-paddleocr-smoke.ps1`、`.\deploy\run-multimodal-demo-smoke.ps1`、`.\deploy\run-real-multimodal-worker-smoke.ps1`
 - 质量门禁复核：CAD Worker 测试、后端测试、前端构建、规则 golden、复杂 DXF、release preflight 和 `tools\check_mvp_acceptance.py`
 - Vision/OCR 数据缺口补齐：`datasets/vision/`、`docs/yolov8_symbol_taxonomy.md`、后续 OCR regression dataset
 - 开源发布准备后置：主链路和本地验收稳定后，再回到 `docs/github_publication.md`

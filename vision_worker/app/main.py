@@ -63,6 +63,15 @@ def capabilities() -> dict:
             "tile",
             "model_metadata",
         ],
+        "quality": {
+            "role": "visual-evidence",
+            "accuracyClaim": "not-validated-for-production",
+            "limitations": [
+                "YOLO evidence does not make review decisions without CAD/rule/KG context.",
+                "Current checkpoint is suitable for engineering-chain demonstration, not final ship drawing accuracy claims.",
+                "No detection means no visual evidence was produced; it does not prove the symbol is absent.",
+            ],
+        },
     }
     if model_configured:
         try:

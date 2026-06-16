@@ -44,6 +44,9 @@ def test_capabilities_reports_unconfigured_model_without_local_path(monkeypatch)
     assert result["classNames"] == list(PHASE_ONE_CLASSES)
     assert result["inferencePaths"]["full"] == ["title_block", "revision_block"]
     assert result["inferencePaths"]["tile"] == ["welding_symbol", "section_marker"]
+    assert result["quality"]["role"] == "visual-evidence"
+    assert result["quality"]["accuracyClaim"] == "not-validated-for-production"
+    assert "does not make review decisions" in result["quality"]["limitations"][0]
     assert "modelPath" not in result
 
 

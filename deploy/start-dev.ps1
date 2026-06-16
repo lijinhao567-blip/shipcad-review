@@ -1,6 +1,10 @@
 param(
     [switch]$WithVision,
     [switch]$WithOcr,
+    [ValidateSet("auto", "tesseract", "paddleocr")]
+    [string]$OcrEngine = "auto",
+    [string]$PaddleOcrLang = "ch",
+    [string]$YoloModelId = "shipcad-yolov8n-phase1",
     [switch]$NoFrontend,
     [switch]$Force,
     [int]$BackendPort = 8080,
@@ -20,6 +24,8 @@ $statePath = Join-Path $runDir "dev-processes.json"
 $javaHome = Join-Path $root ".tools\jdk-17"
 $maven = Join-Path $root ".tools\maven\bin\mvn.cmd"
 $python = Join-Path $root ".venv\Scripts\python.exe"
+$paddleOcrPython = Join-Path $root ".venv-paddleocr2\Scripts\python.exe"
+$yoloModelPath = Join-Path $root "models\shipcad-yolov8n-phase1.pt"
 
 function Assert-PathExists([string]$Label, [string]$Path) {
     if (-not (Test-Path $Path)) {
@@ -28,19 +34,14 @@ function Assert-PathExists([string]$Label, [string]$Path) {
 }
 
 function Test-PortOpen([int]$Port) {
-    $client = New-Object System.Net.Sockets.TcpClient
-    try {
-        $async = $client.BeginConnect("127.0.0.1", $Port, $null, $null)
-        if (-not $async.AsyncWaitHandle.WaitOne(300, $false)) {
-            return $false
-        }
-        $client.EndConnect($async)
+    $listeners = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
+    if (@($listeners).Count -gt 0) {
         return $true
-    } catch {
-        return $false
-    } finally {
-        $client.Close()
     }
+
+    $pattern = ":$Port\s+.*LISTENING\s+\d+"
+    $netstatMatches = netstat -ano | Select-String -Pattern $pattern
+    return @($netstatMatches).Count -gt 0
 }
 
 function Assert-PortFree([string]$Name, [int]$Port) {
@@ -132,10 +133,42 @@ Normalize-ProcessPathEnvironment
 $processes = @()
 $processes += Start-ManagedProcess "cad-worker" $python @("-m", "uvicorn", "cad_worker.app.main:app", "--host", "127.0.0.1", "--port", "$CadPort") $root $CadPort "http://127.0.0.1:$CadPort"
 if ($WithVision) {
-    $processes += Start-ManagedProcess "vision-worker" $python @("-m", "uvicorn", "vision_worker.app.main:app", "--host", "127.0.0.1", "--port", "$VisionPort") $root $VisionPort "http://127.0.0.1:$VisionPort"
+    Assert-PathExists "YOLO model" $yoloModelPath
+    $previousYoloModelPath = $env:YOLO_MODEL_PATH
+    $previousYoloModelId = $env:YOLO_MODEL_ID
+    try {
+        $env:YOLO_MODEL_PATH = (Resolve-Path -LiteralPath $yoloModelPath).Path
+        $env:YOLO_MODEL_ID = $YoloModelId
+        $processes += Start-ManagedProcess "vision-worker" $python @("-m", "uvicorn", "vision_worker.app.main:app", "--host", "127.0.0.1", "--port", "$VisionPort") $root $VisionPort "http://127.0.0.1:$VisionPort"
+    } finally {
+        $env:YOLO_MODEL_PATH = $previousYoloModelPath
+        $env:YOLO_MODEL_ID = $previousYoloModelId
+    }
 }
 if ($WithOcr) {
-    $processes += Start-ManagedProcess "ocr-worker" $python @("-m", "uvicorn", "ocr_worker.app.main:app", "--host", "127.0.0.1", "--port", "$OcrPort") $root $OcrPort "http://127.0.0.1:$OcrPort"
+    $ocrPython = $python
+    if ($OcrEngine -eq "paddleocr") {
+        Assert-PathExists "PaddleOCR Python venv" $paddleOcrPython
+        $ocrPython = $paddleOcrPython
+    }
+    $ocrTemp = Join-Path $runDir "ocr-temp"
+    New-Item -ItemType Directory -Force -Path $ocrTemp | Out-Null
+    $previousOcrEngine = $env:OCR_ENGINE
+    $previousPaddleOcrLang = $env:PADDLEOCR_LANG
+    $previousTemp = $env:TEMP
+    $previousTmp = $env:TMP
+    try {
+        $env:OCR_ENGINE = $OcrEngine
+        $env:PADDLEOCR_LANG = $PaddleOcrLang
+        $env:TEMP = $ocrTemp
+        $env:TMP = $ocrTemp
+        $processes += Start-ManagedProcess "ocr-worker" $ocrPython @("-m", "uvicorn", "ocr_worker.app.main:app", "--host", "127.0.0.1", "--port", "$OcrPort") $root $OcrPort "http://127.0.0.1:$OcrPort"
+    } finally {
+        $env:OCR_ENGINE = $previousOcrEngine
+        $env:PADDLEOCR_LANG = $previousPaddleOcrLang
+        $env:TEMP = $previousTemp
+        $env:TMP = $previousTmp
+    }
 }
 $processes += Start-ManagedProcess "backend" $maven @(
     "-f",
@@ -156,6 +189,7 @@ $state = [pscustomobject]@{
     cadUrl = "http://127.0.0.1:$CadPort"
     visionUrl = "http://127.0.0.1:$VisionPort"
     ocrUrl = "http://127.0.0.1:$OcrPort"
+    ocrEngine = $OcrEngine
     withVision = [bool]$WithVision
     withOcr = [bool]$WithOcr
     noFrontend = [bool]$NoFrontend
@@ -176,7 +210,7 @@ Write-Host "Frontend: http://127.0.0.1:$FrontendPort"
 Write-Host "Backend:  http://127.0.0.1:$BackendPort/swagger-ui.html"
 Write-Host "CAD:      http://127.0.0.1:$CadPort/docs"
 if ($WithVision) { Write-Host "Vision:   http://127.0.0.1:$VisionPort/docs" }
-if ($WithOcr) { Write-Host "OCR:      http://127.0.0.1:$OcrPort/docs" }
+if ($WithOcr) { Write-Host "OCR:      http://127.0.0.1:$OcrPort/docs ($OcrEngine)" }
 Write-Host "Logs:     $logDir"
 Write-Host ""
 & (Join-Path $PSScriptRoot "test-health.ps1") `

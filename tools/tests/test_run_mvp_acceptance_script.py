@@ -62,3 +62,10 @@ def test_writes_json_and_markdown_summaries() -> None:
     assert "mvp-acceptance-$timestamp.json" in script
     assert "mvp-acceptance-$timestamp.md" in script
     assert "ConvertTo-Json" in script
+
+
+def test_local_mvp_preflight_allows_dirty_worktree() -> None:
+    script = script_text()
+
+    assert "tools\\check_release_readiness.py" in script
+    assert "--allow-dirty" in script

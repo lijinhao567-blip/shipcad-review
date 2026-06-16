@@ -10,7 +10,7 @@
 - Spring Boot API：持久化会话鉴权、用户生命周期管理、集中式角色权限策略、项目数据范围授权、主数据管理、文件管理、异步审查任务、可切换 `ReviewTaskQueue`、Easy Rules规则审查、整改流转、分页审计查询和OpenAPI。
 - Python CAD Worker：基于 ezdxf 解析 DXF 文件，输出 CAD handle、图元结构和模型坐标范围；块属性通过 `geometry.parentHandle` 保留所属 `INSERT` 的原生句柄，使规则能够逐块参照关联属性证据。Worker 通过 ezdxf drawing/matplotlib 将版本渲染为 PNG，渲染响应同时返回实际模型视口元数据。安装 LibreDWG 后，通过 `dwg2dxf` 转换 DWG 并复用 DXF 解析和渲染链路。
 - Python Vision Worker：基于 Ultralytics YOLOv8 对图纸渲染图执行双路径推理。全图路径只接收标题栏和修订栏，重叠切片路径只接收焊接符号和剖切符号；切片框回映到原图像素后执行确定性的分类 NMS。Worker 严格校验四类模型 taxonomy 和权重 SHA-256，输出类别、置信度、原图检测框、推理路径、切片元数据和模型身份，不直接生成审查结论。
-- Python OCR Worker：基于 Tesseract OCR 提取图纸渲染图中的文字区域，输出文本、置信度和检测框；后续可替换或增强为 PaddleOCR。
+- Python OCR Worker：采用 OCR Gateway 结构，接口层统一输出文本、置信度和检测框。Gateway 默认按 `PaddleOcrEngine -> TesseractOcrEngine` 顺序尝试，PaddleOCR 用于后续高效果主力，Tesseract 作为轻量兜底；当前本地稳定演示仍以 Tesseract 为已验收引擎。
 - AI Gateway：当前采用可审计的本地 evidence summarizer，只基于 `ReviewIssue` 与 evidence chain 生成解释；后续可替换为本地大模型或 OpenAI 兼容接口。
 
 ## 数据架构
@@ -85,7 +85,7 @@ Current DrawingVersion
 
 - 本地开发：PowerShell 脚本或手动启动前端、后端、CAD Worker、可选 Vision Worker 和可选 OCR Worker。
 - 身份初始化：开发脚本和 Compose E2E 显式启用 `dev` Profile 并创建四个开发账号；默认 Docker Compose 和生产 `prod` Profile 均不创建默认账号，空库首次启动需通过 `SHIPCAD_BOOTSTRAP_ADMIN_*` 环境变量创建初始管理员。
-- 本地健康检查：`/api/health` 聚合数据库、审查任务队列、对象存储、OpenAPI、CAD Worker 和可选 Vision/OCR Worker 状态；前端“系统状态”页展示同一组状态；`deploy/test-health.ps1` 统一检查 `/api/health`、OpenAPI、Worker `/health`/`/capabilities` 和前端入口；`deploy/run-demo.ps1` 在服务启动后执行 golden dataset 演示验收；`deploy/run-object-storage-e2e.ps1` 使用真实 MinIO 验证 S3 模式上传、缓存重建、文件下载和审查链路；`deploy/run-redis-queue-e2e.ps1` 使用真实 Redis 协议服务验证 Redis 队列模式下的审查任务闭环；`deploy/run-compose-e2e.ps1` 用 Docker Compose 验证容器栈、Valkey 队列和可选 MinIO 对象存储链路。
+- 本地健康检查：`/api/health` 聚合数据库、审查任务队列、对象存储、OpenAPI、CAD Worker 和可选 Vision/OCR Worker 状态；前端“系统状态”页展示同一组状态；`deploy/test-health.ps1` 统一检查 `/api/health`、OpenAPI、Worker `/health`/`/capabilities` 和前端入口；`deploy/run-real-yolo-smoke.ps1` 使用仓库模型权重校验 Vision Worker 的 `modelLoadable=true` 和 `/detect` 响应结构；`deploy/run-real-ocr-smoke.ps1` 校验 Tesseract 可用性和 `/ocr` 响应结构，缺少 Tesseract 时必须明确失败；`deploy/run-multimodal-demo-smoke.ps1` 复用现有多模态 E2E，验证自动 RENDER/VISION/OCR/RULES 编排、证据入库、问题引用和报告输出；`deploy/run-demo.ps1` 在服务启动后执行 golden dataset 演示验收；`deploy/run-object-storage-e2e.ps1` 使用真实 MinIO 验证 S3 模式上传、缓存重建、文件下载和审查链路；`deploy/run-redis-queue-e2e.ps1` 使用真实 Redis 协议服务验证 Redis 队列模式下的审查任务闭环；`deploy/run-compose-e2e.ps1` 用 Docker Compose 验证容器栈、Valkey 队列和可选 MinIO 对象存储链路。
 - 容器部署：`deploy/docker-compose.yml` 构建并启动核心服务，并使用 Valkey 提供 Redis 协议审查任务队列；默认不启用 `dev` Profile，也不提供管理员或对象存储固定口令；默认对象存储仍为本地文件系统，显式提供 MinIO/S3 凭据、设置 `SHIPCAD_OBJECT_STORAGE_MODE=s3` 并启用 `--profile object-storage` 后可使用 MinIO；`deploy/run-compose-e2e.ps1` 会在测试边界内注入临时凭据并生成 override，将验收数据挂载到 `.run/compose-e2e/`，避免容器验收污染项目根目录 `data/`；使用 `--profile vision` 启动 YOLOv8 识别服务，使用 `--profile ocr` 启动 OCR 识别服务。
 - 云原生占位：`deploy/kubernetes/shipcad-review.yaml` 提供 Deployment、Service、ConfigMap、Valkey 和 PVC 骨架；后端 `prod` Profile 从 `shipcad-database` Secret 读取外部 DM8 连接，对象存储默认本地 PVC，可通过 `shipcad-object-storage` Secret 切换到外部 S3/MinIO；后续可继续接入 Ingress 和更高可用的队列形态。
 
@@ -97,7 +97,7 @@ Current DrawingVersion
 
 ## 当前知识证据状态
 
-当前已实现知识图谱路线的最小工程骨架：后端新增 `KnowledgeClause`/`knowledge_clause`，默认规则通过 `review_rule.knowledge_clause_code` 绑定内部审查依据，规则命中时会生成 `KNOWLEDGE_CLAUSE` evidence。后续接入 Neo4j、Apache Jena 或企业规范库时，应通过适配层替换或丰富 `KnowledgeClause` 来源，而不是绕过 `ReviewIssue` 和 `review_evidence`。
+当前已实现知识图谱路线的轻量工程形态：后端新增 `KnowledgeClause`/`knowledge_clause`，默认规则通过 `review_rule.knowledge_clause_code` 绑定内部审查依据，规则命中时会生成 `KNOWLEDGE_CLAUSE` evidence。后端只读接口 `GET /api/knowledge-clauses/graph` 会把当前可访问范围内的规则、条款、命中问题和证据类型组织为轻量关系图谱，并在节点指标中暴露条款来源、标签、整改建议、关联规则数和命中问题数；同时返回规则依据覆盖率、缺少有效依据的规则、尚未绑定规则的条款和图谱质量提示，便于演示前判断知识库是否完整。前端“知识图谱”页使用 Cytoscape.js 展示节点关系图，提供关键词筛选、演示准备状态和节点/关系表用于审计阅读。报告生成器会把 `KNOWLEDGE_CLAUSE` evidence 单独整理为“审查依据与整改建议”。该实现用于讲解与演示“条款依据 -> 审查规则 -> 命中问题 -> 证据来源 -> 整改建议”的企业架构闭环，不引入独立图数据库。后续接入 Neo4j、Apache Jena/Fuseki 或企业规范库时，应通过适配层替换或丰富 `KnowledgeClause` 来源，而不是绕过 `ReviewIssue` 和 `review_evidence`。
 
 当前 AI Gateway 已实现最小 evidence-only 解释链路：`ReviewIssue.evidences` 会生成 `AiExplanation`，前端和报告均可展示。后续模型化时，必须保持“证据输入、解释输出、不可凭空新增结论”的边界。
 

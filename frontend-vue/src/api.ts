@@ -332,6 +332,45 @@ export type DownloadResult = {
   fileName: string | null
 }
 
+export type KnowledgeGraphNode = {
+  id: string
+  type: string
+  label: string
+  detail: string
+  metrics: Record<string, unknown>
+}
+
+export type KnowledgeGraphEdge = {
+  from: string
+  to: string
+  relation: string
+  label: string
+}
+
+export type KnowledgeGraphResponse = {
+  nodes: KnowledgeGraphNode[]
+  edges: KnowledgeGraphEdge[]
+  ruleCount: number
+  clauseCount: number
+  issueCount: number
+  evidenceCount: number
+  evidenceTypes: string[]
+  ruleCoveragePercent: number
+  rulesWithoutClause: string[]
+  clausesWithoutRule: string[]
+  qualityNotes: string[]
+}
+
+export type DemoImportResponse = {
+  project: Project
+  drawing: Drawing
+  leftVersion: DrawingVersion
+  rightVersion: DrawingVersion
+  leftTask: ReviewTask
+  rightTask: ReviewTask
+  message: string
+}
+
 const API_BASE = import.meta.env.VITE_API_BASE ?? ''
 
 export class ApiClient {

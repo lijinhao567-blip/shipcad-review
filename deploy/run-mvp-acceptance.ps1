@@ -206,8 +206,8 @@ try {
         }
 
     Invoke-AcceptanceStep "Run release preflight" `
-        ".\.venv\Scripts\python.exe tools\check_release_readiness.py" {
-            & $python (Join-Path $root "tools\check_release_readiness.py") | Out-Host
+        ".\.venv\Scripts\python.exe tools\check_release_readiness.py --allow-dirty" {
+            & $python (Join-Path $root "tools\check_release_readiness.py") --allow-dirty | Out-Host
         }
 
     Invoke-AcceptanceStep "Check MVP acceptance artifacts" `

@@ -14,8 +14,10 @@ import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.shipcad.review.domain.AppUser;
+import com.shipcad.review.domain.Drawing;
 import com.shipcad.review.domain.DrawingVersion;
 import com.shipcad.review.domain.ParsedEntity;
+import com.shipcad.review.domain.Project;
 import com.shipcad.review.domain.ReviewEvidence;
 import com.shipcad.review.domain.ReviewTaskStep;
 import com.shipcad.review.domain.ReviewTask;
@@ -33,15 +35,62 @@ import com.shipcad.review.repo.ReviewIssueRepository;
 import com.shipcad.review.repo.ReviewRuleRepository;
 import com.shipcad.review.repo.ReviewTaskRepository;
 import com.shipcad.review.repo.ReviewTaskStepRepository;
+import com.shipcad.review.storage.LocalObjectStorageService;
 import com.shipcad.review.storage.ObjectStorageService;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 
 class ReviewPlatformServiceTest {
+    @Test
+    void importDemoSampleCreatesTwoUploadedVersionsAndQueuesTwoReviews(@TempDir Path storageRoot) throws Exception {
+        ProjectAccessService access = mock(ProjectAccessService.class);
+        ReviewTaskRepository tasks = mock(ReviewTaskRepository.class);
+        ReviewTaskQueue queue = mock(ReviewTaskQueue.class);
+        AuditService audit = mock(AuditService.class);
+        ObjectStorageService storage = new LocalObjectStorageService(storageRoot.toString());
+        ReviewPlatformService service = service(access, tasks, queue, audit, storage);
+        AppUser actor = actor();
+        when(access.requireProject(eq(actor), anyString())).thenAnswer(invocation -> {
+            Project project = new Project();
+            project.id = invocation.getArgument(1);
+            return project;
+        });
+        when(access.requireDrawing(eq(actor), anyString())).thenAnswer(invocation -> {
+            Drawing drawing = new Drawing();
+            drawing.id = invocation.getArgument(1);
+            return drawing;
+        });
+        when(access.requireVersion(eq(actor), anyString())).thenAnswer(invocation -> {
+            DrawingVersion version = new DrawingVersion();
+            version.id = invocation.getArgument(1);
+            return version;
+        });
+
+        var response = service.importDemoSample(actor);
+
+        assertThat(response.project().name).isEqualTo("演示审图项目");
+        assertThat(response.drawing().drawingNo).isEqualTo("DEMO-HULL-SECTION-001");
+        assertThat(response.leftVersion().versionNo).isEqualTo("V1");
+        assertThat(response.leftVersion().fileName).isEqualTo("invalid_ship_section.dxf");
+        assertThat(response.rightVersion().versionNo).isEqualTo("V2");
+        assertThat(response.rightVersion().fileName).isEqualTo("valid_ship_section.dxf");
+        assertThat(response.leftVersion().fileSha256).isNotBlank();
+        assertThat(response.rightVersion().fileSha256).isNotBlank();
+        assertThat(Files.isRegularFile(Path.of(response.leftVersion().filePath))).isTrue();
+        assertThat(Files.isRegularFile(Path.of(response.rightVersion().filePath))).isTrue();
+        assertThat(response.leftTask().versionId).isEqualTo(response.leftVersion().id);
+        assertThat(response.rightTask().versionId).isEqualTo(response.rightVersion().id);
+        verify(queue).enqueue(response.leftTask().id, actor.username);
+        verify(queue).enqueue(response.rightTask().id, actor.username);
+    }
+
     @Test
     void retryReviewTaskRejectsNonFailedTasks() {
         ProjectAccessService access = mock(ProjectAccessService.class);
@@ -191,6 +240,16 @@ class ReviewPlatformServiceTest {
             ReviewTaskQueue queue,
             AuditService audit
     ) {
+        return service(access, tasks, queue, audit, mock(ObjectStorageService.class));
+    }
+
+    private ReviewPlatformService service(
+            ProjectAccessService access,
+            ReviewTaskRepository tasks,
+            ReviewTaskQueue queue,
+            AuditService audit,
+            ObjectStorageService objectStorage
+    ) {
         return new ReviewPlatformService(
                 mock(ProjectRepository.class),
                 mock(DrawingRepository.class),
@@ -215,7 +274,7 @@ class ReviewPlatformServiceTest {
                 audit,
                 new ObjectMapper(),
                 queue,
-                mock(ObjectStorageService.class),
+                objectStorage,
                 mock(PreviousVersionReviewContextService.class)
         );
     }

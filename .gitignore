@@ -5,6 +5,7 @@
 .m2/
 .npm-cache/
 .run/
+.worktrees/
 data/
 node_modules/
 dist/

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tools.check_deployment_security import check_repository
+from tools.checks.check_deployment_security import check_repository
 
 
 def write_fixture(root: Path, compose: str, password: str = "") -> None:

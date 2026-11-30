@@ -4,7 +4,7 @@ This roadmap describes the open-source development path after the AGPL-3.0 MVP b
 
 ## v0.1: Architecture Baseline
 
-Status: current baseline.
+Status: implemented MVP baseline; keep hardening through local acceptance checks.
 
 - Vue 3 web workspace.
 - Spring Boot backend with authentication, projects, drawings, versions, review tasks, issues, reports, and OpenAPI.
@@ -16,16 +16,19 @@ Status: current baseline.
 
 ## v0.1.1: Open-Source Integration Plan
 
-Status: next.
+Status: documented and partially implemented.
 
-- Use `docs/integration_strategy.md` as the rule for integrating external tools.
-- Use `docs/evidence_model.md` as the target model for parser, vision, OCR, and knowledge graph outputs.
-- Run the CAD viewer experiment in `docs/experiment_cad_viewer_integration.md`.
+- Use `docs/history/mvp-completion-plan.md` as the one-week completion plan before returning to GitHub publication work.
+- Use `docs/architecture/integration-strategy.md` as the rule for integrating external tools.
+- Use `docs/architecture/evidence-model.md` as the target model for parser, vision, OCR, and knowledge graph outputs.
+- Treat the CAD viewer experiment in `docs/development/cad-viewer-evaluation.md` as historical research; `dxf-viewer` is now the official DXF preview path.
 - Keep open-source tools behind adapters or workers instead of scattering direct calls through the codebase.
 
 ## v0.2: CAD Parsing Hardening
 
-- Promote `dxf-viewer` as the official DXF preview path; keep Canvas as a manual diagnostic view, not an automatic fallback.
+- Status: in progress.
+
+- Keep `dxf-viewer` as the official DXF preview path; keep Canvas as a manual diagnostic view, not an automatic fallback.
 - Keep `mlightcad/cad-viewer` as a longer-term DWG/DXF research candidate until worker rendering issues are resolved.
 - Improve DXF entity coverage: dimensions, hatches, leaders, attributes, nested blocks.
 - Add public DWG compatibility samples where licensing permits.
@@ -34,12 +37,16 @@ Status: next.
 
 ## v0.3: Rule Engine And Review Workflow
 
+- Status: MVP implemented; rule configurability remains future work.
+
 - Add configurable rule metadata.
 - Add rule severity, category, and enable/disable control.
 - Add rule result evidence model.
 - Expand review workflow with assignment, comments, attachments, and review history.
 
 ## v0.4: YOLOv8 Symbol Recognition
+
+- Status: service boundary implemented; trainable data and real model evaluation are not complete.
 
 - Validate CVAT-based dataset labeling flow.
 - Define symbol taxonomy.
@@ -50,12 +57,16 @@ Status: next.
 
 ## v0.5: Knowledge Graph And AI Assistance
 
+- Status: evidence boundary prepared; graph backend is future work.
+
 - Define rule-to-standard mapping.
 - Build domain concept schema for drawings, symbols, issues, and standards.
 - Add AI-generated explanation and report summaries with traceable evidence.
 - Keep deterministic rules as the source of truth for critical findings.
 
 ## v1.0: Pilot-Ready Release
+
+- Status: after one-week MVP completion and release hardening.
 
 - DM8 or PostgreSQL deployment profile.
 - Redis-backed distributed task queue.

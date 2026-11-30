@@ -1,14 +1,23 @@
 from __future__ import annotations
 
+import logging
 import os
-from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from PIL import Image, UnidentifiedImageError
+
+from .config import InferenceConfig
+from .inference import InferenceError, run_dual_path_inference
+from .model import PHASE_ONE_CLASSES, load_model_bundle
 
 
-app = FastAPI(title="ShipCAD YOLOv8 Vision Worker", version="0.1.0")
+app = FastAPI(title="ShipCAD YOLOv8 Vision Worker", version="0.2.0")
+logger = logging.getLogger(__name__)
+
+SUPPORTED_SUFFIXES = {".png", ".jpg", ".jpeg"}
+SUPPORTED_CONTENT_TYPES = {"image/png", "image/jpeg", "image/jpg"}
 
 
 @app.get("/health")
@@ -18,69 +27,155 @@ def health() -> dict[str, str]:
 
 @app.get("/capabilities")
 def capabilities() -> dict:
-    model_path = os.getenv("YOLO_MODEL_PATH", "")
-    return {
+    try:
+        config = InferenceConfig.from_environment()
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Vision inference configuration is invalid: {exc}",
+        ) from exc
+
+    model_configured = bool(os.getenv("YOLO_MODEL_PATH", ""))
+    result = {
         "engine": "ultralytics-yolov8",
         "license": "AGPL-3.0",
-        "modelConfigured": bool(model_path),
-        "modelPath": model_path,
-        "outputs": ["bounding_box", "class_id", "class_name", "confidence", "image_size"],
+        "modelConfigured": model_configured,
+        "modelLoadable": False,
+        "model": None,
+        "classNames": list(PHASE_ONE_CLASSES),
+        "inferencePaths": {
+            "full": ["title_block", "revision_block"],
+            "tile": ["welding_symbol", "section_marker"],
+        },
+        "inference": {
+            "tileWidth": config.tile_width,
+            "tileHeight": config.tile_height,
+            "tileOverlap": config.tile_overlap,
+            "nmsIou": config.nms_iou,
+        },
+        "outputs": [
+            "bounding_box",
+            "class_id",
+            "class_name",
+            "confidence",
+            "image_size",
+            "inference_path",
+            "tile",
+            "model_metadata",
+        ],
+        "quality": {
+            "role": "visual-evidence",
+            "accuracyClaim": "not-validated-for-production",
+            "limitations": [
+                "YOLO evidence does not make review decisions without CAD/rule/KG context.",
+                "Current checkpoint is suitable for engineering-chain demonstration, not final ship drawing accuracy claims.",
+                "No detection means no visual evidence was produced; it does not prove the symbol is absent.",
+            ],
+        },
     }
+    if model_configured:
+        try:
+            _, metadata = load_model_bundle()
+        except RuntimeError:
+            return result
+        result["modelLoadable"] = True
+        result["model"] = metadata.to_api()
+    return result
 
 
-@lru_cache(maxsize=1)
-def load_model():
-    model_path = os.getenv("YOLO_MODEL_PATH")
-    if not model_path:
-        raise RuntimeError("YOLO_MODEL_PATH is not configured.")
-    if not Path(model_path).exists():
-        raise RuntimeError(f"YOLO model file does not exist: {model_path}")
-    try:
-        from ultralytics import YOLO
-    except ImportError as exc:
-        raise RuntimeError("ultralytics is not installed. Install vision_worker requirements.") from exc
-    return YOLO(model_path)
+def decode_image(payload: bytes) -> Image.Image:
+    with Image.open(BytesIO(payload)) as candidate:
+        candidate.verify()
+    with Image.open(BytesIO(payload)) as candidate:
+        return candidate.convert("RGB")
 
 
 @app.post("/detect")
-async def detect(file: UploadFile = File(...), confidence: float = 0.25) -> dict:
-    if not file.filename or not file.filename.lower().endswith((".png", ".jpg", ".jpeg")):
-        raise HTTPException(status_code=400, detail="Only PNG and JPG images are supported.")
-    payload = await file.read()
-    if len(payload) > 20 * 1024 * 1024:
-        raise HTTPException(status_code=400, detail="Image exceeds 20MB limit.")
+async def detect(
+    file: UploadFile = File(...),
+    confidence: float = Query(default=0.25, ge=0.01, le=1.0),
+) -> dict:
+    try:
+        config = InferenceConfig.from_environment()
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Vision inference configuration is invalid: {exc}",
+        ) from exc
+
+    suffix = Path(file.filename or "").suffix.lower()
+    if suffix not in SUPPORTED_SUFFIXES:
+        raise HTTPException(
+            status_code=400,
+            detail="Only PNG and JPG image filenames are supported.",
+        )
+    content_type = (file.content_type or "").lower()
+    if content_type not in SUPPORTED_CONTENT_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail="Image content type must be image/png or image/jpeg.",
+        )
+
+    payload = await file.read(config.max_image_bytes + 1)
+    if len(payload) > config.max_image_bytes:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Image exceeds byte limit of {config.max_image_bytes}.",
+        )
+    try:
+        image = decode_image(payload)
+    except Image.DecompressionBombError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail="Image exceeds the safe pixel limit.",
+        ) from exc
+    except (UnidentifiedImageError, OSError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail="Invalid image payload.") from exc
+
+    width, height = image.size
+    if width * height > config.max_image_pixels:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Image exceeds pixel limit of {config.max_image_pixels}.",
+        )
 
     try:
-        from PIL import Image
-
-        image = Image.open(BytesIO(payload)).convert("RGB")
-        width, height = image.size
-        model = load_model()
-        results = model.predict(image, conf=confidence, verbose=False)
+        model, metadata = load_model_bundle()
     except RuntimeError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        logger.warning("YOLO model load failed: %s", exc)
+        raise HTTPException(
+            status_code=503,
+            detail="YOLO model is unavailable or invalid.",
+        ) from exc
+    try:
+        detections = run_dual_path_inference(
+            image,
+            model,
+            config,
+            confidence,
+        )
+    except InferenceError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=f"YOLOv8 detection failed: {exc}",
+        ) from exc
     except Exception as exc:
-        raise HTTPException(status_code=422, detail=f"YOLOv8 detection failed: {exc}") from exc
+        logger.warning("Unexpected YOLO inference failure: %s", exc)
+        raise HTTPException(
+            status_code=422,
+            detail="YOLOv8 detection failed.",
+        ) from exc
 
-    detections = []
-    names = getattr(model, "names", {})
-    for result in results:
-        boxes = getattr(result, "boxes", None)
-        if boxes is None:
-            continue
-        for box in boxes:
-            class_id = int(box.cls[0].item())
-            detections.append(
-                {
-                    "classId": class_id,
-                    "className": names.get(class_id, str(class_id)) if isinstance(names, dict) else str(class_id),
-                    "confidence": float(box.conf[0].item()),
-                    "xyxy": [float(value) for value in box.xyxy[0].tolist()],
-                }
-            )
     return {
-        "detections": detections,
+        "detections": [item.to_api() for item in detections],
         "imageWidth": width,
         "imageHeight": height,
         "engine": "ultralytics-yolov8",
+        "model": metadata.to_api(),
+        "inference": {
+            "tileWidth": config.tile_width,
+            "tileHeight": config.tile_height,
+            "tileOverlap": config.tile_overlap,
+            "nmsIou": config.nms_iou,
+        },
     }

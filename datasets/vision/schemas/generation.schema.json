@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shipcad.local/schemas/vision-generation-1.0.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "datasetVersion",
+    "seed",
+    "sourceCount",
+    "splitSourceCounts",
+    "templates",
+    "render",
+    "tile",
+    "minimumObservationsPerClass",
+    "classNames"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "datasetVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sourceCount": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "splitSourceCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["train", "val", "test"],
+      "properties": {
+        "train": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "val": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "test": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "templates": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "prefixItems": [
+        {
+          "const": "ship_section"
+        },
+        {
+          "const": "watertight_bulkhead"
+        },
+        {
+          "const": "deck_grid"
+        },
+        {
+          "const": "structural_detail"
+        },
+        {
+          "const": "title_revision_sheet"
+        }
+      ],
+      "items": false
+    },
+    "render": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "variantsPerSource"],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 640,
+          "maximum": 4096
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 480,
+          "maximum": 4096
+        },
+        "variantsPerSource": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        }
+      }
+    },
+    "tile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height",
+        "overlap",
+        "minimumRetainedFraction",
+        "negativeTileRatio"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 256,
+          "maximum": 2048
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 256,
+          "maximum": 2048
+        },
+        "overlap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5
+        },
+        "minimumRetainedFraction": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "negativeTileRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "minimumObservationsPerClass": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "classNames": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "prefixItems": [
+        {
+          "const": "welding_symbol"
+        },
+        {
+          "const": "section_marker"
+        },
+        {
+          "const": "title_block"
+        },
+        {
+          "const": "revision_block"
+        }
+      ],
+      "items": false
+    }
+  }
+}

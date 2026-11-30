@@ -280,7 +280,7 @@ try {
     }
 
     $goldenLog = Join-Path $logDir "golden-e2e.log"
-    $goldenOutput = & $python (Join-Path $root "tools\run_golden_e2e.py") `
+    $goldenOutput = & $python (Join-Path $root "tools\e2e\run_golden_e2e.py") `
         --base-url "http://127.0.0.1:$BackendPort" `
         --keep-going 2>&1
     $goldenExitCode = $LASTEXITCODE

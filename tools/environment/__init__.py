@@ -1,0 +1,1 @@
+"""ShipCAD environment engineering utilities."""

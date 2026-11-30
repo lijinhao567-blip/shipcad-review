@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "1.0",
+  "scenarioId": "bulkhead_revision_pair_001",
+  "seed": 20260612,
+  "domainTemplate": "bulkhead_penetration_plan",
+  "license": "AGPL-3.0-only",
+  "generationMode": "deterministic",
+  "drawing": {
+    "drawingNo": "SYN-BH-REV-001",
+    "units": "mm"
+  },
+  "geometry": {
+    "width": 360,
+    "height": 180,
+    "frameSpacing": 30
+  },
+  "versions": [
+    {
+      "versionNo": "V1",
+      "revisionRecords": [
+        {
+          "revision": "V1",
+          "description": "Initial issue"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "versionNo": "V2",
+      "revisionRecords": [
+        {
+          "revision": "V1",
+          "description": "Initial issue"
+        }
+      ],
+      "changes": [
+        {
+          "type": "add_penetration",
+          "center": [260, 95],
+          "radius": 8,
+          "reinforcementRadius": 12
+        }
+      ]
+    }
+  ],
+  "expectedOutcomes": [
+    {
+      "versionNo": "V1",
+      "expectedRuleCodes": [],
+      "expectedIssueCount": 0
+    },
+    {
+      "versionNo": "V2",
+      "expectedRuleCodes": ["REVISION_RECORD_CHANGE_REQUIRED"],
+      "expectedIssueCount": 1
+    }
+  ]
+}

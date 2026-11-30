@@ -549,7 +549,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-15D
+15C
   9
 $SURFTAB1
  70
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1549,7 +1549,7 @@ LAYER
 100
 AcDbSymbolTable
  70
-13
+12
   0
 LAYER
   5
@@ -1635,30 +1635,6 @@ AcDbSymbolTableRecord
 100
 AcDbLayerTableRecord
   2
-S-HULL
- 70
-0
- 62
-1
-  6
-Continuous
-370
--3
-390
-13
-347
-21
-  0
-LAYER
-  5
-31
-330
-1
-100
-AcDbSymbolTableRecord
-100
-AcDbLayerTableRecord
-  2
 S-FRAME
  70
 0
@@ -1675,7 +1651,7 @@ Continuous
   0
 LAYER
   5
-32
+31
 330
 1
 100
@@ -1699,55 +1675,7 @@ Continuous
   0
 LAYER
   5
-33
-330
-1
-100
-AcDbSymbolTableRecord
-100
-AcDbLayerTableRecord
-  2
-S-BULKHEAD
- 70
-0
- 62
-5
-  6
-Continuous
-370
--3
-390
-13
-347
-21
-  0
-LAYER
-  5
-34
-330
-1
-100
-AcDbSymbolTableRecord
-100
-AcDbLayerTableRecord
-  2
-S-CENTER
- 70
-0
- 62
-6
-  6
-Continuous
-370
--3
-390
-13
-347
-21
-  0
-LAYER
-  5
-35
+32
 330
 1
 100
@@ -1771,7 +1699,7 @@ Continuous
   0
 LAYER
   5
-36
+33
 330
 1
 100
@@ -1795,7 +1723,7 @@ Continuous
   0
 LAYER
   5
-37
+34
 330
 1
 100
@@ -1803,7 +1731,7 @@ AcDbSymbolTableRecord
 100
 AcDbLayerTableRecord
   2
-HATCH-SECTION
+H-SECTION
  70
 0
  62
@@ -1819,7 +1747,7 @@ Continuous
   0
 LAYER
   5
-38
+35
 330
 1
 100
@@ -1843,7 +1771,7 @@ Continuous
   0
 LAYER
   5
-39
+36
 330
 1
 100
@@ -1851,7 +1779,55 @@ AcDbSymbolTableRecord
 100
 AcDbLayerTableRecord
   2
-EQUIP-OUTLINE
+S-HULL
+ 70
+0
+ 62
+1
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+37
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+S-BULKHEAD
+ 70
+0
+ 62
+5
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+38
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+E-OUTLINE
  70
 0
  62
@@ -1965,7 +1941,7 @@ ACAD
   0
 APPID
   5
-15A
+159
 330
 3
 100
@@ -1979,7 +1955,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-15B
+15A
 330
 3
 100
@@ -2199,7 +2175,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-3A
+39
 330
 9
 100
@@ -2219,7 +2195,7 @@ TITLE_BLOCK
   0
 BLOCK_RECORD
   5
-43
+42
 330
 9
 100
@@ -2239,7 +2215,7 @@ WELD_SYMBOL
   0
 BLOCK_RECORD
   5
-4A
+49
 330
 9
 100
@@ -2259,7 +2235,7 @@ FRAME_MARK
   0
 BLOCK_RECORD
   5
-10B
+10A
 330
 9
 100
@@ -2279,7 +2255,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-110
+10F
 330
 9
 100
@@ -2299,7 +2275,7 @@ _CLOSEDFILLED
   0
 BLOCK_RECORD
   5
-11F
+11E
 330
 9
 100
@@ -2319,7 +2295,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-12F
+12E
 330
 9
 100
@@ -2339,7 +2315,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-13F
+13E
 330
 9
 100
@@ -2443,9 +2419,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-3B
-330
 3A
+330
+39
 100
 AcDbEntity
   8
@@ -2469,9 +2445,9 @@ TITLE_BLOCK
   0
 LWPOLYLINE
   5
-3D
+3C
 330
-3A
+39
 100
 AcDbEntity
   8
@@ -2505,9 +2481,9 @@ AcDbPolyline
   0
 LINE
   5
-3E
+3D
 330
-3A
+39
 100
 AcDbEntity
   8
@@ -2529,9 +2505,9 @@ AcDbLine
   0
 LINE
   5
-3F
+3E
 330
-3A
+39
 100
 AcDbEntity
   8
@@ -2553,9 +2529,9 @@ AcDbLine
   0
 ATTDEF
   5
-40
+3F
 330
-3A
+39
 100
 AcDbEntity
   8
@@ -2583,9 +2559,9 @@ DRAWING_NO
   0
 ATTDEF
   5
-41
+40
 330
-3A
+39
 100
 AcDbEntity
   8
@@ -2613,9 +2589,9 @@ REVISION
   0
 ATTDEF
   5
-42
+41
 330
-3A
+39
 100
 AcDbEntity
   8
@@ -2643,9 +2619,9 @@ SCALE
   0
 ENDBLK
   5
-3C
+3B
 330
-3A
+39
 100
 AcDbEntity
   8
@@ -2655,9 +2631,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-44
-330
 43
+330
+42
 100
 AcDbEntity
   8
@@ -2681,9 +2657,9 @@ WELD_SYMBOL
   0
 LINE
   5
-46
+45
 330
-43
+42
 100
 AcDbEntity
   8
@@ -2705,9 +2681,9 @@ AcDbLine
   0
 LINE
   5
-47
+46
 330
-43
+42
 100
 AcDbEntity
   8
@@ -2729,9 +2705,9 @@ AcDbLine
   0
 LINE
   5
-48
+47
 330
-43
+42
 100
 AcDbEntity
   8
@@ -2753,9 +2729,9 @@ AcDbLine
   0
 ATTDEF
   5
-49
+48
 330
-43
+42
 100
 AcDbEntity
   8
@@ -2783,9 +2759,9 @@ WELD_CODE
   0
 ENDBLK
   5
-45
+44
 330
-43
+42
 100
 AcDbEntity
   8
@@ -2795,9 +2771,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-4B
-330
 4A
+330
+49
 100
 AcDbEntity
   8
@@ -2821,9 +2797,9 @@ FRAME_MARK
   0
 CIRCLE
   5
-4D
+4C
 330
-4A
+49
 100
 AcDbEntity
   8
@@ -2841,9 +2817,9 @@ AcDbCircle
   0
 ATTDEF
   5
-4E
+4D
 330
-4A
+49
 100
 AcDbEntity
   8
@@ -2871,9 +2847,9 @@ FRAME_NO
   0
 ENDBLK
   5
-4C
+4B
 330
-4A
+49
 100
 AcDbEntity
   8
@@ -2883,9 +2859,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-10C
-330
 10B
+330
+10A
 100
 AcDbEntity
   8
@@ -2909,9 +2885,9 @@ AcDbBlockBegin
   0
 LINE
   5
-10E
+10D
 330
-10B
+10A
 100
 AcDbEntity
   8
@@ -2933,9 +2909,9 @@ AcDbLine
   0
 LINE
   5
-10F
+10E
 330
-10B
+10A
 100
 AcDbEntity
   8
@@ -2957,9 +2933,9 @@ AcDbLine
   0
 INSERT
   5
-114
+113
 330
-10B
+10A
 100
 AcDbEntity
   8
@@ -2983,9 +2959,9 @@ _CLOSEDFILLED
   0
 INSERT
   5
-116
+115
 330
-10B
+10A
 100
 AcDbEntity
   8
@@ -3007,9 +2983,9 @@ _CLOSEDFILLED
   0
 LINE
   5
-118
+117
 330
-10B
+10A
 100
 AcDbEntity
   8
@@ -3031,9 +3007,9 @@ AcDbLine
   0
 LINE
   5
-119
+118
 330
-10B
+10A
 100
 AcDbEntity
   8
@@ -3055,9 +3031,9 @@ AcDbLine
   0
 MTEXT
   5
-11A
+119
 330
-10B
+10A
 100
 AcDbEntity
   8
@@ -3079,9 +3055,9 @@ AcDbMText
   0
 POINT
   5
-11B
+11A
 330
-10B
+10A
 100
 AcDbEntity
   8
@@ -3097,9 +3073,9 @@ AcDbPoint
   0
 POINT
   5
-11C
+11B
 330
-10B
+10A
 100
 AcDbEntity
   8
@@ -3115,9 +3091,9 @@ AcDbPoint
   0
 POINT
   5
-11D
+11C
 330
-10B
+10A
 100
 AcDbEntity
   8
@@ -3133,9 +3109,9 @@ AcDbPoint
   0
 ENDBLK
   5
-10D
+10C
 330
-10B
+10A
 100
 AcDbEntity
   8
@@ -3145,9 +3121,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-111
-330
 110
+330
+10F
 100
 AcDbEntity
   8
@@ -3171,9 +3147,9 @@ _CLOSEDFILLED
   0
 SOLID
   5
-113
+112
 330
-110
+10F
 100
 AcDbEntity
   8
@@ -3211,9 +3187,9 @@ AcDbTrace
   0
 ENDBLK
   5
-112
+111
 330
-110
+10F
 100
 AcDbEntity
   8
@@ -3223,9 +3199,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-120
-330
 11F
+330
+11E
 100
 AcDbEntity
   8
@@ -3249,9 +3225,9 @@ AcDbBlockBegin
   0
 LINE
   5
-122
+121
 330
-11F
+11E
 100
 AcDbEntity
   8
@@ -3273,9 +3249,9 @@ AcDbLine
   0
 LINE
   5
-123
+122
 330
-11F
+11E
 100
 AcDbEntity
   8
@@ -3297,9 +3273,9 @@ AcDbLine
   0
 INSERT
   5
-124
+123
 330
-11F
+11E
 100
 AcDbEntity
   8
@@ -3323,9 +3299,9 @@ _CLOSEDFILLED
   0
 INSERT
   5
-126
+125
 330
-11F
+11E
 100
 AcDbEntity
   8
@@ -3349,9 +3325,9 @@ _CLOSEDFILLED
   0
 LINE
   5
-128
+127
 330
-11F
+11E
 100
 AcDbEntity
   8
@@ -3373,9 +3349,9 @@ AcDbLine
   0
 LINE
   5
-129
+128
 330
-11F
+11E
 100
 AcDbEntity
   8
@@ -3397,9 +3373,9 @@ AcDbLine
   0
 MTEXT
   5
-12A
+129
 330
-11F
+11E
 100
 AcDbEntity
   8
@@ -3423,9 +3399,9 @@ AcDbMText
   0
 POINT
   5
-12B
+12A
 330
-11F
+11E
 100
 AcDbEntity
   8
@@ -3441,9 +3417,9 @@ AcDbPoint
   0
 POINT
   5
-12C
+12B
 330
-11F
+11E
 100
 AcDbEntity
   8
@@ -3459,9 +3435,9 @@ AcDbPoint
   0
 POINT
   5
-12D
+12C
 330
-11F
+11E
 100
 AcDbEntity
   8
@@ -3477,9 +3453,9 @@ AcDbPoint
   0
 ENDBLK
   5
-121
+120
 330
-11F
+11E
 100
 AcDbEntity
   8
@@ -3489,9 +3465,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-130
-330
 12F
+330
+12E
 100
 AcDbEntity
   8
@@ -3515,9 +3491,9 @@ AcDbBlockBegin
   0
 LINE
   5
-132
+131
 330
-12F
+12E
 100
 AcDbEntity
   8
@@ -3539,9 +3515,9 @@ AcDbLine
   0
 LINE
   5
-133
+132
 330
-12F
+12E
 100
 AcDbEntity
   8
@@ -3563,9 +3539,9 @@ AcDbLine
   0
 INSERT
   5
-134
+133
 330
-12F
+12E
 100
 AcDbEntity
   8
@@ -3589,9 +3565,9 @@ _CLOSEDFILLED
   0
 INSERT
   5
-136
+135
 330
-12F
+12E
 100
 AcDbEntity
   8
@@ -3613,9 +3589,9 @@ _CLOSEDFILLED
   0
 LINE
   5
-138
+137
 330
-12F
+12E
 100
 AcDbEntity
   8
@@ -3637,9 +3613,9 @@ AcDbLine
   0
 LINE
   5
-139
+138
 330
-12F
+12E
 100
 AcDbEntity
   8
@@ -3661,9 +3637,9 @@ AcDbLine
   0
 MTEXT
   5
-13A
+139
 330
-12F
+12E
 100
 AcDbEntity
   8
@@ -3685,9 +3661,9 @@ AcDbMText
   0
 POINT
   5
-13B
+13A
 330
-12F
+12E
 100
 AcDbEntity
   8
@@ -3703,9 +3679,9 @@ AcDbPoint
   0
 POINT
   5
-13C
+13B
 330
-12F
+12E
 100
 AcDbEntity
   8
@@ -3721,9 +3697,9 @@ AcDbPoint
   0
 POINT
   5
-13D
+13C
 330
-12F
+12E
 100
 AcDbEntity
   8
@@ -3739,9 +3715,9 @@ AcDbPoint
   0
 ENDBLK
   5
-131
+130
 330
-12F
+12E
 100
 AcDbEntity
   8
@@ -3751,9 +3727,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-140
-330
 13F
+330
+13E
 100
 AcDbEntity
   8
@@ -3777,9 +3753,9 @@ AcDbBlockBegin
   0
 LINE
   5
-142
+141
 330
-13F
+13E
 100
 AcDbEntity
   8
@@ -3801,9 +3777,9 @@ AcDbLine
   0
 LINE
   5
-143
+142
 330
-13F
+13E
 100
 AcDbEntity
   8
@@ -3825,9 +3801,9 @@ AcDbLine
   0
 INSERT
   5
-144
+143
 330
-13F
+13E
 100
 AcDbEntity
   8
@@ -3851,9 +3827,9 @@ _CLOSEDFILLED
   0
 INSERT
   5
-146
+145
 330
-13F
+13E
 100
 AcDbEntity
   8
@@ -3877,9 +3853,9 @@ _CLOSEDFILLED
   0
 LINE
   5
-148
+147
 330
-13F
+13E
 100
 AcDbEntity
   8
@@ -3901,9 +3877,9 @@ AcDbLine
   0
 LINE
   5
-149
+148
 330
-13F
+13E
 100
 AcDbEntity
   8
@@ -3925,9 +3901,9 @@ AcDbLine
   0
 MTEXT
   5
-14A
+149
 330
-13F
+13E
 100
 AcDbEntity
   8
@@ -3951,9 +3927,9 @@ AcDbMText
   0
 POINT
   5
-14B
+14A
 330
-13F
+13E
 100
 AcDbEntity
   8
@@ -3969,9 +3945,9 @@ AcDbPoint
   0
 POINT
   5
-14C
+14B
 330
-13F
+13E
 100
 AcDbEntity
   8
@@ -3987,9 +3963,9 @@ AcDbPoint
   0
 POINT
   5
-14D
+14C
 330
-13F
+13E
 100
 AcDbEntity
   8
@@ -4005,9 +3981,9 @@ AcDbPoint
   0
 ENDBLK
   5
-141
+140
 330
-13F
+13E
 100
 AcDbEntity
   8
@@ -4023,7 +3999,7 @@ ENTITIES
   0
 LWPOLYLINE
   5
-4F
+4E
 330
 17
 100
@@ -4059,7 +4035,7 @@ AcDbPolyline
   0
 LINE
   5
-50
+4F
 330
 17
 100
@@ -4076,6 +4052,30 @@ AcDbLine
 0.0
  11
 0.0
+ 21
+160.0
+ 31
+0.0
+  0
+LINE
+  5
+50
+330
+17
+100
+AcDbEntity
+  8
+S-STIFFENER
+100
+AcDbLine
+ 10
+12.0
+ 20
+0.0
+ 30
+0.0
+ 11
+12.0
  21
 160.0
  31
@@ -4089,17 +4089,17 @@ LINE
 100
 AcDbEntity
   8
-S-STIFFENER
+S-FRAME
 100
 AcDbLine
  10
-12.0
+24.0
  20
 0.0
  30
 0.0
  11
-12.0
+24.0
  21
 160.0
  31
@@ -4113,17 +4113,17 @@ LINE
 100
 AcDbEntity
   8
-S-FRAME
+S-STIFFENER
 100
 AcDbLine
  10
-24.0
+36.0
  20
 0.0
  30
 0.0
  11
-24.0
+36.0
  21
 160.0
  31
@@ -4137,17 +4137,17 @@ LINE
 100
 AcDbEntity
   8
-S-STIFFENER
+S-FRAME
 100
 AcDbLine
  10
-36.0
+48.0
  20
 0.0
  30
 0.0
  11
-36.0
+48.0
  21
 160.0
  31
@@ -4161,17 +4161,17 @@ LINE
 100
 AcDbEntity
   8
-S-FRAME
+S-STIFFENER
 100
 AcDbLine
  10
-48.0
+60.0
  20
 0.0
  30
 0.0
  11
-48.0
+60.0
  21
 160.0
  31
@@ -4185,17 +4185,17 @@ LINE
 100
 AcDbEntity
   8
-S-STIFFENER
+S-FRAME
 100
 AcDbLine
  10
-60.0
+72.0
  20
 0.0
  30
 0.0
  11
-60.0
+72.0
  21
 160.0
  31
@@ -4209,17 +4209,17 @@ LINE
 100
 AcDbEntity
   8
-S-FRAME
+S-STIFFENER
 100
 AcDbLine
  10
-72.0
+84.0
  20
 0.0
  30
 0.0
  11
-72.0
+84.0
  21
 160.0
  31
@@ -4233,17 +4233,17 @@ LINE
 100
 AcDbEntity
   8
-S-STIFFENER
+S-FRAME
 100
 AcDbLine
  10
-84.0
+96.0
  20
 0.0
  30
 0.0
  11
-84.0
+96.0
  21
 160.0
  31
@@ -4257,17 +4257,17 @@ LINE
 100
 AcDbEntity
   8
-S-FRAME
+S-STIFFENER
 100
 AcDbLine
  10
-96.0
+108.0
  20
 0.0
  30
 0.0
  11
-96.0
+108.0
  21
 160.0
  31
@@ -4281,17 +4281,17 @@ LINE
 100
 AcDbEntity
   8
-S-STIFFENER
+S-FRAME
 100
 AcDbLine
  10
-108.0
+120.0
  20
 0.0
  30
 0.0
  11
-108.0
+120.0
  21
 160.0
  31
@@ -4305,17 +4305,17 @@ LINE
 100
 AcDbEntity
   8
-S-FRAME
+S-STIFFENER
 100
 AcDbLine
  10
-120.0
+132.0
  20
 0.0
  30
 0.0
  11
-120.0
+132.0
  21
 160.0
  31
@@ -4329,17 +4329,17 @@ LINE
 100
 AcDbEntity
   8
-S-STIFFENER
+S-FRAME
 100
 AcDbLine
  10
-132.0
+144.0
  20
 0.0
  30
 0.0
  11
-132.0
+144.0
  21
 160.0
  31
@@ -4353,17 +4353,17 @@ LINE
 100
 AcDbEntity
   8
-S-FRAME
+S-STIFFENER
 100
 AcDbLine
  10
-144.0
+156.0
  20
 0.0
  30
 0.0
  11
-144.0
+156.0
  21
 160.0
  31
@@ -4377,17 +4377,17 @@ LINE
 100
 AcDbEntity
   8
-S-STIFFENER
+S-FRAME
 100
 AcDbLine
  10
-156.0
+168.0
  20
 0.0
  30
 0.0
  11
-156.0
+168.0
  21
 160.0
  31
@@ -4401,17 +4401,17 @@ LINE
 100
 AcDbEntity
   8
-S-FRAME
+S-STIFFENER
 100
 AcDbLine
  10
-168.0
+180.0
  20
 0.0
  30
 0.0
  11
-168.0
+180.0
  21
 160.0
  31
@@ -4425,17 +4425,17 @@ LINE
 100
 AcDbEntity
   8
-S-STIFFENER
+S-FRAME
 100
 AcDbLine
  10
-180.0
+192.0
  20
 0.0
  30
 0.0
  11
-180.0
+192.0
  21
 160.0
  31
@@ -4449,17 +4449,17 @@ LINE
 100
 AcDbEntity
   8
-S-FRAME
+S-STIFFENER
 100
 AcDbLine
  10
-192.0
+204.0
  20
 0.0
  30
 0.0
  11
-192.0
+204.0
  21
 160.0
  31
@@ -4473,17 +4473,17 @@ LINE
 100
 AcDbEntity
   8
-S-STIFFENER
+S-FRAME
 100
 AcDbLine
  10
-204.0
+216.0
  20
 0.0
  30
 0.0
  11
-204.0
+216.0
  21
 160.0
  31
@@ -4497,17 +4497,17 @@ LINE
 100
 AcDbEntity
   8
-S-FRAME
+S-STIFFENER
 100
 AcDbLine
  10
-216.0
+228.0
  20
 0.0
  30
 0.0
  11
-216.0
+228.0
  21
 160.0
  31
@@ -4521,17 +4521,17 @@ LINE
 100
 AcDbEntity
   8
-S-STIFFENER
+S-FRAME
 100
 AcDbLine
  10
-228.0
+240.0
  20
 0.0
  30
 0.0
  11
-228.0
+240.0
  21
 160.0
  31
@@ -4545,17 +4545,17 @@ LINE
 100
 AcDbEntity
   8
-S-FRAME
+S-STIFFENER
 100
 AcDbLine
  10
-240.0
+252.0
  20
 0.0
  30
 0.0
  11
-240.0
+252.0
  21
 160.0
  31
@@ -4569,17 +4569,17 @@ LINE
 100
 AcDbEntity
   8
-S-STIFFENER
+S-FRAME
 100
 AcDbLine
  10
-252.0
+264.0
  20
 0.0
  30
 0.0
  11
-252.0
+264.0
  21
 160.0
  31
@@ -4593,17 +4593,17 @@ LINE
 100
 AcDbEntity
   8
-S-FRAME
+S-STIFFENER
 100
 AcDbLine
  10
-264.0
+276.0
  20
 0.0
  30
 0.0
  11
-264.0
+276.0
  21
 160.0
  31
@@ -4617,17 +4617,17 @@ LINE
 100
 AcDbEntity
   8
-S-STIFFENER
+S-FRAME
 100
 AcDbLine
  10
-276.0
+288.0
  20
 0.0
  30
 0.0
  11
-276.0
+288.0
  21
 160.0
  31
@@ -4641,17 +4641,17 @@ LINE
 100
 AcDbEntity
   8
-S-FRAME
+S-STIFFENER
 100
 AcDbLine
  10
-288.0
+300.0
  20
 0.0
  30
 0.0
  11
-288.0
+300.0
  21
 160.0
  31
@@ -4665,17 +4665,17 @@ LINE
 100
 AcDbEntity
   8
-S-STIFFENER
+S-FRAME
 100
 AcDbLine
  10
-300.0
+312.0
  20
 0.0
  30
 0.0
  11
-300.0
+312.0
  21
 160.0
  31
@@ -4689,17 +4689,17 @@ LINE
 100
 AcDbEntity
   8
-S-FRAME
+S-STIFFENER
 100
 AcDbLine
  10
-312.0
+324.0
  20
 0.0
  30
 0.0
  11
-312.0
+324.0
  21
 160.0
  31
@@ -4713,17 +4713,17 @@ LINE
 100
 AcDbEntity
   8
-S-STIFFENER
+S-FRAME
 100
 AcDbLine
  10
-324.0
+336.0
  20
 0.0
  30
 0.0
  11
-324.0
+336.0
  21
 160.0
  31
@@ -4737,30 +4737,6 @@ LINE
 100
 AcDbEntity
   8
-S-FRAME
-100
-AcDbLine
- 10
-336.0
- 20
-0.0
- 30
-0.0
- 11
-336.0
- 21
-160.0
- 31
-0.0
-  0
-LINE
-  5
-6D
-330
-17
-100
-AcDbEntity
-  8
 S-STIFFENER
 100
 AcDbLine
@@ -4779,7 +4755,7 @@ AcDbLine
   0
 LINE
   5
-6E
+6D
 330
 17
 100
@@ -4803,7 +4779,7 @@ AcDbLine
   0
 LINE
   5
-6F
+6E
 330
 17
 100
@@ -4822,6 +4798,30 @@ AcDbLine
 360.0
  21
 0.0
+ 31
+0.0
+  0
+LINE
+  5
+6F
+330
+17
+100
+AcDbEntity
+  8
+S-STIFFENER
+100
+AcDbLine
+ 10
+0.0
+ 20
+10.0
+ 30
+0.0
+ 11
+360.0
+ 21
+10.0
  31
 0.0
   0
@@ -4839,13 +4839,13 @@ AcDbLine
  10
 0.0
  20
-10.0
+20.0
  30
 0.0
  11
 360.0
  21
-10.0
+20.0
  31
 0.0
   0
@@ -4863,43 +4863,19 @@ AcDbLine
  10
 0.0
  20
-20.0
+30.0
  30
 0.0
  11
 360.0
  21
-20.0
+30.0
  31
 0.0
   0
 LINE
   5
 72
-330
-17
-100
-AcDbEntity
-  8
-S-STIFFENER
-100
-AcDbLine
- 10
-0.0
- 20
-30.0
- 30
-0.0
- 11
-360.0
- 21
-30.0
- 31
-0.0
-  0
-LINE
-  5
-73
 330
 17
 100
@@ -4918,6 +4894,30 @@ AcDbLine
 360.0
  21
 40.0
+ 31
+0.0
+  0
+LINE
+  5
+73
+330
+17
+100
+AcDbEntity
+  8
+S-STIFFENER
+100
+AcDbLine
+ 10
+0.0
+ 20
+50.0
+ 30
+0.0
+ 11
+360.0
+ 21
+50.0
  31
 0.0
   0
@@ -4935,13 +4935,13 @@ AcDbLine
  10
 0.0
  20
-50.0
+60.0
  30
 0.0
  11
 360.0
  21
-50.0
+60.0
  31
 0.0
   0
@@ -4959,43 +4959,19 @@ AcDbLine
  10
 0.0
  20
-60.0
+70.0
  30
 0.0
  11
 360.0
  21
-60.0
+70.0
  31
 0.0
   0
 LINE
   5
 76
-330
-17
-100
-AcDbEntity
-  8
-S-STIFFENER
-100
-AcDbLine
- 10
-0.0
- 20
-70.0
- 30
-0.0
- 11
-360.0
- 21
-70.0
- 31
-0.0
-  0
-LINE
-  5
-77
 330
 17
 100
@@ -5014,6 +4990,30 @@ AcDbLine
 360.0
  21
 80.0
+ 31
+0.0
+  0
+LINE
+  5
+77
+330
+17
+100
+AcDbEntity
+  8
+S-STIFFENER
+100
+AcDbLine
+ 10
+0.0
+ 20
+90.0
+ 30
+0.0
+ 11
+360.0
+ 21
+90.0
  31
 0.0
   0
@@ -5031,13 +5031,13 @@ AcDbLine
  10
 0.0
  20
-90.0
+100.0
  30
 0.0
  11
 360.0
  21
-90.0
+100.0
  31
 0.0
   0
@@ -5055,43 +5055,19 @@ AcDbLine
  10
 0.0
  20
-100.0
+110.0
  30
 0.0
  11
 360.0
  21
-100.0
+110.0
  31
 0.0
   0
 LINE
   5
 7A
-330
-17
-100
-AcDbEntity
-  8
-S-STIFFENER
-100
-AcDbLine
- 10
-0.0
- 20
-110.0
- 30
-0.0
- 11
-360.0
- 21
-110.0
- 31
-0.0
-  0
-LINE
-  5
-7B
 330
 17
 100
@@ -5115,7 +5091,7 @@ AcDbLine
   0
 LINE
   5
-7C
+7B
 330
 17
 100
@@ -5134,6 +5110,30 @@ AcDbLine
 360.0
  21
 130.0
+ 31
+0.0
+  0
+LINE
+  5
+7C
+330
+17
+100
+AcDbEntity
+  8
+S-STIFFENER
+100
+AcDbLine
+ 10
+0.0
+ 20
+140.0
+ 30
+0.0
+ 11
+360.0
+ 21
+140.0
  31
 0.0
   0
@@ -5151,43 +5151,19 @@ AcDbLine
  10
 0.0
  20
-140.0
+150.0
  30
 0.0
  11
 360.0
  21
-140.0
+150.0
  31
 0.0
   0
 LINE
   5
 7E
-330
-17
-100
-AcDbEntity
-  8
-S-STIFFENER
-100
-AcDbLine
- 10
-0.0
- 20
-150.0
- 30
-0.0
- 11
-360.0
- 21
-150.0
- 31
-0.0
-  0
-LINE
-  5
-7F
 330
 17
 100
@@ -5211,7 +5187,7 @@ AcDbLine
   0
 INSERT
   5
-80
+7F
 330
 17
 100
@@ -5233,7 +5209,7 @@ FRAME_MARK
   0
 ATTRIB
   5
-82
+81
 330
 17
 100
@@ -5261,9 +5237,9 @@ FRAME_NO
   0
 SEQEND
   5
-81
-330
 80
+330
+7F
 100
 AcDbEntity
   8
@@ -5271,7 +5247,7 @@ S-FRAME
   0
 INSERT
   5
-83
+82
 330
 17
 100
@@ -5293,7 +5269,7 @@ FRAME_MARK
   0
 ATTRIB
   5
-85
+84
 330
 17
 100
@@ -5321,9 +5297,9 @@ FRAME_NO
   0
 SEQEND
   5
-84
-330
 83
+330
+82
 100
 AcDbEntity
   8
@@ -5331,7 +5307,7 @@ S-FRAME
   0
 INSERT
   5
-86
+85
 330
 17
 100
@@ -5353,7 +5329,7 @@ FRAME_MARK
   0
 ATTRIB
   5
-88
+87
 330
 17
 100
@@ -5381,9 +5357,9 @@ FRAME_NO
   0
 SEQEND
   5
-87
-330
 86
+330
+85
 100
 AcDbEntity
   8
@@ -5391,7 +5367,7 @@ S-FRAME
   0
 INSERT
   5
-89
+88
 330
 17
 100
@@ -5413,7 +5389,7 @@ FRAME_MARK
   0
 ATTRIB
   5
-8B
+8A
 330
 17
 100
@@ -5441,9 +5417,9 @@ FRAME_NO
   0
 SEQEND
   5
-8A
-330
 89
+330
+88
 100
 AcDbEntity
   8
@@ -5451,7 +5427,7 @@ S-FRAME
   0
 INSERT
   5
-8C
+8B
 330
 17
 100
@@ -5473,7 +5449,7 @@ FRAME_MARK
   0
 ATTRIB
   5
-8E
+8D
 330
 17
 100
@@ -5501,9 +5477,9 @@ FRAME_NO
   0
 SEQEND
   5
-8D
-330
 8C
+330
+8B
 100
 AcDbEntity
   8
@@ -5511,7 +5487,7 @@ S-FRAME
   0
 INSERT
   5
-8F
+8E
 330
 17
 100
@@ -5533,7 +5509,7 @@ FRAME_MARK
   0
 ATTRIB
   5
-91
+90
 330
 17
 100
@@ -5561,9 +5537,9 @@ FRAME_NO
   0
 SEQEND
   5
-90
-330
 8F
+330
+8E
 100
 AcDbEntity
   8
@@ -5571,7 +5547,7 @@ S-FRAME
   0
 INSERT
   5
-92
+91
 330
 17
 100
@@ -5593,7 +5569,7 @@ FRAME_MARK
   0
 ATTRIB
   5
-94
+93
 330
 17
 100
@@ -5621,9 +5597,9 @@ FRAME_NO
   0
 SEQEND
   5
-93
-330
 92
+330
+91
 100
 AcDbEntity
   8
@@ -5631,7 +5607,7 @@ S-FRAME
   0
 INSERT
   5
-95
+94
 330
 17
 100
@@ -5653,7 +5629,7 @@ FRAME_MARK
   0
 ATTRIB
   5
-97
+96
 330
 17
 100
@@ -5681,9 +5657,9 @@ FRAME_NO
   0
 SEQEND
   5
-96
-330
 95
+330
+94
 100
 AcDbEntity
   8
@@ -5691,7 +5667,7 @@ S-FRAME
   0
 INSERT
   5
-98
+97
 330
 17
 100
@@ -5713,7 +5689,7 @@ FRAME_MARK
   0
 ATTRIB
   5
-9A
+99
 330
 17
 100
@@ -5741,9 +5717,9 @@ FRAME_NO
   0
 SEQEND
   5
-99
-330
 98
+330
+97
 100
 AcDbEntity
   8
@@ -5751,7 +5727,7 @@ S-FRAME
   0
 INSERT
   5
-9B
+9A
 330
 17
 100
@@ -5773,7 +5749,7 @@ FRAME_MARK
   0
 ATTRIB
   5
-9D
+9C
 330
 17
 100
@@ -5801,9 +5777,9 @@ FRAME_NO
   0
 SEQEND
   5
-9C
-330
 9B
+330
+9A
 100
 AcDbEntity
   8
@@ -5811,13 +5787,13 @@ S-FRAME
   0
 CIRCLE
   5
-9E
+9D
 330
 17
 100
 AcDbEntity
   8
-EQUIP-OUTLINE
+E-OUTLINE
 100
 AcDbCircle
  10
@@ -5831,7 +5807,7 @@ AcDbCircle
   0
 INSERT
   5
-9F
+9E
 330
 17
 100
@@ -5854,6 +5830,44 @@ WELD_SYMBOL
 45.0
   0
 ATTRIB
+  5
+A0
+330
+17
+100
+AcDbEntity
+  8
+SYM-WELD
+100
+AcDbText
+ 10
+49.0
+ 20
+31.0
+ 30
+0.0
+ 40
+1.8
+  1
+FW
+100
+AcDbAttribute
+  2
+WELD_CODE
+ 70
+0
+  0
+SEQEND
+  5
+9F
+330
+9E
+100
+AcDbEntity
+  8
+SYM-WELD
+  0
+CIRCLE
   5
 A1
 330
@@ -5861,37 +5875,19 @@ A1
 100
 AcDbEntity
   8
-SYM-WELD
+E-OUTLINE
 100
-AcDbText
+AcDbCircle
  10
-49.0
+30.0
  20
-31.0
+65.0
  30
 0.0
  40
-1.8
-  1
-FW
-100
-AcDbAttribute
-  2
-WELD_CODE
- 70
-0
+4.0
   0
-SEQEND
-  5
-A0
-330
-9F
-100
-AcDbEntity
-  8
-SYM-WELD
-  0
-CIRCLE
+INSERT
   5
 A2
 330
@@ -5899,26 +5895,6 @@ A2
 100
 AcDbEntity
   8
-EQUIP-OUTLINE
-100
-AcDbCircle
- 10
-30.0
- 20
-65.0
- 30
-0.0
- 40
-4.0
-  0
-INSERT
-  5
-A3
-330
-17
-100
-AcDbEntity
-  8
 SYM-WELD
 100
 AcDbBlockReference
@@ -5936,6 +5912,44 @@ WELD_SYMBOL
 45.0
   0
 ATTRIB
+  5
+A4
+330
+17
+100
+AcDbEntity
+  8
+SYM-WELD
+100
+AcDbText
+ 10
+49.0
+ 20
+71.0
+ 30
+0.0
+ 40
+1.8
+  1
+FW
+100
+AcDbAttribute
+  2
+WELD_CODE
+ 70
+0
+  0
+SEQEND
+  5
+A3
+330
+A2
+100
+AcDbEntity
+  8
+SYM-WELD
+  0
+CIRCLE
   5
 A5
 330
@@ -5943,45 +5957,7 @@ A5
 100
 AcDbEntity
   8
-SYM-WELD
-100
-AcDbText
- 10
-49.0
- 20
-71.0
- 30
-0.0
- 40
-1.8
-  1
-FW
-100
-AcDbAttribute
-  2
-WELD_CODE
- 70
-0
-  0
-SEQEND
-  5
-A4
-330
-A3
-100
-AcDbEntity
-  8
-SYM-WELD
-  0
-CIRCLE
-  5
-A6
-330
-17
-100
-AcDbEntity
-  8
-EQUIP-OUTLINE
+E-OUTLINE
 100
 AcDbCircle
  10
@@ -5995,7 +5971,7 @@ AcDbCircle
   0
 INSERT
   5
-A7
+A6
 330
 17
 100
@@ -6019,7 +5995,7 @@ WELD_SYMBOL
   0
 ATTRIB
   5
-A9
+A8
 330
 17
 100
@@ -6047,15 +6023,35 @@ WELD_CODE
   0
 SEQEND
   5
-A8
-330
 A7
+330
+A6
 100
 AcDbEntity
   8
 SYM-WELD
   0
 CIRCLE
+  5
+A9
+330
+17
+100
+AcDbEntity
+  8
+E-OUTLINE
+100
+AcDbCircle
+ 10
+70.0
+ 20
+25.0
+ 30
+0.0
+ 40
+4.0
+  0
+INSERT
   5
 AA
 330
@@ -6063,26 +6059,6 @@ AA
 100
 AcDbEntity
   8
-EQUIP-OUTLINE
-100
-AcDbCircle
- 10
-70.0
- 20
-25.0
- 30
-0.0
- 40
-4.0
-  0
-INSERT
-  5
-AB
-330
-17
-100
-AcDbEntity
-  8
 SYM-WELD
 100
 AcDbBlockReference
@@ -6100,6 +6076,44 @@ WELD_SYMBOL
 45.0
   0
 ATTRIB
+  5
+AC
+330
+17
+100
+AcDbEntity
+  8
+SYM-WELD
+100
+AcDbText
+ 10
+89.0
+ 20
+31.0
+ 30
+0.0
+ 40
+1.8
+  1
+FW
+100
+AcDbAttribute
+  2
+WELD_CODE
+ 70
+0
+  0
+SEQEND
+  5
+AB
+330
+AA
+100
+AcDbEntity
+  8
+SYM-WELD
+  0
+CIRCLE
   5
 AD
 330
@@ -6107,37 +6121,19 @@ AD
 100
 AcDbEntity
   8
-SYM-WELD
+E-OUTLINE
 100
-AcDbText
+AcDbCircle
  10
-89.0
+70.0
  20
-31.0
+65.0
  30
 0.0
  40
-1.8
-  1
-FW
-100
-AcDbAttribute
-  2
-WELD_CODE
- 70
-0
+4.0
   0
-SEQEND
-  5
-AC
-330
-AB
-100
-AcDbEntity
-  8
-SYM-WELD
-  0
-CIRCLE
+INSERT
   5
 AE
 330
@@ -6145,26 +6141,6 @@ AE
 100
 AcDbEntity
   8
-EQUIP-OUTLINE
-100
-AcDbCircle
- 10
-70.0
- 20
-65.0
- 30
-0.0
- 40
-4.0
-  0
-INSERT
-  5
-AF
-330
-17
-100
-AcDbEntity
-  8
 SYM-WELD
 100
 AcDbBlockReference
@@ -6182,6 +6158,44 @@ WELD_SYMBOL
 45.0
   0
 ATTRIB
+  5
+B0
+330
+17
+100
+AcDbEntity
+  8
+SYM-WELD
+100
+AcDbText
+ 10
+89.0
+ 20
+71.0
+ 30
+0.0
+ 40
+1.8
+  1
+FW
+100
+AcDbAttribute
+  2
+WELD_CODE
+ 70
+0
+  0
+SEQEND
+  5
+AF
+330
+AE
+100
+AcDbEntity
+  8
+SYM-WELD
+  0
+CIRCLE
   5
 B1
 330
@@ -6189,45 +6203,7 @@ B1
 100
 AcDbEntity
   8
-SYM-WELD
-100
-AcDbText
- 10
-89.0
- 20
-71.0
- 30
-0.0
- 40
-1.8
-  1
-FW
-100
-AcDbAttribute
-  2
-WELD_CODE
- 70
-0
-  0
-SEQEND
-  5
-B0
-330
-AF
-100
-AcDbEntity
-  8
-SYM-WELD
-  0
-CIRCLE
-  5
-B2
-330
-17
-100
-AcDbEntity
-  8
-EQUIP-OUTLINE
+E-OUTLINE
 100
 AcDbCircle
  10
@@ -6241,7 +6217,7 @@ AcDbCircle
   0
 INSERT
   5
-B3
+B2
 330
 17
 100
@@ -6265,7 +6241,7 @@ WELD_SYMBOL
   0
 ATTRIB
   5
-B5
+B4
 330
 17
 100
@@ -6293,15 +6269,35 @@ WELD_CODE
   0
 SEQEND
   5
-B4
-330
 B3
+330
+B2
 100
 AcDbEntity
   8
 SYM-WELD
   0
 CIRCLE
+  5
+B5
+330
+17
+100
+AcDbEntity
+  8
+E-OUTLINE
+100
+AcDbCircle
+ 10
+110.0
+ 20
+25.0
+ 30
+0.0
+ 40
+4.0
+  0
+INSERT
   5
 B6
 330
@@ -6309,26 +6305,6 @@ B6
 100
 AcDbEntity
   8
-EQUIP-OUTLINE
-100
-AcDbCircle
- 10
-110.0
- 20
-25.0
- 30
-0.0
- 40
-4.0
-  0
-INSERT
-  5
-B7
-330
-17
-100
-AcDbEntity
-  8
 SYM-WELD
 100
 AcDbBlockReference
@@ -6346,6 +6322,44 @@ WELD_SYMBOL
 45.0
   0
 ATTRIB
+  5
+B8
+330
+17
+100
+AcDbEntity
+  8
+SYM-WELD
+100
+AcDbText
+ 10
+129.0
+ 20
+31.0
+ 30
+0.0
+ 40
+1.8
+  1
+FW
+100
+AcDbAttribute
+  2
+WELD_CODE
+ 70
+0
+  0
+SEQEND
+  5
+B7
+330
+B6
+100
+AcDbEntity
+  8
+SYM-WELD
+  0
+CIRCLE
   5
 B9
 330
@@ -6353,37 +6367,19 @@ B9
 100
 AcDbEntity
   8
-SYM-WELD
+E-OUTLINE
 100
-AcDbText
+AcDbCircle
  10
-129.0
+110.0
  20
-31.0
+65.0
  30
 0.0
  40
-1.8
-  1
-FW
-100
-AcDbAttribute
-  2
-WELD_CODE
- 70
-0
+4.0
   0
-SEQEND
-  5
-B8
-330
-B7
-100
-AcDbEntity
-  8
-SYM-WELD
-  0
-CIRCLE
+INSERT
   5
 BA
 330
@@ -6391,26 +6387,6 @@ BA
 100
 AcDbEntity
   8
-EQUIP-OUTLINE
-100
-AcDbCircle
- 10
-110.0
- 20
-65.0
- 30
-0.0
- 40
-4.0
-  0
-INSERT
-  5
-BB
-330
-17
-100
-AcDbEntity
-  8
 SYM-WELD
 100
 AcDbBlockReference
@@ -6428,6 +6404,44 @@ WELD_SYMBOL
 45.0
   0
 ATTRIB
+  5
+BC
+330
+17
+100
+AcDbEntity
+  8
+SYM-WELD
+100
+AcDbText
+ 10
+129.0
+ 20
+71.0
+ 30
+0.0
+ 40
+1.8
+  1
+FW
+100
+AcDbAttribute
+  2
+WELD_CODE
+ 70
+0
+  0
+SEQEND
+  5
+BB
+330
+BA
+100
+AcDbEntity
+  8
+SYM-WELD
+  0
+CIRCLE
   5
 BD
 330
@@ -6435,45 +6449,7 @@ BD
 100
 AcDbEntity
   8
-SYM-WELD
-100
-AcDbText
- 10
-129.0
- 20
-71.0
- 30
-0.0
- 40
-1.8
-  1
-FW
-100
-AcDbAttribute
-  2
-WELD_CODE
- 70
-0
-  0
-SEQEND
-  5
-BC
-330
-BB
-100
-AcDbEntity
-  8
-SYM-WELD
-  0
-CIRCLE
-  5
-BE
-330
-17
-100
-AcDbEntity
-  8
-EQUIP-OUTLINE
+E-OUTLINE
 100
 AcDbCircle
  10
@@ -6487,7 +6463,7 @@ AcDbCircle
   0
 INSERT
   5
-BF
+BE
 330
 17
 100
@@ -6511,7 +6487,7 @@ WELD_SYMBOL
   0
 ATTRIB
   5
-C1
+C0
 330
 17
 100
@@ -6539,15 +6515,35 @@ WELD_CODE
   0
 SEQEND
   5
-C0
-330
 BF
+330
+BE
 100
 AcDbEntity
   8
 SYM-WELD
   0
 CIRCLE
+  5
+C1
+330
+17
+100
+AcDbEntity
+  8
+E-OUTLINE
+100
+AcDbCircle
+ 10
+150.0
+ 20
+25.0
+ 30
+0.0
+ 40
+4.0
+  0
+INSERT
   5
 C2
 330
@@ -6555,26 +6551,6 @@ C2
 100
 AcDbEntity
   8
-EQUIP-OUTLINE
-100
-AcDbCircle
- 10
-150.0
- 20
-25.0
- 30
-0.0
- 40
-4.0
-  0
-INSERT
-  5
-C3
-330
-17
-100
-AcDbEntity
-  8
 SYM-WELD
 100
 AcDbBlockReference
@@ -6592,6 +6568,44 @@ WELD_SYMBOL
 45.0
   0
 ATTRIB
+  5
+C4
+330
+17
+100
+AcDbEntity
+  8
+SYM-WELD
+100
+AcDbText
+ 10
+169.0
+ 20
+31.0
+ 30
+0.0
+ 40
+1.8
+  1
+FW
+100
+AcDbAttribute
+  2
+WELD_CODE
+ 70
+0
+  0
+SEQEND
+  5
+C3
+330
+C2
+100
+AcDbEntity
+  8
+SYM-WELD
+  0
+CIRCLE
   5
 C5
 330
@@ -6599,37 +6613,19 @@ C5
 100
 AcDbEntity
   8
-SYM-WELD
+E-OUTLINE
 100
-AcDbText
+AcDbCircle
  10
-169.0
+150.0
  20
-31.0
+65.0
  30
 0.0
  40
-1.8
-  1
-FW
-100
-AcDbAttribute
-  2
-WELD_CODE
- 70
-0
+4.0
   0
-SEQEND
-  5
-C4
-330
-C3
-100
-AcDbEntity
-  8
-SYM-WELD
-  0
-CIRCLE
+INSERT
   5
 C6
 330
@@ -6637,26 +6633,6 @@ C6
 100
 AcDbEntity
   8
-EQUIP-OUTLINE
-100
-AcDbCircle
- 10
-150.0
- 20
-65.0
- 30
-0.0
- 40
-4.0
-  0
-INSERT
-  5
-C7
-330
-17
-100
-AcDbEntity
-  8
 SYM-WELD
 100
 AcDbBlockReference
@@ -6674,6 +6650,44 @@ WELD_SYMBOL
 45.0
   0
 ATTRIB
+  5
+C8
+330
+17
+100
+AcDbEntity
+  8
+SYM-WELD
+100
+AcDbText
+ 10
+169.0
+ 20
+71.0
+ 30
+0.0
+ 40
+1.8
+  1
+FW
+100
+AcDbAttribute
+  2
+WELD_CODE
+ 70
+0
+  0
+SEQEND
+  5
+C7
+330
+C6
+100
+AcDbEntity
+  8
+SYM-WELD
+  0
+CIRCLE
   5
 C9
 330
@@ -6681,45 +6695,7 @@ C9
 100
 AcDbEntity
   8
-SYM-WELD
-100
-AcDbText
- 10
-169.0
- 20
-71.0
- 30
-0.0
- 40
-1.8
-  1
-FW
-100
-AcDbAttribute
-  2
-WELD_CODE
- 70
-0
-  0
-SEQEND
-  5
-C8
-330
-C7
-100
-AcDbEntity
-  8
-SYM-WELD
-  0
-CIRCLE
-  5
-CA
-330
-17
-100
-AcDbEntity
-  8
-EQUIP-OUTLINE
+E-OUTLINE
 100
 AcDbCircle
  10
@@ -6733,7 +6709,7 @@ AcDbCircle
   0
 INSERT
   5
-CB
+CA
 330
 17
 100
@@ -6757,7 +6733,7 @@ WELD_SYMBOL
   0
 ATTRIB
   5
-CD
+CC
 330
 17
 100
@@ -6785,15 +6761,35 @@ WELD_CODE
   0
 SEQEND
   5
-CC
-330
 CB
+330
+CA
 100
 AcDbEntity
   8
 SYM-WELD
   0
 CIRCLE
+  5
+CD
+330
+17
+100
+AcDbEntity
+  8
+E-OUTLINE
+100
+AcDbCircle
+ 10
+190.0
+ 20
+25.0
+ 30
+0.0
+ 40
+4.0
+  0
+INSERT
   5
 CE
 330
@@ -6801,26 +6797,6 @@ CE
 100
 AcDbEntity
   8
-EQUIP-OUTLINE
-100
-AcDbCircle
- 10
-190.0
- 20
-25.0
- 30
-0.0
- 40
-4.0
-  0
-INSERT
-  5
-CF
-330
-17
-100
-AcDbEntity
-  8
 SYM-WELD
 100
 AcDbBlockReference
@@ -6838,6 +6814,44 @@ WELD_SYMBOL
 45.0
   0
 ATTRIB
+  5
+D0
+330
+17
+100
+AcDbEntity
+  8
+SYM-WELD
+100
+AcDbText
+ 10
+209.0
+ 20
+31.0
+ 30
+0.0
+ 40
+1.8
+  1
+FW
+100
+AcDbAttribute
+  2
+WELD_CODE
+ 70
+0
+  0
+SEQEND
+  5
+CF
+330
+CE
+100
+AcDbEntity
+  8
+SYM-WELD
+  0
+CIRCLE
   5
 D1
 330
@@ -6845,37 +6859,19 @@ D1
 100
 AcDbEntity
   8
-SYM-WELD
+E-OUTLINE
 100
-AcDbText
+AcDbCircle
  10
-209.0
+190.0
  20
-31.0
+65.0
  30
 0.0
  40
-1.8
-  1
-FW
-100
-AcDbAttribute
-  2
-WELD_CODE
- 70
-0
+4.0
   0
-SEQEND
-  5
-D0
-330
-CF
-100
-AcDbEntity
-  8
-SYM-WELD
-  0
-CIRCLE
+INSERT
   5
 D2
 330
@@ -6883,26 +6879,6 @@ D2
 100
 AcDbEntity
   8
-EQUIP-OUTLINE
-100
-AcDbCircle
- 10
-190.0
- 20
-65.0
- 30
-0.0
- 40
-4.0
-  0
-INSERT
-  5
-D3
-330
-17
-100
-AcDbEntity
-  8
 SYM-WELD
 100
 AcDbBlockReference
@@ -6920,6 +6896,44 @@ WELD_SYMBOL
 45.0
   0
 ATTRIB
+  5
+D4
+330
+17
+100
+AcDbEntity
+  8
+SYM-WELD
+100
+AcDbText
+ 10
+209.0
+ 20
+71.0
+ 30
+0.0
+ 40
+1.8
+  1
+FW
+100
+AcDbAttribute
+  2
+WELD_CODE
+ 70
+0
+  0
+SEQEND
+  5
+D3
+330
+D2
+100
+AcDbEntity
+  8
+SYM-WELD
+  0
+CIRCLE
   5
 D5
 330
@@ -6927,45 +6941,7 @@ D5
 100
 AcDbEntity
   8
-SYM-WELD
-100
-AcDbText
- 10
-209.0
- 20
-71.0
- 30
-0.0
- 40
-1.8
-  1
-FW
-100
-AcDbAttribute
-  2
-WELD_CODE
- 70
-0
-  0
-SEQEND
-  5
-D4
-330
-D3
-100
-AcDbEntity
-  8
-SYM-WELD
-  0
-CIRCLE
-  5
-D6
-330
-17
-100
-AcDbEntity
-  8
-EQUIP-OUTLINE
+E-OUTLINE
 100
 AcDbCircle
  10
@@ -6979,7 +6955,7 @@ AcDbCircle
   0
 INSERT
   5
-D7
+D6
 330
 17
 100
@@ -7003,7 +6979,7 @@ WELD_SYMBOL
   0
 ATTRIB
   5
-D9
+D8
 330
 17
 100
@@ -7031,15 +7007,35 @@ WELD_CODE
   0
 SEQEND
   5
-D8
-330
 D7
+330
+D6
 100
 AcDbEntity
   8
 SYM-WELD
   0
 CIRCLE
+  5
+D9
+330
+17
+100
+AcDbEntity
+  8
+E-OUTLINE
+100
+AcDbCircle
+ 10
+230.0
+ 20
+25.0
+ 30
+0.0
+ 40
+4.0
+  0
+INSERT
   5
 DA
 330
@@ -7047,26 +7043,6 @@ DA
 100
 AcDbEntity
   8
-EQUIP-OUTLINE
-100
-AcDbCircle
- 10
-230.0
- 20
-25.0
- 30
-0.0
- 40
-4.0
-  0
-INSERT
-  5
-DB
-330
-17
-100
-AcDbEntity
-  8
 SYM-WELD
 100
 AcDbBlockReference
@@ -7084,6 +7060,44 @@ WELD_SYMBOL
 45.0
   0
 ATTRIB
+  5
+DC
+330
+17
+100
+AcDbEntity
+  8
+SYM-WELD
+100
+AcDbText
+ 10
+249.0
+ 20
+31.0
+ 30
+0.0
+ 40
+1.8
+  1
+FW
+100
+AcDbAttribute
+  2
+WELD_CODE
+ 70
+0
+  0
+SEQEND
+  5
+DB
+330
+DA
+100
+AcDbEntity
+  8
+SYM-WELD
+  0
+CIRCLE
   5
 DD
 330
@@ -7091,37 +7105,19 @@ DD
 100
 AcDbEntity
   8
-SYM-WELD
+E-OUTLINE
 100
-AcDbText
+AcDbCircle
  10
-249.0
+230.0
  20
-31.0
+65.0
  30
 0.0
  40
-1.8
-  1
-FW
-100
-AcDbAttribute
-  2
-WELD_CODE
- 70
-0
+4.0
   0
-SEQEND
-  5
-DC
-330
-DB
-100
-AcDbEntity
-  8
-SYM-WELD
-  0
-CIRCLE
+INSERT
   5
 DE
 330
@@ -7129,26 +7125,6 @@ DE
 100
 AcDbEntity
   8
-EQUIP-OUTLINE
-100
-AcDbCircle
- 10
-230.0
- 20
-65.0
- 30
-0.0
- 40
-4.0
-  0
-INSERT
-  5
-DF
-330
-17
-100
-AcDbEntity
-  8
 SYM-WELD
 100
 AcDbBlockReference
@@ -7166,6 +7142,44 @@ WELD_SYMBOL
 45.0
   0
 ATTRIB
+  5
+E0
+330
+17
+100
+AcDbEntity
+  8
+SYM-WELD
+100
+AcDbText
+ 10
+249.0
+ 20
+71.0
+ 30
+0.0
+ 40
+1.8
+  1
+FW
+100
+AcDbAttribute
+  2
+WELD_CODE
+ 70
+0
+  0
+SEQEND
+  5
+DF
+330
+DE
+100
+AcDbEntity
+  8
+SYM-WELD
+  0
+CIRCLE
   5
 E1
 330
@@ -7173,45 +7187,7 @@ E1
 100
 AcDbEntity
   8
-SYM-WELD
-100
-AcDbText
- 10
-249.0
- 20
-71.0
- 30
-0.0
- 40
-1.8
-  1
-FW
-100
-AcDbAttribute
-  2
-WELD_CODE
- 70
-0
-  0
-SEQEND
-  5
-E0
-330
-DF
-100
-AcDbEntity
-  8
-SYM-WELD
-  0
-CIRCLE
-  5
-E2
-330
-17
-100
-AcDbEntity
-  8
-EQUIP-OUTLINE
+E-OUTLINE
 100
 AcDbCircle
  10
@@ -7225,7 +7201,7 @@ AcDbCircle
   0
 INSERT
   5
-E3
+E2
 330
 17
 100
@@ -7249,7 +7225,7 @@ WELD_SYMBOL
   0
 ATTRIB
   5
-E5
+E4
 330
 17
 100
@@ -7277,15 +7253,35 @@ WELD_CODE
   0
 SEQEND
   5
-E4
-330
 E3
+330
+E2
 100
 AcDbEntity
   8
 SYM-WELD
   0
 CIRCLE
+  5
+E5
+330
+17
+100
+AcDbEntity
+  8
+E-OUTLINE
+100
+AcDbCircle
+ 10
+270.0
+ 20
+25.0
+ 30
+0.0
+ 40
+4.0
+  0
+INSERT
   5
 E6
 330
@@ -7293,26 +7289,6 @@ E6
 100
 AcDbEntity
   8
-EQUIP-OUTLINE
-100
-AcDbCircle
- 10
-270.0
- 20
-25.0
- 30
-0.0
- 40
-4.0
-  0
-INSERT
-  5
-E7
-330
-17
-100
-AcDbEntity
-  8
 SYM-WELD
 100
 AcDbBlockReference
@@ -7330,6 +7306,44 @@ WELD_SYMBOL
 45.0
   0
 ATTRIB
+  5
+E8
+330
+17
+100
+AcDbEntity
+  8
+SYM-WELD
+100
+AcDbText
+ 10
+289.0
+ 20
+31.0
+ 30
+0.0
+ 40
+1.8
+  1
+FW
+100
+AcDbAttribute
+  2
+WELD_CODE
+ 70
+0
+  0
+SEQEND
+  5
+E7
+330
+E6
+100
+AcDbEntity
+  8
+SYM-WELD
+  0
+CIRCLE
   5
 E9
 330
@@ -7337,45 +7351,7 @@ E9
 100
 AcDbEntity
   8
-SYM-WELD
-100
-AcDbText
- 10
-289.0
- 20
-31.0
- 30
-0.0
- 40
-1.8
-  1
-FW
-100
-AcDbAttribute
-  2
-WELD_CODE
- 70
-0
-  0
-SEQEND
-  5
-E8
-330
-E7
-100
-AcDbEntity
-  8
-SYM-WELD
-  0
-CIRCLE
-  5
-EA
-330
-17
-100
-AcDbEntity
-  8
-EQUIP-OUTLINE
+E-OUTLINE
 100
 AcDbCircle
  10
@@ -7389,7 +7365,7 @@ AcDbCircle
   0
 INSERT
   5
-EB
+EA
 330
 17
 100
@@ -7413,7 +7389,7 @@ WELD_SYMBOL
   0
 ATTRIB
   5
-ED
+EC
 330
 17
 100
@@ -7441,9 +7417,9 @@ WELD_CODE
   0
 SEQEND
   5
-EC
-330
 EB
+330
+EA
 100
 AcDbEntity
   8
@@ -7451,13 +7427,13 @@ SYM-WELD
   0
 CIRCLE
   5
-EE
+ED
 330
 17
 100
 AcDbEntity
   8
-EQUIP-OUTLINE
+E-OUTLINE
 100
 AcDbCircle
  10
@@ -7471,7 +7447,7 @@ AcDbCircle
   0
 INSERT
   5
-EF
+EE
 330
 17
 100
@@ -7495,7 +7471,7 @@ WELD_SYMBOL
   0
 ATTRIB
   5
-F1
+F0
 330
 17
 100
@@ -7523,9 +7499,9 @@ WELD_CODE
   0
 SEQEND
   5
-F0
-330
 EF
+330
+EE
 100
 AcDbEntity
   8
@@ -7533,13 +7509,13 @@ SYM-WELD
   0
 CIRCLE
   5
-F2
+F1
 330
 17
 100
 AcDbEntity
   8
-EQUIP-OUTLINE
+E-OUTLINE
 100
 AcDbCircle
  10
@@ -7553,7 +7529,7 @@ AcDbCircle
   0
 INSERT
   5
-F3
+F2
 330
 17
 100
@@ -7577,7 +7553,7 @@ WELD_SYMBOL
   0
 ATTRIB
   5
-F5
+F4
 330
 17
 100
@@ -7605,9 +7581,9 @@ WELD_CODE
   0
 SEQEND
   5
-F4
-330
 F3
+330
+F2
 100
 AcDbEntity
   8
@@ -7615,13 +7591,13 @@ SYM-WELD
   0
 CIRCLE
   5
-F6
+F5
 330
 17
 100
 AcDbEntity
   8
-EQUIP-OUTLINE
+E-OUTLINE
 100
 AcDbCircle
  10
@@ -7635,7 +7611,7 @@ AcDbCircle
   0
 INSERT
   5
-F7
+F6
 330
 17
 100
@@ -7659,7 +7635,7 @@ WELD_SYMBOL
   0
 ATTRIB
   5
-F9
+F8
 330
 17
 100
@@ -7687,9 +7663,9 @@ WELD_CODE
   0
 SEQEND
   5
-F8
-330
 F7
+330
+F6
 100
 AcDbEntity
   8
@@ -7697,13 +7673,13 @@ SYM-WELD
   0
 CIRCLE
   5
-FA
+F9
 330
 17
 100
 AcDbEntity
   8
-EQUIP-OUTLINE
+E-OUTLINE
 100
 AcDbCircle
  10
@@ -7717,7 +7693,7 @@ AcDbCircle
   0
 INSERT
   5
-FB
+FA
 330
 17
 100
@@ -7741,7 +7717,7 @@ WELD_SYMBOL
   0
 ATTRIB
   5
-FD
+FC
 330
 17
 100
@@ -7769,9 +7745,9 @@ WELD_CODE
   0
 SEQEND
   5
-FC
-330
 FB
+330
+FA
 100
 AcDbEntity
   8
@@ -7779,13 +7755,13 @@ SYM-WELD
   0
 HATCH
   5
-FE
+FD
 330
 17
 100
 AcDbEntity
   8
-HATCH-SECTION
+H-SECTION
  62
 8
 100
@@ -7832,6 +7808,72 @@ SOLID
 48.0
  10
 18.0
+ 20
+48.0
+ 97
+0
+ 75
+0
+ 76
+1
+ 98
+0
+  0
+HATCH
+  5
+FE
+330
+17
+100
+AcDbEntity
+  8
+H-SECTION
+ 62
+8
+100
+AcDbHatch
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+210
+0.0
+220
+0.0
+230
+1.0
+  2
+SOLID
+ 70
+1
+ 71
+0
+ 91
+1
+ 92
+3
+ 72
+0
+ 73
+1
+ 93
+4
+ 10
+78.0
+ 20
+18.0
+ 10
+120.0
+ 20
+18.0
+ 10
+120.0
+ 20
+48.0
+ 10
+78.0
  20
 48.0
  97
@@ -7851,7 +7893,7 @@ FF
 100
 AcDbEntity
   8
-HATCH-SECTION
+H-SECTION
  62
 8
 100
@@ -7885,19 +7927,19 @@ SOLID
  93
 4
  10
-78.0
+138.0
  20
 18.0
  10
-120.0
+180.0
  20
 18.0
  10
-120.0
+180.0
  20
 48.0
  10
-78.0
+138.0
  20
 48.0
  97
@@ -7917,7 +7959,7 @@ HATCH
 100
 AcDbEntity
   8
-HATCH-SECTION
+H-SECTION
  62
 8
 100
@@ -7951,19 +7993,19 @@ SOLID
  93
 4
  10
-138.0
+198.0
  20
 18.0
  10
-180.0
+240.0
  20
 18.0
  10
-180.0
+240.0
  20
 48.0
  10
-138.0
+198.0
  20
 48.0
  97
@@ -7983,7 +8025,7 @@ HATCH
 100
 AcDbEntity
   8
-HATCH-SECTION
+H-SECTION
  62
 8
 100
@@ -8017,19 +8059,19 @@ SOLID
  93
 4
  10
-198.0
+258.0
  20
 18.0
  10
-240.0
+300.0
  20
 18.0
  10
-240.0
+300.0
  20
 48.0
  10
-198.0
+258.0
  20
 48.0
  97
@@ -8049,73 +8091,7 @@ HATCH
 100
 AcDbEntity
   8
-HATCH-SECTION
- 62
-8
-100
-AcDbHatch
- 10
-0.0
- 20
-0.0
- 30
-0.0
-210
-0.0
-220
-0.0
-230
-1.0
-  2
-SOLID
- 70
-1
- 71
-0
- 91
-1
- 92
-3
- 72
-0
- 73
-1
- 93
-4
- 10
-258.0
- 20
-18.0
- 10
-300.0
- 20
-18.0
- 10
-300.0
- 20
-48.0
- 10
-258.0
- 20
-48.0
- 97
-0
- 75
-0
- 76
-1
- 98
-0
-  0
-HATCH
-  5
-103
-330
-17
-100
-AcDbEntity
-  8
-HATCH-SECTION
+H-SECTION
  62
 8
 100
@@ -8175,7 +8151,7 @@ SOLID
   0
 LWPOLYLINE
   5
-104
+103
 330
 17
 100
@@ -8206,6 +8182,42 @@ AcDbPolyline
 128.0
  10
 18.0
+ 20
+92.0
+  0
+LWPOLYLINE
+  5
+104
+330
+17
+100
+AcDbEntity
+  8
+S-HULL
+100
+AcDbPolyline
+ 90
+5
+ 70
+0
+ 10
+78.0
+ 20
+92.0
+ 10
+120.0
+ 20
+92.0
+ 10
+120.0
+ 20
+128.0
+ 10
+78.0
+ 20
+128.0
+ 10
+78.0
  20
 92.0
   0
@@ -8225,23 +8237,23 @@ AcDbPolyline
  70
 0
  10
-78.0
+138.0
  20
 92.0
  10
-120.0
+180.0
  20
 92.0
  10
-120.0
+180.0
  20
 128.0
  10
-78.0
+138.0
  20
 128.0
  10
-78.0
+138.0
  20
 92.0
   0
@@ -8261,23 +8273,23 @@ AcDbPolyline
  70
 0
  10
-138.0
+198.0
  20
 92.0
  10
-180.0
+240.0
  20
 92.0
  10
-180.0
+240.0
  20
 128.0
  10
-138.0
+198.0
  20
 128.0
  10
-138.0
+198.0
  20
 92.0
   0
@@ -8297,65 +8309,29 @@ AcDbPolyline
  70
 0
  10
-198.0
+258.0
  20
 92.0
  10
-240.0
+300.0
  20
 92.0
  10
-240.0
+300.0
  20
 128.0
  10
-198.0
+258.0
  20
 128.0
  10
-198.0
+258.0
  20
 92.0
   0
 LWPOLYLINE
   5
 108
-330
-17
-100
-AcDbEntity
-  8
-S-HULL
-100
-AcDbPolyline
- 90
-5
- 70
-0
- 10
-258.0
- 20
-92.0
- 10
-300.0
- 20
-92.0
- 10
-300.0
- 20
-128.0
- 10
-258.0
- 20
-128.0
- 10
-258.0
- 20
-92.0
-  0
-LWPOLYLINE
-  5
-109
 330
 17
 100
@@ -8391,7 +8367,7 @@ AcDbPolyline
   0
 DIMENSION
   5
-10A
+109
 330
 17
 100
@@ -8445,7 +8421,7 @@ AcDbRotatedDimension
   0
 DIMENSION
   5
-11E
+11D
 330
 17
 100
@@ -8499,7 +8475,7 @@ AcDbRotatedDimension
   0
 DIMENSION
   5
-12E
+12D
 330
 17
 100
@@ -8553,7 +8529,7 @@ AcDbRotatedDimension
   0
 DIMENSION
   5
-13E
+13D
 330
 17
 100
@@ -8607,7 +8583,7 @@ AcDbRotatedDimension
   0
 TEXT
   5
-14E
+14D
 330
 17
 100
@@ -8637,7 +8613,7 @@ AcDbText
   0
 TEXT
   5
-14F
+14E
 330
 17
 100
@@ -8667,7 +8643,7 @@ AcDbText
   0
 TEXT
   5
-150
+14F
 330
 17
 100
@@ -8697,7 +8673,7 @@ AcDbText
   0
 TEXT
   5
-151
+150
 330
 17
 100
@@ -8727,7 +8703,7 @@ AcDbText
   0
 TEXT
   5
-152
+151
 330
 17
 100
@@ -8757,7 +8733,7 @@ AcDbText
   0
 MTEXT
   5
-153
+152
 330
 17
 100
@@ -8781,7 +8757,7 @@ Synthetic deck grid: dense frames, equipment openings, hatch panels and repeated
   0
 INSERT
   5
-154
+153
 330
 17
 100
@@ -8803,7 +8779,7 @@ TITLE_BLOCK
   0
 ATTRIB
   5
-156
+155
 330
 17
 100
@@ -8831,7 +8807,7 @@ DRAWING_NO
   0
 ATTRIB
   5
-157
+156
 330
 17
 100
@@ -8859,7 +8835,7 @@ REVISION
   0
 ATTRIB
   5
-158
+157
 330
 17
 100
@@ -8887,9 +8863,9 @@ SCALE
   0
 SEQEND
   5
-155
-330
 154
+330
+153
 100
 AcDbEntity
   8
@@ -8897,7 +8873,7 @@ TITLE
   0
 TEXT
   5
-159
+158
 330
 17
 100
@@ -9915,7 +9891,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-15C
+15B
   0
 DICTIONARYVAR
   5
@@ -9931,7 +9907,7 @@ DictionaryVariables
   0
 DICTIONARYVAR
   5
-15C
+15B
 330
 2D
 100

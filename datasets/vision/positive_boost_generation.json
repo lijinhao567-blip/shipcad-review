@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0",
+  "datasetVersion": "0.2.1",
+  "seed": 20260616,
+  "sourceCount": 30,
+  "splitSourceCounts": {
+    "train": 22,
+    "val": 4,
+    "test": 4
+  },
+  "templates": [
+    "ship_section",
+    "watertight_bulkhead",
+    "deck_grid",
+    "structural_detail",
+    "title_revision_sheet"
+  ],
+  "render": {
+    "width": 3200,
+    "height": 2400,
+    "variantsPerSource": 4
+  },
+  "tile": {
+    "width": 1024,
+    "height": 1024,
+    "overlap": 0.2,
+    "minimumRetainedFraction": 0.65,
+    "negativeTileRatio": 0.2
+  },
+  "minimumObservationsPerClass": 120,
+  "classNames": [
+    "welding_symbol",
+    "section_marker",
+    "title_block",
+    "revision_block"
+  ]
+}

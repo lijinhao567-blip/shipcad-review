@@ -1,7 +1,11 @@
 .tools/
 .venv/
+.venv-paddleocr/
+.venv-paddleocr2/
+.m2/
 .npm-cache/
 .run/
+.worktrees/
 data/
 node_modules/
 dist/
@@ -22,3 +26,39 @@ models/
 *.pptx
 *.xlsx
 首看_项目说明.txt
+
+# Local-only runtime and investigation artifacts.
+/.codex_tmp/
+/.superpowers/
+/.tmp-*/
+/.logs/
+/logs/
+/.firecrawl/
+/.cache/
+/local-backup/
+/coursework/
+
+# Private configuration, signing material and local databases.
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.db
+*.sqlite
+*.sqlite3
+*.trace.db
+
+# Coursework and local archives are not engineering source.
+*课程报告*
+*课程设计报告*
+*报告模板*
+*配图提示词.md
+*course_report*
+*course-report*
+*frontend_page_demo_narration*
+*.zip
+*.7z

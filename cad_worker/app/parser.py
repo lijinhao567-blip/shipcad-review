@@ -43,18 +43,19 @@ def _entity_records(entity: Any) -> list[dict[str, Any]]:
     records = [_entity_record(entity)]
     if entity.dxftype() == "INSERT":
         block_name = getattr(entity.dxf, "name", "") or ""
+        parent_handle = getattr(entity.dxf, "handle", "") or ""
         for attrib in getattr(entity, "attribs", []):
-            records.append(_entity_record(attrib, parent_block_name=block_name))
+            records.append(_entity_record(attrib, parent_block_name=block_name, parent_handle=parent_handle))
     return records
 
 
-def _entity_record(entity: Any, parent_block_name: str = "") -> dict[str, Any]:
+def _entity_record(entity: Any, parent_block_name: str = "", parent_handle: str = "") -> dict[str, Any]:
     point = _entity_point(entity)
     x = None
     y = None
     if point is not None:
         x, y = float(point[0]), float(point[1])
-    geometry = _entity_geometry(entity, parent_block_name)
+    geometry = _entity_geometry(entity, parent_block_name, parent_handle)
     bounds = _geometry_bounds(geometry)
     if bounds is not None:
         geometry["bounds"] = bounds
@@ -101,7 +102,7 @@ def _entity_point(entity: Any) -> Any | None:
     return None
 
 
-def _entity_geometry(entity: Any, parent_block_name: str = "") -> dict[str, Any]:
+def _entity_geometry(entity: Any, parent_block_name: str = "", parent_handle: str = "") -> dict[str, Any]:
     dxftype = entity.dxftype()
     try:
         if dxftype == "LINE":
@@ -137,6 +138,7 @@ def _entity_geometry(entity: Any, parent_block_name: str = "") -> dict[str, Any]
                 "height": float(getattr(entity.dxf, "height", 2.5)),
                 "tag": getattr(entity.dxf, "tag", "") or "",
                 "blockName": parent_block_name,
+                "parentHandle": parent_handle,
             }
         if dxftype == "INSERT":
             return {

@@ -1,0 +1,1 @@
+"""ShipCAD checks engineering utilities."""

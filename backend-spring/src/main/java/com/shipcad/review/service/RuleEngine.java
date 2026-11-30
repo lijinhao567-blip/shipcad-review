@@ -31,11 +31,16 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class RuleEngine {
-    private static final List<String> ALLOWED_LAYER_PREFIXES = List.of("S-", "P-", "E-", "H-", "M-", "A-", "DIM-", "TEXT-", "TITLE", "0");
+    private static final List<String> ALLOWED_LAYER_PREFIXES = List.of("S-", "P-", "PIPE-", "REINF-", "SYM-", "E-", "H-", "M-", "A-", "DIM-", "TEXT-", "TITLE", "0");
     private static final Set<String> SYSTEM_LAYERS = Set.of("0", "Defpoints");
     private static final List<String> REQUIRED_TITLE_ATTRIBUTES = List.of("DRAWING_NO", "REVISION");
     private static final Pattern VERSION_PATTERN = Pattern.compile("^(V\\d+|[A-Z]|R\\d+)$");
+    private static final Pattern DRAWING_NO_PATTERN = Pattern.compile("^[A-Z0-9]+(?:-[A-Z0-9]+)+$");
+    private static final List<String> SYMBOL_BLOCK_TOKENS = List.of("SYMBOL", "WELD", "SECTION_MARK", "REVISION_BLOCK");
     private static final List<String> PLACEHOLDERS = List.of("TBD", "TODO", "XXX", "待定", "未定");
+    private static final Set<String> WELD_CODE_TAGS = Set.of("WELD_CODE");
+    private static final Set<String> SECTION_ID_TAGS = Set.of("SEC_ID", "SECTION_ID", "SEC_NO", "SECTION_NO");
+    private static final Set<String> REVISION_ID_TAGS = Set.of("REVISION", "REV", "REVID", "REVNO");
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     public List<ReviewIssue> run(String taskId, DrawingVersion version, WorkerSummary summary, List<ParsedEntity> entities, List<ReviewRule> rules) {
@@ -55,12 +60,26 @@ public class RuleEngine {
             List<KnowledgeClause> clauses,
             List<ReviewEvidence> versionEvidences
     ) {
+        return run(taskId, version, summary, entities, rules, clauses, versionEvidences, null);
+    }
+
+    public List<ReviewIssue> run(
+            String taskId,
+            DrawingVersion version,
+            WorkerSummary summary,
+            List<ParsedEntity> entities,
+            List<ReviewRule> rules,
+            List<KnowledgeClause> clauses,
+            List<ReviewEvidence> versionEvidences,
+            PreviousVersionReviewContext previousVersion
+    ) {
         ReviewContext context = new ReviewContext(
                 taskId,
                 version,
                 summary,
                 entities,
                 versionEvidences == null ? List.of() : versionEvidences,
+                previousVersion,
                 rules.stream().filter(rule -> rule.enabled).collect(Collectors.toMap(rule -> rule.code, rule -> rule)),
                 clauses.stream()
                         .filter(clause -> clause.code != null && !clause.code.isBlank())
@@ -78,11 +97,18 @@ public class RuleEngine {
         easyRules.register(new PlaceholderTextRule());
         easyRules.register(new EntityDensityRule());
         easyRules.register(new TitleAttributeRule());
+        easyRules.register(new TitleDrawingNoFormatRule());
         easyRules.register(new VersionTitleConsistencyRule());
+        easyRules.register(new RevisionRecordChangeRule());
         easyRules.register(new DimensionRequiredRule());
         easyRules.register(new DimensionLayerRule());
+        easyRules.register(new TextLayerRule());
+        easyRules.register(new SymbolLayerRule());
+        easyRules.register(new WeldSymbolCodeRule());
+        easyRules.register(new SectionMarkIdentityRule());
         easyRules.register(new OcrPlaceholderTextRule());
         easyRules.register(new YoloTitleBlockCrossCheckRule());
+        easyRules.register(new PenetrationReinforcementRule());
 
         RulesEngine engine = new DefaultRulesEngine();
         engine.fire(easyRules, facts);
@@ -95,6 +121,7 @@ public class RuleEngine {
             WorkerSummary summary,
             List<ParsedEntity> entities,
             List<ReviewEvidence> versionEvidences,
+            PreviousVersionReviewContext previousVersion,
             Map<String, ReviewRule> enabledRules,
             Map<String, KnowledgeClause> knowledgeClauses,
             List<ReviewIssue> issues
@@ -152,12 +179,154 @@ public class RuleEngine {
             return geometryString(entity, "tag").toUpperCase(Locale.ROOT);
         }
 
+        protected String attributeParentHandle(ParsedEntity entity) {
+            return geometryString(entity, "parentHandle").trim().toUpperCase(Locale.ROOT);
+        }
+
+        protected String normalizeAttributeTag(String tag) {
+            return tag == null ? "" : tag.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]", "");
+        }
+
+        protected List<ParsedEntity> blockReferencesMissingOwnedAttributes(
+                Facts facts,
+                String blockToken,
+                Set<String> acceptedTags
+        ) {
+            String normalizedBlockToken = blockToken.toUpperCase(Locale.ROOT);
+            Set<String> normalizedTags = acceptedTags.stream()
+                    .map(this::normalizeAttributeTag)
+                    .collect(Collectors.toSet());
+            List<ParsedEntity> blockReferences = context(facts).entities().stream()
+                    .filter(entity -> isType(entity, "INSERT"))
+                    .filter(entity -> {
+                        String blockName = entity.blockName == null ? "" : entity.blockName.toUpperCase(Locale.ROOT);
+                        return blockName.contains(normalizedBlockToken);
+                    })
+                    .toList();
+            List<ParsedEntity> populatedAttributes = context(facts).entities().stream()
+                    .filter(entity -> isType(entity, "ATTRIB"))
+                    .filter(entity -> {
+                        String blockName = entity.blockName == null ? "" : entity.blockName.toUpperCase(Locale.ROOT);
+                        return blockName.contains(normalizedBlockToken);
+                    })
+                    .filter(entity -> normalizedTags.contains(normalizeAttributeTag(attributeTag(entity))))
+                    .filter(entity -> entity.textValue != null && !entity.textValue.isBlank())
+                    .toList();
+
+            if (populatedAttributes.stream().anyMatch(entity -> attributeParentHandle(entity).isBlank())) {
+                return populatedAttributes.isEmpty() ? blockReferences : List.of();
+            }
+            Set<String> populatedParentHandles = populatedAttributes.stream()
+                    .map(this::attributeParentHandle)
+                    .collect(Collectors.toSet());
+            return blockReferences.stream()
+                    .filter(entity -> {
+                        String handle = entity.cadHandle == null ? "" : entity.cadHandle.trim().toUpperCase(Locale.ROOT);
+                        return handle.isBlank() || !populatedParentHandles.contains(handle);
+                    })
+                    .toList();
+        }
+
         protected String normalizeVersion(String value) {
             return value == null ? "" : value.trim().toUpperCase(Locale.ROOT);
         }
 
         protected boolean validVersion(String value) {
             return VERSION_PATTERN.matcher(normalizeVersion(value)).matches();
+        }
+
+        protected boolean validDrawingNo(String value) {
+            String drawingNo = value == null ? "" : value.trim().toUpperCase(Locale.ROOT);
+            return DRAWING_NO_PATTERN.matcher(drawingNo).matches();
+        }
+
+        protected boolean materialCadChanged(Facts facts) {
+            PreviousVersionReviewContext previous = context(facts).previousVersion();
+            if (previous == null) {
+                return false;
+            }
+            return !materialSignatures(previous.entities()).equals(materialSignatures(context(facts).entities()));
+        }
+
+        protected boolean hasCurrentRevisionRecord(Facts facts) {
+            String current = normalizeVersion(context(facts).version().versionNo);
+            Set<String> revisionBlockHandles = context(facts).entities().stream()
+                    .filter(entity -> isType(entity, "INSERT"))
+                    .filter(entity -> containsIgnoreCase(entity.blockName, "REVISION_BLOCK"))
+                    .map(entity -> normalizeVersion(entity.cadHandle))
+                    .collect(Collectors.toSet());
+            List<ParsedEntity> matchingAttributes = context(facts).entities().stream()
+                    .filter(entity -> isType(entity, "ATTRIB"))
+                    .filter(entity -> containsIgnoreCase(entity.blockName, "REVISION_BLOCK"))
+                    .filter(entity -> REVISION_ID_TAGS.contains(normalizeAttributeTag(attributeTag(entity))))
+                    .filter(entity -> current.equals(normalizeVersion(entity.textValue)))
+                    .toList();
+            if (matchingAttributes.stream().anyMatch(entity -> attributeParentHandle(entity).isBlank())) {
+                return true;
+            }
+            return matchingAttributes.stream()
+                    .anyMatch(entity -> revisionBlockHandles.contains(attributeParentHandle(entity)));
+        }
+
+        private List<String> materialSignatures(List<ParsedEntity> entities) {
+            return entities.stream()
+                    .filter(this::isMaterialEntity)
+                    .map(this::materialSignature)
+                    .sorted()
+                    .toList();
+        }
+
+        private boolean isMaterialEntity(ParsedEntity entity) {
+            String layer = value(entity.layerName).toUpperCase(Locale.ROOT);
+            String block = value(entity.blockName).toUpperCase(Locale.ROOT);
+            return !layer.startsWith("TITLE")
+                    && !layer.startsWith("TEXT-REVISION")
+                    && !layer.startsWith("SYM-REVISION")
+                    && !block.contains("TITLE_BLOCK")
+                    && !block.contains("REVISION_BLOCK");
+        }
+
+        private String materialSignature(ParsedEntity entity) {
+            return String.join(
+                    "|",
+                    value(entity.entityType).toUpperCase(Locale.ROOT),
+                    value(entity.layerName).toUpperCase(Locale.ROOT),
+                    value(entity.blockName).toUpperCase(Locale.ROOT),
+                    value(entity.textValue).trim(),
+                    entity.x == null ? "" : String.format(Locale.ROOT, "%.6f", entity.x),
+                    entity.y == null ? "" : String.format(Locale.ROOT, "%.6f", entity.y),
+                    normalizedGeometry(entity.rawJson)
+            );
+        }
+
+        @SuppressWarnings("unchecked")
+        private String normalizedGeometry(String rawJson) {
+            if (rawJson == null || rawJson.isBlank()) {
+                return "";
+            }
+            try {
+                Map<String, Object> raw = MAPPER.readValue(rawJson, Map.class);
+                return MAPPER.writeValueAsString(normalizeGeometryValue(raw.get("geometry")));
+            } catch (JsonProcessingException ignored) {
+                return "";
+            }
+        }
+
+        private Object normalizeGeometryValue(Object value) {
+            if (value instanceof Map<?, ?> map) {
+                Map<String, Object> normalized = new java.util.TreeMap<>();
+                map.forEach((key, item) -> {
+                    String name = String.valueOf(key);
+                    if (!"parentHandle".equalsIgnoreCase(name) && !"cadHandle".equalsIgnoreCase(name)) {
+                        normalized.put(name, normalizeGeometryValue(item));
+                    }
+                });
+                return normalized;
+            }
+            if (value instanceof List<?> list) {
+                return list.stream().map(this::normalizeGeometryValue).toList();
+            }
+            return value;
         }
 
         protected List<ReviewEvidence> versionEvidences(Facts facts, EvidenceType type) {
@@ -204,7 +373,7 @@ public class RuleEngine {
         }
 
         @SuppressWarnings("unchecked")
-        private String geometryString(ParsedEntity entity, String key) {
+        protected String geometryString(ParsedEntity entity, String key) {
             if (entity.rawJson == null || entity.rawJson.isBlank()) {
                 return "";
             }
@@ -586,7 +755,27 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "标题栏版次一致性检查", priority = 8)
+    @Rule(name = "标题栏图号格式检查", priority = 8)
+    public static class TitleDrawingNoFormatRule extends BaseReviewRule {
+        @Condition
+        public boolean when(Facts facts) {
+            if (!enabled(facts, "TITLE_DRAWING_NO_FORMAT") || !hasTitleBlock(facts)) {
+                return false;
+            }
+            ParsedEntity drawingNo = titleAttributesByTag(facts).get("DRAWING_NO");
+            return drawingNo != null && !validDrawingNo(drawingNo.textValue);
+        }
+
+        @Action
+        public void then(Facts facts) {
+            ParsedEntity drawingNo = titleAttributesByTag(facts).get("DRAWING_NO");
+            add(facts, "TITLE_DRAWING_NO_FORMAT", "标题栏图号格式不规范",
+                    "标题栏 DRAWING_NO 为 " + drawingNo.textValue + "，不符合可追溯图号格式。",
+                    drawingNo.layerName, drawingNo.id, "建议使用大写字母/数字和短横线分段的图号，例如 A22-SEC-001。");
+        }
+    }
+
+    @Rule(name = "标题栏版次一致性检查", priority = 9)
     public static class VersionTitleConsistencyRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {
@@ -606,7 +795,34 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "尺寸标注存在性检查", priority = 9)
+    @Rule(name = "Revision record change traceability", priority = 10)
+    public static class RevisionRecordChangeRule extends BaseReviewRule {
+        @Condition
+        public boolean when(Facts facts) {
+            return enabled(facts, "REVISION_RECORD_CHANGE_REQUIRED")
+                    && context(facts).previousVersion() != null
+                    && materialCadChanged(facts)
+                    && !hasCurrentRevisionRecord(facts);
+        }
+
+        @Action
+        public void then(Facts facts) {
+            PreviousVersionReviewContext previous = context(facts).previousVersion();
+            add(
+                    facts,
+                    "REVISION_RECORD_CHANGE_REQUIRED",
+                    "Revision record missing for material CAD change",
+                    "Material CAD entities changed from " + previous.version().versionNo
+                            + " to " + context(facts).version().versionNo
+                            + ", but REVISION_BLOCK has no matching current revision record.",
+                    "",
+                    "",
+                    "Add the current revision, change description, and traceability note to the revision block."
+            );
+        }
+    }
+
+    @Rule(name = "Dimension required", priority = 11)
     public static class DimensionRequiredRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {
@@ -623,7 +839,7 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "尺寸标注图层规范检查", priority = 10)
+    @Rule(name = "尺寸标注图层规范检查", priority = 11)
     public static class DimensionLayerRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {
@@ -645,7 +861,109 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "OCR占位文本检查", priority = 11)
+    @Rule(name = "文字标注图层规范检查", priority = 12)
+    public static class TextLayerRule extends BaseReviewRule {
+        @Condition
+        public boolean when(Facts facts) {
+            return enabled(facts, "TEXT_LAYER_STANDARD") && context(facts).entities().stream().anyMatch(this::invalidTextLayer);
+        }
+
+        @Action
+        public void then(Facts facts) {
+            context(facts).entities().stream()
+                    .filter(this::invalidTextLayer)
+                    .forEach(entity -> add(facts, "TEXT_LAYER_STANDARD", "文字标注图层不规范：" + entity.layerName,
+                            entity.entityType + " 实体应放在 TEXT-*、TITLE、DIM-* 或 A-* 图层，当前位于 " + entity.layerName + "。",
+                            entity.layerName, entity.id, "建议将说明文字、批注或标注文字移动到 TEXT-*、TITLE、DIM-* 或 A-* 图层。"));
+        }
+
+        private boolean invalidTextLayer(ParsedEntity entity) {
+            if (!isType(entity, "TEXT") && !isType(entity, "MTEXT")) {
+                return false;
+            }
+            String layer = entity.layerName == null ? "" : entity.layerName.toUpperCase(Locale.ROOT);
+            return !(layer.startsWith("TEXT-") || layer.startsWith("TITLE") || layer.startsWith("DIM-") || layer.startsWith("A-"));
+        }
+    }
+
+    @Rule(name = "符号块图层规范检查", priority = 13)
+    public static class SymbolLayerRule extends BaseReviewRule {
+        @Condition
+        public boolean when(Facts facts) {
+            return enabled(facts, "SYMBOL_LAYER_STANDARD")
+                    && context(facts).entities().stream().anyMatch(this::invalidSymbolLayer);
+        }
+
+        @Action
+        public void then(Facts facts) {
+            context(facts).entities().stream()
+                    .filter(this::invalidSymbolLayer)
+                    .forEach(entity -> add(facts, "SYMBOL_LAYER_STANDARD", "符号块图层不规范：" + entity.blockName,
+                            "符号块 " + entity.blockName + " 应放在 SYM-* 图层，当前位于 " + entity.layerName + "。",
+                            entity.layerName, entity.id, "建议将焊接符号、剖面标记等符号块移动到 SYM-* 专用图层。"));
+        }
+
+        private boolean invalidSymbolLayer(ParsedEntity entity) {
+            if (!isType(entity, "INSERT") || !looksLikeSymbolBlock(entity.blockName)) {
+                return false;
+            }
+            String layer = entity.layerName == null ? "" : entity.layerName.toUpperCase(Locale.ROOT);
+            return !layer.startsWith("SYM-");
+        }
+
+        private boolean looksLikeSymbolBlock(String blockName) {
+            String name = blockName == null ? "" : blockName.toUpperCase(Locale.ROOT);
+            return SYMBOL_BLOCK_TOKENS.stream().anyMatch(name::contains);
+        }
+    }
+
+    @Rule(name = "焊接符号编码完整性检查", priority = 14)
+    public static class WeldSymbolCodeRule extends BaseReviewRule {
+        @Condition
+        public boolean when(Facts facts) {
+            return enabled(facts, "WELD_SYMBOL_CODE_REQUIRED")
+                    && !missingCodes(facts).isEmpty();
+        }
+
+        @Action
+        public void then(Facts facts) {
+            missingCodes(facts).forEach(entity ->
+                    add(facts, "WELD_SYMBOL_CODE_REQUIRED", "焊接符号缺少焊接编码",
+                            "检测到 WELD_SYMBOL 块，但未解析到属于该块参照的非空 WELD_CODE 属性证据。",
+                            entity.layerName, entity.id,
+                            "请在焊接符号块中补充 WELD_CODE 属性，并填写可追溯的焊接类型或工艺编码。")
+            );
+        }
+
+        private List<ParsedEntity> missingCodes(Facts facts) {
+            return blockReferencesMissingOwnedAttributes(facts, "WELD_SYMBOL", WELD_CODE_TAGS);
+        }
+    }
+
+    @Rule(name = "剖面标记编号完整性检查", priority = 15)
+    public static class SectionMarkIdentityRule extends BaseReviewRule {
+        @Condition
+        public boolean when(Facts facts) {
+            return enabled(facts, "SECTION_MARK_ID_REQUIRED")
+                    && !missingIdentifiers(facts).isEmpty();
+        }
+
+        @Action
+        public void then(Facts facts) {
+            missingIdentifiers(facts).forEach(entity ->
+                    add(facts, "SECTION_MARK_ID_REQUIRED", "剖面标记缺少剖面编号",
+                            "检测到 SECTION_MARK 块，但未解析到属于该块参照的非空剖面标识属性。",
+                            entity.layerName, entity.id,
+                            "请在剖面标记块中补充 SEC_ID、SECTION_ID、SEC_NO 或 SECTION_NO 属性，并填写可追溯的剖面编号。")
+            );
+        }
+
+        private List<ParsedEntity> missingIdentifiers(Facts facts) {
+            return blockReferencesMissingOwnedAttributes(facts, "SECTION_MARK", SECTION_ID_TAGS);
+        }
+    }
+
+    @Rule(name = "OCR占位文本检查", priority = 16)
     public static class OcrPlaceholderTextRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {
@@ -670,7 +988,7 @@ public class RuleEngine {
         }
     }
 
-    @Rule(name = "YOLO标题栏与CAD结构化解析交叉校验", priority = 12)
+    @Rule(name = "YOLO标题栏与CAD结构化解析交叉校验", priority = 17)
     public static class YoloTitleBlockCrossCheckRule extends BaseReviewRule {
         @Condition
         public boolean when(Facts facts) {
@@ -686,6 +1004,194 @@ public class RuleEngine {
                             "YOLO视觉证据识别到 title_block，但CAD结构化解析摘要中未发现标题栏块，可能存在块命名不规范、导出方式异常或解析遗漏。",
                             "", "", "请复核标题栏块命名和DXF导出方式，必要时补充标准标题栏块或调整解析适配。", evidence)
             );
+        }
+    }
+
+    @Rule(name = "管路穿舱开孔加强证据检查", priority = 18)
+    public static class PenetrationReinforcementRule extends BaseReviewRule {
+        private static final double GEOMETRY_EPSILON = 1e-6;
+
+        @Condition
+        public boolean when(Facts facts) {
+            return enabled(facts, "PENETRATION_REINFORCEMENT_REQUIRED")
+                    && !unmatchedPenetrations(facts).isEmpty();
+        }
+
+        @Action
+        public void then(Facts facts) {
+            unmatchedPenetrations(facts).forEach(penetration ->
+                    add(facts, "PENETRATION_REINFORCEMENT_REQUIRED", "管路穿舱开孔缺少加强圈证据",
+                            "检测到管路/舱壁开孔实体，但未找到与该开孔空间关联的 REINF-* 加强圈或补强板 CAD 证据。",
+                            penetration.layerName, penetration.id,
+                            "请复核该开孔周边是否已有加强圈、补强板或等效结构说明，并在图纸中使用 REINF-* 图层表达。")
+            );
+        }
+
+        private List<ParsedEntity> unmatchedPenetrations(Facts facts) {
+            List<ParsedEntity> penetrations = context(facts).entities().stream()
+                    .filter(this::isPenetration)
+                    .toList();
+            if (penetrations.isEmpty()) {
+                return List.of();
+            }
+
+            List<ParsedEntity> reinforcements = context(facts).entities().stream()
+                    .filter(this::isReinforcement)
+                    .toList();
+            if (reinforcements.isEmpty()) {
+                List<ParsedEntity> reliablePenetrations = penetrations.stream()
+                        .filter(entity -> geometry(entity).reliable())
+                        .toList();
+                return reliablePenetrations.isEmpty()
+                        ? List.of(penetrations.get(0))
+                        : reliablePenetrations;
+            }
+
+            List<EntityGeometry> reinforcementGeometries = reinforcements.stream()
+                    .map(this::geometry)
+                    .filter(EntityGeometry::reliable)
+                    .toList();
+            if (reinforcementGeometries.isEmpty()) {
+                return List.of();
+            }
+
+            List<ParsedEntity> unmatched = new ArrayList<>();
+            for (ParsedEntity penetration : penetrations) {
+                EntityGeometry penetrationGeometry = geometry(penetration);
+                if (!penetrationGeometry.reliable()) {
+                    continue;
+                }
+                boolean matched = reinforcementGeometries.stream()
+                        .anyMatch(reinforcement -> matches(penetrationGeometry, reinforcement));
+                if (!matched) {
+                    unmatched.add(penetration);
+                }
+            }
+            return unmatched;
+        }
+
+        private boolean matches(EntityGeometry penetration, EntityGeometry reinforcement) {
+            if (penetration.center() != null
+                    && penetration.radius() != null
+                    && reinforcement.center() != null
+                    && reinforcement.radius() != null) {
+                double centerTolerance = Math.max(0.5, penetration.radius() * 0.10);
+                double centerDistance = Math.hypot(
+                        penetration.center().x() - reinforcement.center().x(),
+                        penetration.center().y() - reinforcement.center().y()
+                );
+                if (centerDistance <= centerTolerance
+                        && reinforcement.radius() > penetration.radius() + GEOMETRY_EPSILON) {
+                    return true;
+                }
+            }
+            return encloses(penetration.bounds(), reinforcement.bounds());
+        }
+
+        private boolean encloses(GeometryBounds penetration, GeometryBounds reinforcement) {
+            if (penetration == null || reinforcement == null) {
+                return false;
+            }
+            return reinforcement.minX() < penetration.minX() - GEOMETRY_EPSILON
+                    && reinforcement.minY() < penetration.minY() - GEOMETRY_EPSILON
+                    && reinforcement.maxX() > penetration.maxX() + GEOMETRY_EPSILON
+                    && reinforcement.maxY() > penetration.maxY() + GEOMETRY_EPSILON;
+        }
+
+        @SuppressWarnings("unchecked")
+        private EntityGeometry geometry(ParsedEntity entity) {
+            Map<String, Object> geometry = Map.of();
+            if (entity.rawJson != null && !entity.rawJson.isBlank()) {
+                try {
+                    Map<String, Object> raw = MAPPER.readValue(entity.rawJson, Map.class);
+                    Object value = raw.get("geometry");
+                    if (value instanceof Map<?, ?> map) {
+                        geometry = (Map<String, Object>) map;
+                    }
+                } catch (JsonProcessingException ignored) {
+                    geometry = Map.of();
+                }
+            }
+
+            GeometryPoint center = point(geometry.get("center"));
+            if (center == null && entity.x != null && entity.y != null) {
+                center = new GeometryPoint(entity.x, entity.y);
+            }
+            Double radius = number(geometry.get("radius"));
+            GeometryBounds bounds = bounds(geometry.get("bounds"));
+            if (bounds == null && center != null && radius != null && radius > 0) {
+                bounds = new GeometryBounds(
+                        center.x() - radius,
+                        center.y() - radius,
+                        center.x() + radius,
+                        center.y() + radius
+                );
+            }
+            return new EntityGeometry(center, positive(radius), bounds);
+        }
+
+        private GeometryPoint point(Object value) {
+            if (!(value instanceof List<?> coordinates) || coordinates.size() < 2) {
+                return null;
+            }
+            Double x = number(coordinates.get(0));
+            Double y = number(coordinates.get(1));
+            return x == null || y == null ? null : new GeometryPoint(x, y);
+        }
+
+        private GeometryBounds bounds(Object value) {
+            if (!(value instanceof Map<?, ?> map)) {
+                return null;
+            }
+            Double minX = number(map.get("minX"));
+            Double minY = number(map.get("minY"));
+            Double maxX = number(map.get("maxX"));
+            Double maxY = number(map.get("maxY"));
+            if (minX == null || minY == null || maxX == null || maxY == null) {
+                return null;
+            }
+            double normalizedMinX = Math.min(minX, maxX);
+            double normalizedMinY = Math.min(minY, maxY);
+            double normalizedMaxX = Math.max(minX, maxX);
+            double normalizedMaxY = Math.max(minY, maxY);
+            if (normalizedMaxX - normalizedMinX <= GEOMETRY_EPSILON
+                    || normalizedMaxY - normalizedMinY <= GEOMETRY_EPSILON) {
+                return null;
+            }
+            return new GeometryBounds(normalizedMinX, normalizedMinY, normalizedMaxX, normalizedMaxY);
+        }
+
+        private Double number(Object value) {
+            return value instanceof Number number ? number.doubleValue() : null;
+        }
+
+        private Double positive(Double value) {
+            return value != null && value > GEOMETRY_EPSILON ? value : null;
+        }
+
+        private boolean isPenetration(ParsedEntity entity) {
+            return layerContains(entity, "PIPE-PENETRATION") || layerContains(entity, "PENETRATION");
+        }
+
+        private boolean isReinforcement(ParsedEntity entity) {
+            String layer = entity.layerName == null ? "" : entity.layerName.toUpperCase(Locale.ROOT);
+            return layer.startsWith("REINF-") || layer.contains("DOUBLER");
+        }
+
+        private boolean layerContains(ParsedEntity entity, String token) {
+            return entity.layerName != null && entity.layerName.toUpperCase(Locale.ROOT).contains(token);
+        }
+
+        private record GeometryPoint(double x, double y) {
+        }
+
+        private record GeometryBounds(double minX, double minY, double maxX, double maxY) {
+        }
+
+        private record EntityGeometry(GeometryPoint center, Double radius, GeometryBounds bounds) {
+            private boolean reliable() {
+                return bounds != null || (center != null && radius != null);
+            }
         }
     }
 }

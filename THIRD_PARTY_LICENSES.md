@@ -19,9 +19,14 @@ This project is licensed under GNU AGPL-3.0. Third-party dependencies keep their
 | Dameng Hibernate 6.6 Dialect | Optional DM8 production Hibernate dialect | Apache-2.0 |
 | Vue | Frontend framework | MIT |
 | Vite | Frontend build tool | MIT |
+| Lucide Vue (`@lucide/vue`) | Frontend navigation and action icons | ISC |
 | ezdxf | DXF parsing | MIT |
+| [jsonschema 4.26.0](https://pypi.org/project/jsonschema/4.26.0/) | JSON Schema Draft 2020-12 validation for dataset-factory scenario inputs | MIT |
 | FastAPI | Python API framework | MIT |
 | Uvicorn | ASGI server | BSD-3-Clause |
+| PyYAML 6.0.3 | Runtime dataset configuration generation for YOLO training | MIT |
+| PyTorch 2.11.0 | Vision model training and inference runtime | BSD-3-Clause; local NVIDIA setup uses the official CUDA 12.8 wheel index |
+| TorchVision 0.26.0 | PyTorch vision operators used by Ultralytics | BSD-3-Clause; version paired with PyTorch 2.11.0 |
 | dxf-viewer | Main DXF WebGL preview viewer | MPL-2.0 |
 | Matplotlib | CAD Worker DXF-to-PNG rendering | Matplotlib License / PSF-style |
 | Valkey | Redis protocol task queue service in deployment skeletons | BSD-3-Clause |
@@ -47,6 +52,7 @@ This project is licensed under GNU AGPL-3.0. Third-party dependencies keep their
 |---|---|---|
 | GNU LibreDWG | Optional DWG to DXF conversion | GPLv3+ |
 | Ultralytics YOLOv8 | Optional symbol detection worker | AGPL-3.0 or Enterprise License |
+| Ultralytics `yolov8n.pt` base weight | COCO-pretrained initialization for the Phase 1 synthetic baseline | Official `ultralytics/assets` v8.4.0 release asset; AGPL-3.0/Ultralytics licensing applies; downloaded locally only and not redistributed |
 | Pillow | Image loading in vision and OCR workers | HPND |
 | Tesseract OCR | Optional OCR worker engine | Apache-2.0 |
 | CVAT | Candidate dataset annotation platform | MIT |
@@ -59,12 +65,23 @@ This project is licensed under GNU AGPL-3.0. Third-party dependencies keep their
 
 ## External Dataset Candidates
 
-The following DXF files are referenced by immutable URLs in `datasets/external/manifest.json` but are not distributed in this repository. Validation downloads them only into the ignored `.run/` cache.
+The following CAD files are referenced by immutable URLs in `datasets/external/manifest.json` and `datasets/external/dwg_manifest.json` but are not distributed in this repository. Validation downloads them only into the ignored `.run/` cache.
 
 | Candidate | Purpose | License Notes |
 |---|---|---|
 | Baby AUV `mech/baby.dxf` | Dense real-world CAD parser and preview compatibility candidate | CC-BY-SA-4.0; attribution and share-alike obligations apply if redistributed |
 | rc_boat_hull `dxf/03__tunnel_hull.dxf` | Small real-world hull profile compatibility candidate | MIT; retain copyright and permission notice if redistributed |
+| LibreDWG `test/test-data/*.dwg` | Official DWG decode/conversion regression candidates | GPL-3.0-or-later; remote-cache-only, do not vendor without explicit release review |
+| Oxcart engineering drawings | Frozen independent `title_block` vision test referenced by `datasets/vision/public_test_manifest.json` | GPL-3.0-only; pinned to commit `8b985484d738cbd412e027a4a9271681ee155cae`; manifest-only, generated files remain under ignored `.run/` storage |
+
+## Locally Downloaded AI Assets
+
+The following asset is required only for local training and remains under the ignored `.tools/downloads/` directory:
+
+| Asset | Official source | Retrieved | SHA-256 | Purpose |
+|---|---|---|---|---|
+| `yolov8n.pt` | [Ultralytics assets v8.4.0](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8n.pt) | 2026-06-13 | `f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36` | Phase 1 transfer-learning initialization; not a ShipCAD-trained model |
+| `yolo26n.pt` | [Ultralytics assets v8.4.0](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt) | 2026-06-14 | `9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef` | Temporary Ultralytics AMP compatibility check; contained inside the ignored per-run directory and not redistributed |
 
 ## Repository Policy
 

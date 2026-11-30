@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shipcad.local/schemas/vision-training-1.0.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "baselineId",
+    "seed",
+    "baseModel",
+    "imageSize",
+    "batchSize",
+    "fallbackBatchSize",
+    "epochs",
+    "patience",
+    "workers",
+    "device",
+    "augmentation"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "baselineId": {
+      "const": "shipcad-yolov8n-phase1"
+    },
+    "seed": {
+      "const": 20260613
+    },
+    "baseModel": {
+      "const": ".tools/downloads/yolov8/yolov8n.pt"
+    },
+    "imageSize": {
+      "const": 640
+    },
+    "batchSize": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "fallbackBatchSize": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "epochs": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "patience": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "workers": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16
+    },
+    "device": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "augmentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "degrees",
+        "translate",
+        "scale",
+        "fliplr",
+        "flipud",
+        "hsvH",
+        "hsvS",
+        "hsvV"
+      ],
+      "properties": {
+        "degrees": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "translate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5
+        },
+        "fliplr": {
+          "const": 0.0
+        },
+        "flipud": {
+          "const": 0.0
+        },
+        "hsvH": {
+          "const": 0.0
+        },
+        "hsvS": {
+          "const": 0.0
+        },
+        "hsvV": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.3
+        }
+      }
+    }
+  }
+}

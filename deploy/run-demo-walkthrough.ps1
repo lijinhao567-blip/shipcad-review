@@ -19,7 +19,7 @@ if (-not (Test-Path $python)) {
 & (Join-Path $PSScriptRoot "test-health.ps1") -BackendUrl $BackendUrl -CadUrl $CadUrl -NoFrontend | Out-Host
 
 $walkthroughArgs = @(
-    (Join-Path $root "tools\run_demo_walkthrough.py"),
+    (Join-Path $root "tools\e2e\run_demo_walkthrough.py"),
     "--base-url", $BackendUrl,
     "--username", $Username,
     "--password", $Password

@@ -180,6 +180,42 @@
     }
   },
   {
+    "id": "invalid_drawing_no_format",
+    "file": "cases/invalid_drawing_no_format.dxf",
+    "format": "dxf",
+    "drawingNo": "GOLDEN-INVALID_DRAWING_NO_FORMAT",
+    "title": "Invalid Drawing No Format",
+    "versionNo": "V1",
+    "expectedRuleCodes": [
+      "TITLE_DRAWING_NO_FORMAT"
+    ],
+    "expectedIssueCount": 1,
+    "allowUnexpectedRuleCodes": false,
+    "parserExpectations": {
+      "minEntityCount": 6,
+      "requiredLayers": [
+        "TITLE",
+        "S-HULL",
+        "DIM-MAIN",
+        "TEXT-NOTE"
+      ],
+      "requiredBlocks": [
+        "TITLE_BLOCK"
+      ],
+      "requiredEntityTypes": [
+        "DIMENSION",
+        "ATTRIB"
+      ]
+    },
+    "description": "Title block exists, but DRAWING_NO uses a temporary unsegmented value instead of a traceable drawing number.",
+    "expectedEvidence": {
+      "TITLE_DRAWING_NO_FORMAT": {
+        "layerName": "TITLE",
+        "requireEntityRef": true
+      }
+    }
+  },
+  {
     "id": "version_mismatch",
     "file": "cases/version_mismatch.dxf",
     "format": "dxf",
@@ -282,6 +318,249 @@
       "DIMENSION_LAYER_STANDARD": {
         "layerName": "S-HULL",
         "requireEntityRef": true
+      }
+    }
+  },
+  {
+    "id": "text_wrong_layer",
+    "file": "cases/text_wrong_layer.dxf",
+    "format": "dxf",
+    "drawingNo": "GOLDEN-TEXT_WRONG_LAYER",
+    "title": "Text Wrong Layer",
+    "versionNo": "V1",
+    "expectedRuleCodes": [
+      "TEXT_LAYER_STANDARD"
+    ],
+    "expectedIssueCount": 1,
+    "allowUnexpectedRuleCodes": false,
+    "parserExpectations": {
+      "minEntityCount": 7,
+      "requiredLayers": [
+        "TITLE",
+        "S-HULL",
+        "DIM-MAIN",
+        "TEXT-NOTE"
+      ],
+      "requiredBlocks": [
+        "TITLE_BLOCK"
+      ],
+      "requiredEntityTypes": [
+        "TEXT",
+        "DIMENSION",
+        "ATTRIB"
+      ]
+    },
+    "description": "Contains a TEXT annotation placed on S-HULL instead of TEXT-*, TITLE, DIM-* or A-* annotation layers.",
+    "expectedEvidence": {
+      "TEXT_LAYER_STANDARD": {
+        "layerName": "S-HULL",
+        "requireEntityRef": true
+      }
+    }
+  },
+  {
+    "id": "symbol_wrong_layer",
+    "file": "cases/symbol_wrong_layer.dxf",
+    "format": "dxf",
+    "drawingNo": "GOLDEN-SYMBOL_WRONG_LAYER",
+    "title": "Symbol Wrong Layer",
+    "versionNo": "V1",
+    "expectedRuleCodes": [
+      "SYMBOL_LAYER_STANDARD"
+    ],
+    "expectedIssueCount": 1,
+    "allowUnexpectedRuleCodes": false,
+    "parserExpectations": {
+      "minEntityCount": 7,
+      "requiredLayers": [
+        "TITLE",
+        "S-HULL",
+        "DIM-MAIN",
+        "TEXT-NOTE"
+      ],
+      "requiredBlocks": [
+        "TITLE_BLOCK",
+        "WELD_SYMBOL"
+      ],
+      "requiredEntityTypes": [
+        "INSERT",
+        "DIMENSION",
+        "ATTRIB"
+      ]
+    },
+    "description": "Contains a WELD_SYMBOL block reference placed on S-HULL instead of a SYM-* symbol layer.",
+    "expectedEvidence": {
+      "SYMBOL_LAYER_STANDARD": {
+        "layerName": "S-HULL",
+        "requireEntityRef": true
+      }
+    }
+  },
+  {
+    "id": "weld_symbol_missing_code",
+    "file": "cases/weld_symbol_missing_code.dxf",
+    "format": "dxf",
+    "drawingNo": "GOLDEN-WELD_SYMBOL_MISSING_CODE",
+    "title": "Weld Symbol Missing Code",
+    "versionNo": "V1",
+    "expectedRuleCodes": [
+      "WELD_SYMBOL_CODE_REQUIRED"
+    ],
+    "expectedIssueCount": 1,
+    "allowUnexpectedRuleCodes": false,
+    "parserExpectations": {
+      "minEntityCount": 9,
+      "requiredLayers": [
+        "TITLE",
+        "S-HULL",
+        "SYM-WELD",
+        "DIM-MAIN",
+        "TEXT-NOTE"
+      ],
+      "requiredBlocks": [
+        "TITLE_BLOCK",
+        "WELD_SYMBOL"
+      ],
+      "requiredEntityTypes": [
+        "INSERT",
+        "DIMENSION",
+        "ATTRIB"
+      ]
+    },
+    "description": "Contains two WELD_SYMBOL block references; one has a populated WELD_CODE and the other has no matching attribute.",
+    "expectedEvidence": {
+      "WELD_SYMBOL_CODE_REQUIRED": {
+        "layerName": "SYM-WELD",
+        "requireEntityRef": true,
+        "missingOwnedAttributeTag": "WELD_CODE",
+        "requireMatchedSibling": true
+      }
+    }
+  },
+  {
+    "id": "section_mark_missing_id",
+    "file": "cases/section_mark_missing_id.dxf",
+    "format": "dxf",
+    "drawingNo": "GOLDEN-SECTION_MARK_MISSING_ID",
+    "title": "Section Mark Missing Id",
+    "versionNo": "V1",
+    "expectedRuleCodes": [
+      "SECTION_MARK_ID_REQUIRED"
+    ],
+    "expectedIssueCount": 1,
+    "allowUnexpectedRuleCodes": false,
+    "parserExpectations": {
+      "minEntityCount": 9,
+      "requiredLayers": [
+        "TITLE",
+        "S-HULL",
+        "SYM-SECTION",
+        "DIM-MAIN",
+        "TEXT-NOTE"
+      ],
+      "requiredBlocks": [
+        "TITLE_BLOCK",
+        "SECTION_MARK"
+      ],
+      "requiredEntityTypes": [
+        "INSERT",
+        "DIMENSION",
+        "ATTRIB"
+      ]
+    },
+    "description": "Contains two SECTION_MARK block references; one has a populated SEC_ID and the other has no matching section identifier.",
+    "expectedEvidence": {
+      "SECTION_MARK_ID_REQUIRED": {
+        "layerName": "SYM-SECTION",
+        "requireEntityRef": true,
+        "missingOwnedAttributeTag": "SEC_ID",
+        "requireMatchedSibling": true
+      }
+    }
+  },
+  {
+    "id": "penetration_missing_reinforcement",
+    "file": "cases/penetration_missing_reinforcement.dxf",
+    "format": "dxf",
+    "drawingNo": "GOLDEN-PENETRATION_MISSING_REINFORCEMENT",
+    "title": "Penetration Missing Reinforcement",
+    "versionNo": "V1",
+    "expectedRuleCodes": [
+      "PENETRATION_REINFORCEMENT_REQUIRED"
+    ],
+    "expectedIssueCount": 1,
+    "allowUnexpectedRuleCodes": false,
+    "parserExpectations": {
+      "minEntityCount": 10,
+      "requiredLayers": [
+        "TITLE",
+        "S-HULL",
+        "S-BULKHEAD",
+        "PIPE-PENETRATION",
+        "PIPE-CL",
+        "DIM-MAIN",
+        "TEXT-NOTE"
+      ],
+      "requiredBlocks": [
+        "TITLE_BLOCK"
+      ],
+      "requiredEntityTypes": [
+        "CIRCLE",
+        "DIMENSION",
+        "ATTRIB"
+      ]
+    },
+    "description": "Contains a pipe penetration opening on PIPE-PENETRATION without a REINF-* reinforcement entity.",
+    "expectedEvidence": {
+      "PENETRATION_REINFORCEMENT_REQUIRED": {
+        "layerName": "PIPE-PENETRATION",
+        "requireEntityRef": true
+      }
+    }
+  },
+  {
+    "id": "penetration_partial_reinforcement",
+    "file": "cases/penetration_partial_reinforcement.dxf",
+    "format": "dxf",
+    "drawingNo": "GOLDEN-PENETRATION_PARTIAL_REINFORCEMENT",
+    "title": "Penetration Partial Reinforcement",
+    "versionNo": "V1",
+    "expectedRuleCodes": [
+      "PENETRATION_REINFORCEMENT_REQUIRED"
+    ],
+    "expectedIssueCount": 1,
+    "allowUnexpectedRuleCodes": false,
+    "parserExpectations": {
+      "minEntityCount": 16,
+      "requiredLayers": [
+        "TITLE",
+        "S-HULL",
+        "S-BULKHEAD",
+        "PIPE-PENETRATION",
+        "PIPE-CL",
+        "REINF-DOUBLER",
+        "DIM-MAIN",
+        "TEXT-NOTE"
+      ],
+      "requiredBlocks": [
+        "TITLE_BLOCK"
+      ],
+      "requiredEntityTypes": [
+        "CIRCLE",
+        "LWPOLYLINE",
+        "DIMENSION",
+        "ATTRIB"
+      ]
+    },
+    "description": "Contains two pipe penetrations; only the opening at (45, 42) has a spatially matched reinforcement ring.",
+    "expectedEvidence": {
+      "PENETRATION_REINFORCEMENT_REQUIRED": {
+        "layerName": "PIPE-PENETRATION",
+        "requireEntityRef": true,
+        "geometryCenter": [
+          95.0,
+          42.0
+        ]
       }
     }
   },

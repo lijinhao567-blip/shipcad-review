@@ -29,9 +29,19 @@ $env:OCR_LANG="eng+chi_sim"
 ## Interfaces
 
 - `GET /health`: service liveness.
-- `GET /capabilities`: engine, license, command configuration, language, and output fields.
-- `POST /ocr?confidence=0.5`: multipart PNG/JPG image input. Returns `regions`, `imageWidth`, `imageHeight`, `engine`, and `language`.
+- `GET /capabilities`: engine, license, command configuration, language, preprocessing profiles, and output fields.
+- `POST /ocr?confidence=0.5`: multipart PNG/JPG image input. Returns `regions`, `imageWidth`, `imageHeight`, `engine`, `language`, and preprocessing metadata.
 
 The Spring Boot backend stores `/ocr` results as version-level `OCR_TEXT` evidence through `POST /api/versions/{versionId}/ocr-recognize`.
+
+## Quality Smoke
+
+Use the PaddleOCR quality smoke to measure the current CAD-text regression gate:
+
+```powershell
+.\deploy\run-ocr-quality-smoke.ps1 -MinScore 0.70
+```
+
+The current local baseline is 100.00% on a small synthetic CAD text set covering title block, revision, placeholder, and note text. This is a regression confidence signal, not a claim of production OCR accuracy on real ship drawings.
 
 The current OCR worker is a baseline open-source integration. It does not decide compliance by itself; OCR output must remain traceable evidence consumed by rules or reviewers.

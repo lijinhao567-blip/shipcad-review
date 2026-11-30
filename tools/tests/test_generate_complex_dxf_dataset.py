@@ -1,5 +1,5 @@
 from cad_worker.app.parser import parse_dxf
-from tools.generate_complex_dxf_dataset import CASES, build_manifest, normalize_class_section
+from tools.datasets.generate_complex_dxf_dataset import CASES, build_manifest, normalize_class_section
 
 
 def test_complex_dataset_includes_bulkhead_penetration_plan_profile() -> None:
@@ -209,7 +209,7 @@ def test_complex_manifest_preserves_factory_owned_entries(monkeypatch, tmp_path)
         """,
         encoding="utf-8",
     )
-    monkeypatch.setattr("tools.generate_complex_dxf_dataset.MANIFEST_PATH", manifest_path)
+    monkeypatch.setattr("tools.datasets.generate_complex_dxf_dataset.MANIFEST_PATH", manifest_path)
 
     manifest = build_manifest()
 

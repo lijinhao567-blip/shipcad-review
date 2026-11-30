@@ -67,5 +67,5 @@ def test_writes_json_and_markdown_summaries() -> None:
 def test_local_mvp_preflight_allows_dirty_worktree() -> None:
     script = script_text()
 
-    assert "tools\\check_release_readiness.py" in script
+    assert "tools\\checks\\check_release_readiness.py" in script
     assert "--allow-dirty" in script

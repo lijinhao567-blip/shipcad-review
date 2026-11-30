@@ -20,7 +20,7 @@ if (-not (Test-Path $python)) {
 & (Join-Path $PSScriptRoot "test-health.ps1") -BackendUrl $BackendUrl -CadUrl $CadUrl -NoFrontend | Out-Host
 
 $goldenArgs = @(
-    (Join-Path $root "tools\run_golden_e2e.py"),
+    (Join-Path $root "tools\e2e\run_golden_e2e.py"),
     "--base-url", $BackendUrl,
     "--username", $Username,
     "--password", $Password,
@@ -35,7 +35,7 @@ if ($LASTEXITCODE -ne 0) {
 
 if ($Multimodal) {
     $multiArgs = @(
-        (Join-Path $root "tools\run_multimodal_evidence_e2e.py"),
+        (Join-Path $root "tools\e2e\run_multimodal_evidence_e2e.py"),
         "--base-url", $BackendUrl,
         "--username", $Username,
         "--password", $Password,

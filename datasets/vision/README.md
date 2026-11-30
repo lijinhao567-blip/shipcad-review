@@ -43,7 +43,7 @@
 生成标准基线：
 
 ```powershell
-.\.venv\Scripts\python.exe tools\generate_vision_dataset.py `
+.\.venv\Scripts\python.exe tools\datasets\generate_vision_dataset.py `
   --config datasets\vision\generation.json `
   --output .run\vision-dataset `
   --clean
@@ -52,7 +52,7 @@
 校验标准基线：
 
 ```powershell
-.\.venv\Scripts\python.exe tools\validate_vision_dataset.py `
+.\.venv\Scripts\python.exe tools\datasets\validate_vision_dataset.py `
   --root .run\vision-dataset `
   --require-samples `
   --minimum-observations-per-class 800

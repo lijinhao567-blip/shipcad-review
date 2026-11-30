@@ -5,7 +5,7 @@ from pathlib import Path
 import ezdxf
 import pytest
 
-from tools.prepare_public_vision_candidates import (
+from tools.datasets.prepare_public_vision_candidates import (
     build_annotation_candidates,
     prepare_candidates,
     resolve_child_path,

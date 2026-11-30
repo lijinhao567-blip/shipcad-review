@@ -13,7 +13,6 @@ import com.shipcad.review.domain.ReviewRule;
 import com.shipcad.review.domain.Severity;
 import com.shipcad.review.dto.ApiDtos.KnowledgeGraphResponse;
 import com.shipcad.review.repo.KnowledgeClauseRepository;
-import com.shipcad.review.repo.ReviewEvidenceRepository;
 import com.shipcad.review.repo.ReviewRuleRepository;
 import com.shipcad.review.service.AuthService;
 import com.shipcad.review.service.ProjectAccessService;
@@ -22,13 +21,12 @@ import org.junit.jupiter.api.Test;
 
 class KnowledgeControllerTest {
     @Test
-    void graphReturnsRuleClauseIssueAndEvidenceRelationships() {
+    void graphReturnsOnlyRuleClauseRelationshipsForKnowledgeBasisGraph() {
         AuthService auth = mock(AuthService.class);
         KnowledgeClauseRepository clauses = mock(KnowledgeClauseRepository.class);
         ReviewRuleRepository rules = mock(ReviewRuleRepository.class);
         ProjectAccessService projectAccess = mock(ProjectAccessService.class);
-        ReviewEvidenceRepository evidences = mock(ReviewEvidenceRepository.class);
-        KnowledgeController controller = new KnowledgeController(auth, clauses, rules, projectAccess, evidences);
+        KnowledgeController controller = new KnowledgeController(auth, clauses, rules, projectAccess);
         AppUser actor = new AppUser();
 
         KnowledgeClause clause = clause("BASIS_OCR_TEXT_EVIDENCE", "OCR文字证据依据");
@@ -42,25 +40,27 @@ class KnowledgeControllerTest {
         when(clauses.findAll()).thenReturn(List.of(clause));
         when(rules.findAll()).thenReturn(List.of(rule, missingClauseRule));
         when(projectAccess.listIssues(actor, null, null)).thenReturn(List.of(issue));
-        when(evidences.findByIssueIdIn(List.of("issue_1"))).thenReturn(List.of(ocrEvidence, clauseEvidence));
 
         KnowledgeGraphResponse graph = controller.graph("Bearer token");
 
         assertThat(graph.ruleCount()).isEqualTo(2);
         assertThat(graph.clauseCount()).isEqualTo(1);
-        assertThat(graph.issueCount()).isEqualTo(1);
-        assertThat(graph.evidenceCount()).isEqualTo(2);
+        assertThat(graph.issueCount()).isZero();
+        assertThat(graph.evidenceCount()).isZero();
         assertThat(graph.ruleCoveragePercent()).isEqualTo(50);
         assertThat(graph.rulesWithoutClause()).containsExactly("UNBOUND_RULE");
         assertThat(graph.clausesWithoutRule()).isEmpty();
         assertThat(graph.qualityNotes()).contains("1条规则缺少有效知识依据");
-        assertThat(graph.evidenceTypes()).containsExactlyInAnyOrder("OCR_TEXT", "KNOWLEDGE_CLAUSE");
+        assertThat(graph.evidenceTypes()).isEmpty();
         assertThat(graph.nodes()).extracting("id")
-                .contains("rule:OCR_PLACEHOLDER_TEXT", "clause:BASIS_OCR_TEXT_EVIDENCE", "issue:issue_1", "evidenceType:OCR_TEXT");
+                .contains("rule:OCR_PLACEHOLDER_TEXT", "clause:BASIS_OCR_TEXT_EVIDENCE")
+                .doesNotContain("issue:issue_1", "evidenceType:OCR_TEXT", "evidenceType:KNOWLEDGE_CLAUSE");
+        assertThat(graph.nodes()).extracting("type")
+                .containsOnly("RULE", "CLAUSE");
         assertThat(graph.nodes()).anySatisfy(node -> {
             assertThat(node.id()).isEqualTo("rule:OCR_PLACEHOLDER_TEXT");
             assertThat(node.metrics()).containsEntry("clauseCode", "BASIS_OCR_TEXT_EVIDENCE");
-            assertThat(node.metrics()).containsEntry("issueCount", 1L);
+            assertThat(node.metrics()).doesNotContainKey("issueCount");
         });
         assertThat(graph.nodes()).anySatisfy(node -> {
             assertThat(node.id()).isEqualTo("clause:BASIS_OCR_TEXT_EVIDENCE");
@@ -72,16 +72,7 @@ class KnowledgeControllerTest {
             assertThat(edge.to()).isEqualTo("clause:BASIS_OCR_TEXT_EVIDENCE");
             assertThat(edge.relation()).isEqualTo("BASED_ON");
         });
-        assertThat(graph.edges()).anySatisfy(edge -> {
-            assertThat(edge.from()).isEqualTo("issue:issue_1");
-            assertThat(edge.to()).isEqualTo("rule:OCR_PLACEHOLDER_TEXT");
-            assertThat(edge.relation()).isEqualTo("TRIGGERED_BY");
-        });
-        assertThat(graph.edges()).anySatisfy(edge -> {
-            assertThat(edge.from()).isEqualTo("issue:issue_1");
-            assertThat(edge.to()).isEqualTo("evidenceType:OCR_TEXT");
-            assertThat(edge.relation()).isEqualTo("SUPPORTED_BY");
-        });
+        assertThat(graph.edges()).extracting("relation").containsOnly("BASED_ON");
     }
 
     private KnowledgeClause clause(String code, String title) {

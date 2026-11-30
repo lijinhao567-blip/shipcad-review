@@ -9,8 +9,8 @@ from pathlib import Path
 from cad_worker.app.parser import parse_dxf
 from tools.dataset_factory.bulkhead import generate_revision_pair
 from tools.dataset_factory.validation import load_and_validate_scenario
-from tools.generate_complex_dxf_dataset import sha256
-from tools.validate_dataset_factory import validate_manifest
+from tools.datasets.generate_complex_dxf_dataset import sha256
+from tools.datasets.validate_dataset_factory import validate_manifest
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -60,7 +60,7 @@ def test_revision_pair_v2_adds_penetration_without_v2_revision_record(tmp_path: 
 
 def test_generate_dataset_factory_script_runs_from_repo_root() -> None:
     result = subprocess.run(
-        [sys.executable, "tools/generate_dataset_factory.py"],
+        [sys.executable, "tools/datasets/generate_dataset_factory.py"],
         cwd=ROOT,
         capture_output=True,
         text=True,

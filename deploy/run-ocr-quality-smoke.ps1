@@ -67,7 +67,7 @@ try {
     }
 
     Wait-HttpEndpoint -Url "$OcrUrl/health" -TimeoutSeconds $WaitSeconds
-    & $python (Join-Path $root "tools\run_ocr_quality_e2e.py") `
+    & $python (Join-Path $root "tools\e2e\run_ocr_quality_e2e.py") `
         --ocr-url $OcrUrl `
         --min-score $MinScore `
         --output-dir $runRoot

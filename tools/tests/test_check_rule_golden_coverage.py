@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from tools.check_rule_golden_coverage import factory_outcome_cases, validate
+from tools.checks.check_rule_golden_coverage import factory_outcome_cases, validate
 
 
 def test_accepts_positive_and_negative_coverage():

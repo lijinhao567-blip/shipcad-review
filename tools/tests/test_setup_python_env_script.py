@@ -20,7 +20,7 @@ def test_setup_script_uses_explicit_cuda_wheels_and_verifier() -> None:
     assert "https://download.pytorch.org/whl/cu128" in text
     assert "torch==2.11.0+cu128" in text
     assert "torchvision==0.26.0+cu128" in text
-    assert "tools\\verify_python_environment.py" in text
+    assert "tools\\environment\\verify_python_environment.py" in text
     assert "--profile" in text
 
 
@@ -35,5 +35,5 @@ def test_recreate_guard_only_targets_repository_venv() -> None:
 def test_setup_script_records_environment_downloads() -> None:
     text = SCRIPT.read_text(encoding="utf-8")
 
-    assert "tools\\record_python_environment_downloads.py" in text
+    assert "tools\\environment\\record_python_environment_downloads.py" in text
     assert '--log-path "D:\\Desktop\\codex下载清单.md"' in text

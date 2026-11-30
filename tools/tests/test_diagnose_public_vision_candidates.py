@@ -3,7 +3,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from tools.diagnose_public_vision_candidates import (
+from tools.vision.diagnose_public_vision_candidates import (
     build_diagnostic_report,
     report_markdown,
     render_prediction_overlay,

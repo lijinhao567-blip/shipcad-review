@@ -31,9 +31,9 @@ reviewed scenario JSON
 Run:
 
 ```powershell
-.\.venv\Scripts\python.exe tools\generate_dataset_factory.py
-.\.venv\Scripts\python.exe tools\validate_dataset_factory.py
-node tools\check_dxf_viewer_dataset.mjs datasets\factory\manifest.json
+.\.venv\Scripts\python.exe tools\datasets\generate_dataset_factory.py
+.\.venv\Scripts\python.exe tools\datasets\validate_dataset_factory.py
+node tools\checks\check_dxf_viewer_dataset.mjs datasets\factory\manifest.json
 .\deploy\run-dataset-factory-e2e.ps1
 ```
 

@@ -18,10 +18,10 @@ Status: implemented MVP baseline; keep hardening through local acceptance checks
 
 Status: documented and partially implemented.
 
-- Use `docs/mvp_completion_plan.md` as the one-week completion plan before returning to GitHub publication work.
-- Use `docs/integration_strategy.md` as the rule for integrating external tools.
-- Use `docs/evidence_model.md` as the target model for parser, vision, OCR, and knowledge graph outputs.
-- Treat the CAD viewer experiment in `docs/experiment_cad_viewer_integration.md` as historical research; `dxf-viewer` is now the official DXF preview path.
+- Use `docs/history/mvp-completion-plan.md` as the one-week completion plan before returning to GitHub publication work.
+- Use `docs/architecture/integration-strategy.md` as the rule for integrating external tools.
+- Use `docs/architecture/evidence-model.md` as the target model for parser, vision, OCR, and knowledge graph outputs.
+- Treat the CAD viewer experiment in `docs/development/cad-viewer-evaluation.md` as historical research; `dxf-viewer` is now the official DXF preview path.
 - Keep open-source tools behind adapters or workers instead of scattering direct calls through the codebase.
 
 ## v0.2: CAD Parsing Hardening

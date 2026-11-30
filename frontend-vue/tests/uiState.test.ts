@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
+  buildProjectTree,
   buildContextCards,
   buildReviewTaskStatus,
   resolveDrawingSelection,
@@ -110,4 +111,29 @@ test('version selection never escapes the current drawing', () => {
 
   assert.equal(resolveVersionSelection(versions, 'drawing_a', ['version_b1'])?.id, 'version_a1')
   assert.equal(resolveVersionSelection(versions, 'drawing_c', ['version_b1']), undefined)
+})
+
+test('project tree nests drawings and versions without cross-scope leakage', () => {
+  const tree = buildProjectTree(
+    [
+      { id: 'project_a', name: 'A22', shipNo: 'S-001' },
+      { id: 'project_b', name: 'B15', shipNo: 'S-002' },
+    ],
+    [
+      { id: 'drawing_a1', projectId: 'project_a', drawingNo: 'A-001', title: 'Hull' },
+      { id: 'drawing_b1', projectId: 'project_b', drawingNo: 'B-001', title: 'Pipe' },
+    ],
+    [
+      { id: 'version_a1', drawingId: 'drawing_a1', versionNo: 'V1', parseStatus: 'SUCCESS' },
+      { id: 'version_b1', drawingId: 'drawing_b1', versionNo: 'V1', parseStatus: 'FAILED' },
+      { id: 'version_orphan', drawingId: 'missing', versionNo: 'V9', parseStatus: 'SUCCESS' },
+    ],
+    { projectId: 'project_a', drawingId: 'drawing_a1', versionId: 'version_a1' },
+  )
+
+  assert.equal(tree.length, 2)
+  assert.equal(tree[0].state, 'selected')
+  assert.equal(tree[0].children[0].state, 'selected')
+  assert.deepEqual(tree[0].children[0].versions.map((version) => version.id), ['version_a1'])
+  assert.deepEqual(tree[1].children[0].versions.map((version) => version.id), ['version_b1'])
 })

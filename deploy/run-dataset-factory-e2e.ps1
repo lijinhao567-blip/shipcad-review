@@ -11,7 +11,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $python = Join-Path $root ".venv\Scripts\python.exe"
 
 & (Join-Path $PSScriptRoot "test-health.ps1") -BackendUrl $BackendUrl -CadUrl $CadUrl -NoFrontend | Out-Host
-& $python (Join-Path $root "tools\run_dataset_factory_e2e.py") `
+& $python (Join-Path $root "tools\e2e\run_dataset_factory_e2e.py") `
     --base-url $BackendUrl `
     --username $Username `
     --password $Password `

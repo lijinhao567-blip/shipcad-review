@@ -1,4 +1,4 @@
-from tools.verify_python_environment import validate_environment
+from tools.environment.verify_python_environment import validate_environment
 
 
 def valid_report() -> dict:

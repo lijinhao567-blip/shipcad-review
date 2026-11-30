@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from tools.vision_training.config import load_training_config, training_arguments
-from tools.train_vision_baseline import (
+from tools.vision.train_vision_baseline import (
     prepare_runtime_data_yaml,
     training_working_directory,
     train_with_batch_fallback,

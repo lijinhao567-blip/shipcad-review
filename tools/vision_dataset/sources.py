@@ -5,7 +5,7 @@ from pathlib import Path
 
 import ezdxf
 
-from tools.generate_complex_dxf_dataset import ensure_layer, save_deterministic
+from tools.datasets.generate_complex_dxf_dataset import ensure_layer, save_deterministic
 
 from .types import Bounds, GeneratedSource, VisionTarget
 

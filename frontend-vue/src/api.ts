@@ -327,6 +327,16 @@ export type Dashboard = {
   issueCountByRule: Record<string, number>
 }
 
+export type ReviewRule = {
+  id: string
+  code: string
+  name: string
+  description: string
+  severity: string
+  enabled: boolean
+  knowledgeClauseCode: string | null
+}
+
 export type DownloadResult = {
   blob: Blob
   fileName: string | null

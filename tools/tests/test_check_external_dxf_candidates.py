@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.check_external_dxf_candidates import resolve_cache_path, validate_manifest, validate_parser_expectations
+from tools.checks.check_external_dxf_candidates import resolve_cache_path, validate_manifest, validate_parser_expectations
 
 
 def test_resolve_cache_path_rejects_traversal(tmp_path: Path):

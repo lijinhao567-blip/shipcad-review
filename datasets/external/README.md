@@ -13,21 +13,21 @@ This directory stores metadata only. Third-party DXF/DWG files are not committed
 Validation downloads files into the ignored `.run/external-dxf-candidates/` directory:
 
 ```powershell
-.\.venv\Scripts\python.exe tools\check_external_dxf_candidates.py
-node tools\check_external_dxf_viewer_candidates.mjs
+.\.venv\Scripts\python.exe tools\checks\check_external_dxf_candidates.py
+node tools\checks\check_external_dxf_viewer_candidates.mjs
 ```
 
 To validate only the tracked manifest without network access:
 
 ```powershell
-.\.venv\Scripts\python.exe tools\check_external_dxf_candidates.py --manifest-only
+.\.venv\Scripts\python.exe tools\checks\check_external_dxf_candidates.py --manifest-only
 ```
 
 `dwg_manifest.json` records official LibreDWG DWG regression files pinned to a specific LibreDWG commit. They validate DWG decode, `dwg2dxf` conversion, and structured parsing:
 
 ```powershell
-.\.venv\Scripts\python.exe tools\check_external_dwg_candidates.py --manifest-only
-.\.venv\Scripts\python.exe tools\check_external_dwg_candidates.py
+.\.venv\Scripts\python.exe tools\checks\check_external_dwg_candidates.py --manifest-only
+.\.venv\Scripts\python.exe tools\checks\check_external_dwg_candidates.py
 ```
 
 These samples are compatibility and regression candidates. They are not rule-compliance ground truth and must not be used to claim classification-society compliance.

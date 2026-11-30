@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from tools.validate_vision_dataset import validate_dataset
+from tools.datasets.validate_vision_dataset import validate_dataset
 
 
 CLASSES = {

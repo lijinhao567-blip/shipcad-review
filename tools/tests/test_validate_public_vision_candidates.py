@@ -1,4 +1,4 @@
-from tools.validate_public_vision_candidates import validate_candidate_manifest
+from tools.datasets.validate_public_vision_candidates import validate_candidate_manifest
 
 
 def complete_candidate(**overrides):

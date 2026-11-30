@@ -1,11 +1,11 @@
 import ezdxf
 import pytest
 
-from tools.build_public_vision_test import (
+from tools.datasets.build_public_vision_test import (
     title_block_boxes,
     yolo_label_line,
 )
-from tools.validate_public_vision_test import validate_public_manifest
+from tools.datasets.validate_public_vision_test import validate_public_manifest
 
 
 def complete_sample(**overrides):

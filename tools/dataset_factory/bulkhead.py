@@ -5,7 +5,7 @@ from typing import Any
 
 import ezdxf
 
-from tools.generate_complex_dxf_dataset import (
+from tools.datasets.generate_complex_dxf_dataset import (
     add_dimension,
     add_frame_mark,
     add_hatch,

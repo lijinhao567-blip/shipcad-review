@@ -29,13 +29,13 @@ jobs:
             vision_worker/requirements.txt
 
       - name: Check Python dependency pins
-        run: python tools/check_python_requirements.py
+        run: python tools/checks/check_python_requirements.py
 
       - name: Check GitHub Action pins
-        run: python tools/check_action_pins.py
+        run: python tools/checks/check_action_pins.py
 
       - name: Check deployment security defaults
-        run: python tools/check_deployment_security.py
+        run: python tools/checks/check_deployment_security.py
 
       - name: Install worker test dependencies
         run: |
@@ -43,19 +43,19 @@ jobs:
           python -m pip install -r cad_worker/requirements.txt -r ocr_worker/requirements.txt
 
       - name: Validate vision dataset structure
-        run: python tools/validate_vision_dataset.py
+        run: python tools/datasets/validate_vision_dataset.py
 
       - name: Check rule golden coverage
-        run: python tools/check_rule_golden_coverage.py
+        run: python tools/checks/check_rule_golden_coverage.py
 
       - name: Validate complex DXF parser dataset
-        run: python tools/check_complex_dxf_dataset.py
+        run: python tools/checks/check_complex_dxf_dataset.py
 
       - name: Validate AI-assisted dataset factory
-        run: python tools/validate_dataset_factory.py
+        run: python tools/datasets/validate_dataset_factory.py
 
       - name: Validate external DXF candidate manifest
-        run: python tools/check_external_dxf_candidates.py --manifest-only
+        run: python tools/checks/check_external_dxf_candidates.py --manifest-only
 
       - name: Test CAD, OCR, Vision, and dataset tooling
         run: python -m pytest cad_worker/tests ocr_worker/tests vision_worker/tests tools/tests -q
@@ -94,10 +94,10 @@ jobs:
         run: npm ci
 
       - name: Check dxf-viewer parser compatibility
-        run: node tools/check_dxf_viewer_dataset.mjs
+        run: node tools/checks/check_dxf_viewer_dataset.mjs
 
       - name: Check dataset-factory dxf-viewer compatibility
-        run: node tools/check_dxf_viewer_dataset.mjs datasets/factory/manifest.json
+        run: node tools/checks/check_dxf_viewer_dataset.mjs datasets/factory/manifest.json
 
       - name: Test frontend UI state
         working-directory: frontend-vue
@@ -121,7 +121,7 @@ jobs:
           cache-dependency-path: cad_worker/requirements.txt
 
       - name: Check Python dependency pins
-        run: python tools/check_python_requirements.py
+        run: python tools/checks/check_python_requirements.py
 
       - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
         with:
@@ -187,16 +187,16 @@ jobs:
           exit 1
 
       - name: Run golden dataset E2E
-        run: python tools/run_golden_e2e.py --keep-going
+        run: python tools/e2e/run_golden_e2e.py --keep-going
 
       - name: Run complex review scenarios
-        run: python tools/run_golden_e2e.py --manifest datasets/scenarios/expected.json --keep-going
+        run: python tools/e2e/run_golden_e2e.py --manifest datasets/scenarios/expected.json --keep-going
 
       - name: Run dataset factory version-pair E2E
-        run: python tools/run_dataset_factory_e2e.py
+        run: python tools/e2e/run_dataset_factory_e2e.py
 
       - name: Run task retry E2E
-        run: python tools/run_task_retry_e2e.py
+        run: python tools/e2e/run_task_retry_e2e.py
 
       - name: Upload E2E diagnostics
         if: always()

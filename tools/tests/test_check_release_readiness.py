@@ -1,6 +1,6 @@
 import subprocess
 
-from tools.check_release_readiness import REQUIRED_FILES, run_python_check
+from tools.checks.check_release_readiness import REQUIRED_FILES, run_python_check
 
 
 def test_complex_review_manifest_is_required_for_release() -> None:
@@ -12,20 +12,20 @@ def test_public_vision_candidate_manifest_is_required_for_release() -> None:
 
 
 def test_public_vision_candidate_preparer_is_required_for_release() -> None:
-    assert "tools/prepare_public_vision_candidates.py" in REQUIRED_FILES
+    assert "tools/datasets/prepare_public_vision_candidates.py" in REQUIRED_FILES
 
 
 def test_public_vision_candidate_diagnosis_is_required_for_release() -> None:
-    assert "tools/diagnose_public_vision_candidates.py" in REQUIRED_FILES
+    assert "tools/vision/diagnose_public_vision_candidates.py" in REQUIRED_FILES
 
 
 def test_public_vision_negative_export_is_required_for_release() -> None:
-    assert "tools/export_public_vision_negatives.py" in REQUIRED_FILES
+    assert "tools/datasets/export_public_vision_negatives.py" in REQUIRED_FILES
 
 
 def test_public_vision_annotation_task_is_required_for_release() -> None:
-    assert "tools/create_vision_annotation_task.py" in REQUIRED_FILES
-    assert "docs/vision_annotation_guidelines.md" in REQUIRED_FILES
+    assert "tools/vision/create_vision_annotation_task.py" in REQUIRED_FILES
+    assert "docs/datasets/vision-annotation.md" in REQUIRED_FILES
 
 
 def test_positive_boost_generation_assets_are_required_for_release() -> None:
@@ -40,7 +40,7 @@ def test_python_subchecks_decode_output_as_utf8_with_replacement(monkeypatch, tm
         observed.update(kwargs)
         return subprocess.CompletedProcess(args=args[0], returncode=0, stdout="ok\n", stderr="")
 
-    monkeypatch.setattr("tools.check_release_readiness.subprocess.run", fake_run)
+    monkeypatch.setattr("tools.checks.check_release_readiness.subprocess.run", fake_run)
 
     result = run_python_check(tmp_path, "tools/example.py")
 

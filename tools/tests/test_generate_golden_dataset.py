@@ -1,5 +1,5 @@
 from cad_worker.app.parser import parse_dxf
-from tools.generate_golden_dataset import CASES
+from tools.datasets.generate_golden_dataset import CASES
 
 
 def test_partial_reinforcement_case_has_one_matched_and_one_unmatched_penetration(tmp_path) -> None:

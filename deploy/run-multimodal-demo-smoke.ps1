@@ -18,7 +18,7 @@ if (-not (Test-Path $python)) {
 }
 
 $args = @(
-    (Join-Path $root "tools\run_multimodal_evidence_e2e.py"),
+    (Join-Path $root "tools\e2e\run_multimodal_evidence_e2e.py"),
     "--base-url", $BackendUrl,
     "--username", $Username,
     "--password", $Password,

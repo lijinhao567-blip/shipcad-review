@@ -83,9 +83,9 @@ Generated artifacts are intentionally under `.run/` and are not committed.
 
 Representative galleries:
 
-- Synthetic false positives: [welding_symbol](../../.run/vision-training/phase1-evaluation/synthetic-test/false_positives/welding_symbol/), [section_marker](../../.run/vision-training/phase1-evaluation/synthetic-test/false_positives/section_marker/).
-- Synthetic false negative: [welding_symbol](../../.run/vision-training/phase1-evaluation/synthetic-val/false_negatives/welding_symbol/).
-- Public false positives and false negatives: [title_block FP](../../.run/vision-training/phase1-evaluation/public-test/false_positives/title_block/), [title_block FN](../../.run/vision-training/phase1-evaluation/public-test/false_negatives/title_block/).
+- Synthetic false positives: [welding_symbol](../../.run/vision-training/phase1-evaluation/synthetic-test/false_positives/welding_symbol), [section_marker](../../.run/vision-training/phase1-evaluation/synthetic-test/false_positives/section_marker).
+- Synthetic false negative: [welding_symbol](../../.run/vision-training/phase1-evaluation/synthetic-val/false_negatives/welding_symbol).
+- Public false positives and false negatives: [title_block FP](../../.run/vision-training/phase1-evaluation/public-test/false_positives/title_block), [title_block FN](../../.run/vision-training/phase1-evaluation/public-test/false_negatives/title_block).
 
 ## Domain Gap
 

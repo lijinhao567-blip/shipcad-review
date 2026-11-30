@@ -1,4 +1,4 @@
-from tools.run_dataset_factory_e2e import validate_version_outcome
+from tools.e2e.run_dataset_factory_e2e import validate_version_outcome
 
 
 def test_accepts_expected_revision_rule() -> None:

@@ -3,7 +3,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from tools.export_public_vision_negatives import export_reviewed_negatives
+from tools.datasets.export_public_vision_negatives import export_reviewed_negatives
 
 
 def test_exports_reviewed_negative_samples_with_empty_labels(tmp_path: Path) -> None:

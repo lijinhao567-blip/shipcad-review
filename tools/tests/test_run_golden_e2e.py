@@ -1,6 +1,6 @@
 import pytest
 
-from tools import run_golden_e2e
+from tools.e2e import run_golden_e2e
 
 
 def test_assert_geometry_center_accepts_matching_coordinates() -> None:

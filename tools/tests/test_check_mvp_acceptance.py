@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from tools.check_mvp_acceptance import check_acceptance
+from tools.checks.check_mvp_acceptance import check_acceptance
 
 
 def write_valid_artifacts(root: Path) -> None:

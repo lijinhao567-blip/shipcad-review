@@ -64,7 +64,7 @@ try {
     }
 
     $args = @(
-        (Join-Path $root "tools\run_real_multimodal_worker_e2e.py"),
+        (Join-Path $root "tools\e2e\run_real_multimodal_worker_e2e.py"),
         "--base-url", $BackendUrl,
         "--username", $Username,
         "--password", $Password,

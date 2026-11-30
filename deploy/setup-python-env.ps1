@@ -65,18 +65,18 @@ if ($Profile -eq "cuda128") {
     }
 }
 
-& $python (Join-Path $projectRoot "tools\check_python_requirements.py")
+& $python (Join-Path $projectRoot "tools\checks\check_python_requirements.py")
 if ($LASTEXITCODE -ne 0) {
     throw "Pinned requirement validation failed."
 }
 
-& $python (Join-Path $projectRoot "tools\verify_python_environment.py") `
+& $python (Join-Path $projectRoot "tools\environment\verify_python_environment.py") `
     --profile $Profile
 if ($LASTEXITCODE -ne 0) {
     throw "Python environment verification failed."
 }
 
-& $python (Join-Path $projectRoot "tools\record_python_environment_downloads.py") `
+& $python (Join-Path $projectRoot "tools\environment\record_python_environment_downloads.py") `
     --project-root $projectRoot `
     --profile $Profile `
     --log-path "D:\Desktop\codex下载清单.md"

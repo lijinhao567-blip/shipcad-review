@@ -1,0 +1,1 @@
+"""ShipCAD vision engineering utilities."""

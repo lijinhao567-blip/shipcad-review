@@ -34,7 +34,7 @@ try {
     }
 
     $args = @(
-        "tools\run_dxf_viewer_webgl_smoke.mjs",
+        "tools\e2e\run_dxf_viewer_webgl_smoke.mjs",
         "--backend-url", $BackendUrl,
         "--frontend-url", $FrontendUrl,
         "--sample", $Sample,

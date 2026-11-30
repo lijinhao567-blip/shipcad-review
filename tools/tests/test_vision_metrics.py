@@ -14,7 +14,7 @@ from tools.vision_training.metrics import (
     normalize_detection_metrics,
     validate_checkpoint_classes,
 )
-from tools.evaluate_vision_baseline import (
+from tools.vision.evaluate_vision_baseline import (
     collect_prediction_samples,
     confidence_distribution,
     domain_summary_markdown,

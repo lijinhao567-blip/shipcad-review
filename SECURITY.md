@@ -47,8 +47,8 @@ identifiers and drawing content with a minimal synthetic reproduction.
 Before publishing or importing history, run:
 
 ```powershell
-.\.venv\Scripts\python.exe tools\run_secret_scan.py
-.\.venv\Scripts\python.exe tools\check_action_pins.py
+.\.venv\Scripts\python.exe tools\checks\run_secret_scan.py
+.\.venv\Scripts\python.exe tools\checks\check_action_pins.py
 ```
 
 If a real secret is detected, rotate it first. Removing the text from a later

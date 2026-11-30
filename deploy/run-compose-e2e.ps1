@@ -203,7 +203,7 @@ try {
     }
 
     $goldenLog = Join-Path $logDir "golden-e2e.log"
-    $goldenArgs = @((Join-Path $root "tools\run_golden_e2e.py"), "--base-url", "http://127.0.0.1:8080", "--keep-going")
+    $goldenArgs = @((Join-Path $root "tools\e2e\run_golden_e2e.py"), "--base-url", "http://127.0.0.1:8080", "--keep-going")
     if ($WithObjectStorage) {
         $goldenArgs += "--evict-upload-cache"
     }

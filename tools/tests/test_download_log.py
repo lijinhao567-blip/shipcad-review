@@ -2,8 +2,8 @@ from pathlib import Path
 import subprocess
 import sys
 
-from tools.download_log import DEFAULT_LOG_PATH, DownloadLogEntry, append_download_log
-from tools.record_python_environment_downloads import record_environment_downloads
+from tools.environment.download_log import DEFAULT_LOG_PATH, DownloadLogEntry, append_download_log
+from tools.environment.record_python_environment_downloads import record_environment_downloads
 
 
 def test_default_download_log_path_is_desktop_chinese_filename() -> None:
@@ -78,7 +78,7 @@ def test_record_environment_downloads_script_runs_directly(tmp_path: Path) -> No
     result = subprocess.run(
         [
             sys.executable,
-            "tools/record_python_environment_downloads.py",
+            "tools/environment/record_python_environment_downloads.py",
             "--project-root",
             "D:/Desktop/shipcad-project",
             "--profile",

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from tools.run_ocr_quality_e2e import (
+from tools.e2e.run_ocr_quality_e2e import (
     OcrCaseResult,
     OcrExpectation,
     choose_font_candidates,
@@ -56,7 +56,7 @@ def test_choose_font_candidates_prefers_chinese_fonts_for_chinese_text() -> None
 
 
 def test_ocr_quality_script_contains_70_percent_gate() -> None:
-    script = Path("tools/run_ocr_quality_e2e.py").read_text(encoding="utf-8")
+    script = Path("tools/e2e/run_ocr_quality_e2e.py").read_text(encoding="utf-8")
 
     assert "--min-score" in script
     assert "0.70" in script

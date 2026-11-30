@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from tools.summarize_vision_evaluation import build_summary
+from tools.vision.summarize_vision_evaluation import build_summary
 
 
 def test_builds_domain_separated_vision_summary(tmp_path: Path) -> None:

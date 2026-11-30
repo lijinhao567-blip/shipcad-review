@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-SCRIPT = Path("tools/run_dxf_viewer_issue_focus_smoke.mjs")
+SCRIPT = Path("tools/e2e/run_dxf_viewer_issue_focus_smoke.mjs")
 
 
 def test_selects_created_review_task_before_preview_version() -> None:

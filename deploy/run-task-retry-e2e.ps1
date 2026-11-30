@@ -19,7 +19,7 @@ if (-not (Test-Path $python)) {
     -CadUrl $CadUrl `
     -NoFrontend | Out-Host
 
-& $python (Join-Path $root "tools\run_task_retry_e2e.py") `
+& $python (Join-Path $root "tools\e2e\run_task_retry_e2e.py") `
     --base-url $BackendUrl `
     --username $Username `
     --password $Password `

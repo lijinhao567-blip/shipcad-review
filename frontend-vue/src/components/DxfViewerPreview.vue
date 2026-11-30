@@ -21,6 +21,7 @@ const error = ref('')
 const layers = ref<LayerInfo[]>([])
 const bounds = ref<ReturnType<DxfViewer['GetBounds']> | null>(null)
 const loaded = ref(false)
+const metaCollapsed = ref(false)
 
 let viewer: DxfViewer | null = null
 let highlightGroup: Group | null = null
@@ -331,21 +332,31 @@ onBeforeUnmount(() => {
 <template>
   <div class="dxf-viewer-panel">
     <div ref="host" class="dxf-webgl-host"></div>
-    <aside class="dxf-meta">
-      <strong>DXF WebGL预览</strong>
-      <span>{{ status }}</span>
-      <span v-if="bounds">范围：{{ Math.round(bounds.minX) }},{{ Math.round(bounds.minY) }} - {{ Math.round(bounds.maxX) }},{{ Math.round(bounds.maxY) }}</span>
-      <div class="viewer-tools">
-        <button type="button" @click="showAllLayers">全部图层</button>
-        <button type="button" :disabled="issueLayers.size === 0" @click="showIssueLayersOnly">问题图层</button>
-        <button type="button" :disabled="!selectedFocusBounds" @click="focusSelectedIssue('manual')">聚焦问题</button>
-      </div>
-      <span v-if="selectedFocusLabel" class="focus-hint">{{ selectedFocusLabel }}</span>
-      <span v-else-if="selectedIssueId" class="focus-hint muted">当前问题暂无CAD范围</span>
-      <div v-for="layer in layers" :key="layer.name" class="layer-row" :class="{ marked: issueLayers.has(layer.name), selected: selectedLayer === layer.name }">
-        <i :style="{ backgroundColor: layerColor(layer.color) }"></i>
-        <span>{{ layer.displayName || layer.name }}</span>
-      </div>
+    <aside class="dxf-meta" :class="{ collapsed: metaCollapsed }">
+      <button
+        type="button"
+        class="dxf-meta-toggle"
+        :aria-label="metaCollapsed ? '展开图层面板' : '最小化图层面板'"
+        @click="metaCollapsed = !metaCollapsed"
+      >
+        {{ metaCollapsed ? '展开图层面板' : '最小化图层面板' }}
+      </button>
+      <template v-if="!metaCollapsed">
+        <strong>DXF WebGL预览</strong>
+        <span>{{ status }}</span>
+        <span v-if="bounds">范围：{{ Math.round(bounds.minX) }},{{ Math.round(bounds.minY) }} - {{ Math.round(bounds.maxX) }},{{ Math.round(bounds.maxY) }}</span>
+        <div class="viewer-tools">
+          <button type="button" @click="showAllLayers">全部图层</button>
+          <button type="button" :disabled="issueLayers.size === 0" @click="showIssueLayersOnly">问题图层</button>
+          <button type="button" :disabled="!selectedFocusBounds" @click="focusSelectedIssue('manual')">聚焦问题</button>
+        </div>
+        <span v-if="selectedFocusLabel" class="focus-hint">{{ selectedFocusLabel }}</span>
+        <span v-else-if="selectedIssueId" class="focus-hint muted">当前问题暂无CAD范围</span>
+        <div v-for="layer in layers" :key="layer.name" class="layer-row" :class="{ marked: issueLayers.has(layer.name), selected: selectedLayer === layer.name }">
+          <i :style="{ backgroundColor: layerColor(layer.color) }"></i>
+          <span>{{ layer.displayName || layer.name }}</span>
+        </div>
+      </template>
     </aside>
     <div v-if="error" class="viewer-error">
       <strong>正式预览加载失败</strong>
@@ -388,6 +399,29 @@ onBeforeUnmount(() => {
   font-size: 13px;
   box-shadow: 0 18px 40px rgba(0, 0, 0, .28);
   backdrop-filter: blur(10px);
+}
+
+.dxf-meta.collapsed {
+  width: auto;
+  max-height: none;
+  padding: 8px;
+  gap: 0;
+}
+
+.dxf-meta-toggle {
+  align-self: end;
+  justify-self: end;
+  border: 1px solid rgba(148, 163, 184, .28);
+  border-radius: 999px;
+  padding: 6px 10px;
+  background: rgba(255,255,255,.08);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dxf-meta.collapsed .dxf-meta-toggle {
+  width: auto;
 }
 
 .dxf-meta span {

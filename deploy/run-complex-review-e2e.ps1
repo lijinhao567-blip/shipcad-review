@@ -25,7 +25,7 @@ if (-not (Test-Path $manifest)) {
     -NoFrontend | Out-Host
 
 $scenarioArgs = @(
-    (Join-Path $root "tools\run_golden_e2e.py"),
+    (Join-Path $root "tools\e2e\run_golden_e2e.py"),
     "--base-url", $BackendUrl,
     "--manifest", $manifest,
     "--username", $Username,

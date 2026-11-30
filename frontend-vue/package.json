@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",
-    "test:ui": "node --test --experimental-strip-types tests/uiState.test.ts tests/reviewWorkspace.test.ts tests/knowledgeGraph.test.ts tests/visionEvidence.test.ts tests/navigation.test.ts",
+    "test:ui": "node --test --experimental-strip-types tests/uiState.test.ts tests/reviewWorkspace.test.ts tests/knowledgeGraph.test.ts tests/visionEvidence.test.ts tests/navigation.test.ts tests/designSystem.test.ts tests/authUi.test.ts",
     "build": "vue-tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173"
   },

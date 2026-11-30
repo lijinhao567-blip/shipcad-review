@@ -12,7 +12,7 @@ from typing import Any
 
 from PIL import Image
 
-from tools.validate_vision_dataset import validate_dataset
+from tools.datasets.validate_vision_dataset import validate_dataset
 
 from .coordinates import cad_to_raster_box, clip_box, to_yolo_box
 from .manifest import GENERATOR_VERSION, sha256, split_group_ids, write_json

@@ -9,7 +9,7 @@ def test_runs_complex_scenarios_through_live_golden_runner() -> None:
 
     assert "test-health.ps1" in script
     assert "-NoFrontend" in script
-    assert "tools\\run_golden_e2e.py" in script
+    assert "tools\\e2e\\run_golden_e2e.py" in script
     assert "datasets\\scenarios\\expected.json" in script
     assert '"--manifest", $manifest' in script
     assert '"--keep-going"' in script

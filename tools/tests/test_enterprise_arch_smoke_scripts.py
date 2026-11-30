@@ -7,7 +7,7 @@ PADDLEOCR_SCRIPT = Path("deploy/run-paddleocr-smoke.ps1")
 OCR_QUALITY_SCRIPT = Path("deploy/run-ocr-quality-smoke.ps1")
 MULTIMODAL_SCRIPT = Path("deploy/run-multimodal-demo-smoke.ps1")
 REAL_MULTIMODAL_SCRIPT = Path("deploy/run-real-multimodal-worker-smoke.ps1")
-REAL_MULTIMODAL_RUNNER = Path("tools/run_real_multimodal_worker_e2e.py")
+REAL_MULTIMODAL_RUNNER = Path("tools/e2e/run_real_multimodal_worker_e2e.py")
 
 
 def read_script(path: Path) -> str:
@@ -59,14 +59,14 @@ def test_ocr_quality_smoke_uses_paddleocr_and_70_percent_gate() -> None:
     assert "OCR_PREPROCESS_PROFILES" in text
     assert "OCR_REGION_PROFILES" in text
     assert "bottom_right" in text
-    assert "tools\\run_ocr_quality_e2e.py" in text
+    assert "tools\\e2e\\run_ocr_quality_e2e.py" in text
     assert "[double]$MinScore = 0.70" in text
 
 
 def test_multimodal_demo_smoke_wraps_existing_e2e_runner() -> None:
     text = read_script(MULTIMODAL_SCRIPT)
 
-    assert "tools\\run_multimodal_evidence_e2e.py" in text
+    assert "tools\\e2e\\run_multimodal_evidence_e2e.py" in text
     assert "--vision-port" in text
     assert "--ocr-port" in text
     assert "--no-mock-workers" in text
@@ -76,7 +76,7 @@ def test_real_multimodal_worker_smoke_uses_real_evidence_runner_and_symbol_fixtu
     script = read_script(REAL_MULTIMODAL_SCRIPT)
     runner = read_script(REAL_MULTIMODAL_RUNNER)
 
-    assert "tools\\run_real_multimodal_worker_e2e.py" in script
+    assert "tools\\e2e\\run_real_multimodal_worker_e2e.py" in script
     assert "symbol_wrong_layer.dxf" in script
     assert "--require-yolo-evidence" in script
     assert "--require-ocr-step" in script

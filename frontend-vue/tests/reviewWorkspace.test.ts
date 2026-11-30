@@ -6,6 +6,8 @@ import {
   buildRemediationActions,
   buildReportActionState,
   filterTaskIssues,
+  pageItems,
+  totalPages,
 } from '../src/reviewWorkspace.ts'
 
 const issues = [
@@ -167,4 +169,28 @@ test('report action state distinguishes pending, generation and download', () =>
     { id: 'report_2', taskId: 'task_b' },
     true,
   ).mode, 'generate')
+})
+
+test('workspace pagination keeps task queue and issue list in bounded pages', () => {
+  const rows = Array.from({ length: 18 }, (_, index) => ({ id: `row_${index + 1}` }))
+
+  assert.equal(totalPages(rows, 8), 3)
+  assert.equal(totalPages([], 8), 1)
+  assert.deepEqual(pageItems(rows, 1, 8).map((row) => row.id), [
+    'row_1',
+    'row_2',
+    'row_3',
+    'row_4',
+    'row_5',
+    'row_6',
+    'row_7',
+    'row_8',
+  ])
+  assert.deepEqual(pageItems(rows, 3, 8).map((row) => row.id), ['row_17', 'row_18'])
+  assert.deepEqual(pageItems(rows, 99, 6).map((row) => row.id), [])
+})
+
+test('workspace pagination helper clamps page sizes to a sensible minimum', () => {
+  assert.equal(totalPages([1, 2, 3], 0), 3)
+  assert.deepEqual(pageItems([1, 2, 3], 1, 0), [1])
 })

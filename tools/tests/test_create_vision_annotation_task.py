@@ -3,7 +3,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from tools.create_vision_annotation_task import create_annotation_task
+from tools.vision.create_vision_annotation_task import create_annotation_task
 
 
 def test_creates_annotation_task_manifest_and_index(tmp_path: Path) -> None:

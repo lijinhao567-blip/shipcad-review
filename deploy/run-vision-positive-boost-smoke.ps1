@@ -12,13 +12,13 @@ if (-not (Test-Path -LiteralPath $Python)) {
     throw "Python executable not found: $Python"
 }
 
-& $Python tools\generate_vision_dataset.py `
+& $Python tools\datasets\generate_vision_dataset.py `
     --config datasets\vision\positive_boost_generation.json `
     --output $Output `
     --minimum-observations-per-class $MinimumObservationsPerClass `
     --clean
 
-& $Python tools\validate_vision_dataset.py `
+& $Python tools\datasets\validate_vision_dataset.py `
     --root $Output `
     --require-samples `
     --minimum-observations-per-class $MinimumObservationsPerClass

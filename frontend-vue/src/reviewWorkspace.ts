@@ -112,6 +112,16 @@ export function filterTaskIssues<T extends ReviewIssueLike>(
   })
 }
 
+export function totalPages(items: readonly unknown[], pageSize: number): number {
+  return Math.max(1, Math.ceil(items.length / Math.max(1, pageSize)))
+}
+
+export function pageItems<T>(items: T[], page: number, pageSize: number): T[] {
+  const safePageSize = Math.max(1, pageSize)
+  const safePage = Math.max(1, page)
+  return items.slice((safePage - 1) * safePageSize, safePage * safePageSize)
+}
+
 export function buildIssueFilterOptions(issues: ReviewIssueLike[]): IssueFilterOptions {
   return {
     severities: uniqueSorted(issues.map((issue) => issue.severity)),

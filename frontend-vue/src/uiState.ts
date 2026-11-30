@@ -47,6 +47,26 @@ export type ContextCard = {
   tone: 'ready' | 'empty' | 'running' | 'failed'
 }
 
+export type ProjectTreeVersion<TVersion extends VersionLike = VersionLike> = TVersion & {
+  label: string
+  meta: string
+  state: 'selected' | 'normal' | 'failed'
+}
+
+export type ProjectTreeDrawing<TDrawing extends DrawingLike = DrawingLike, TVersion extends VersionLike = VersionLike> = TDrawing & {
+  label: string
+  meta: string
+  state: 'selected' | 'normal'
+  versions: ProjectTreeVersion<TVersion>[]
+}
+
+export type ProjectTreeNode<TProject extends ProjectLike = ProjectLike, TDrawing extends DrawingLike = DrawingLike, TVersion extends VersionLike = VersionLike> = TProject & {
+  label: string
+  meta: string
+  state: 'selected' | 'normal'
+  children: ProjectTreeDrawing<TDrawing, TVersion>[]
+}
+
 export type ReviewTaskStatus = {
   tone: 'idle' | 'queued' | 'running' | 'success' | 'failed'
   stageLabel: string
@@ -117,6 +137,49 @@ export function resolveVersionSelection<T extends Pick<VersionLike, 'id' | 'draw
     if (selected) return selected
   }
   return scoped[0]
+}
+
+export function buildProjectTree<
+  TProject extends ProjectLike,
+  TDrawing extends DrawingLike,
+  TVersion extends VersionLike,
+>(
+  projects: TProject[],
+  drawings: TDrawing[],
+  versions: TVersion[],
+  selected: { projectId?: string; drawingId?: string; versionId?: string },
+): ProjectTreeNode<TProject, TDrawing, TVersion>[] {
+  return projects.map((project) => {
+    const children: ProjectTreeDrawing<TDrawing, TVersion>[] = drawings
+      .filter((drawing) => drawing.projectId === project.id)
+      .map((drawing) => {
+        const nestedVersions: ProjectTreeVersion<TVersion>[] = versions
+          .filter((version) => version.drawingId === drawing.id)
+          .map((version) => ({
+            ...version,
+            label: version.versionNo || shortCode(version.id),
+            meta: `${parseStatusLabel(version.parseStatus)} / ${version.fileName || '未记录文件名'}`,
+            state: version.id === selected.versionId
+              ? 'selected'
+              : version.parseStatus === 'FAILED' ? 'failed' : 'normal',
+          }))
+        return {
+          ...drawing,
+          label: `${drawing.drawingNo} ${drawing.title || ''}`.trim(),
+          meta: `${drawing.discipline || '-'} / ${nestedVersions.length} 个版本`,
+          state: drawing.id === selected.drawingId ? 'selected' : 'normal',
+          versions: nestedVersions,
+        }
+      })
+
+    return {
+      ...project,
+      label: project.name,
+      meta: `${project.shipNo || '未填船号'} / ${children.length} 张图纸`,
+      state: project.id === selected.projectId ? 'selected' : 'normal',
+      children,
+    }
+  })
 }
 
 export function buildReviewTaskStatus(task?: ReviewTaskLike | null): ReviewTaskStatus {

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import io
 
-from tools.run_golden_e2e import MockVisionHandler
+from tools.e2e.run_golden_e2e import MockVisionHandler
 
 
 class FakeHandler:

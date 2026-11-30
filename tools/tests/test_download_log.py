@@ -1,6 +1,8 @@
-from pathlib import Path
+from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 import subprocess
 import sys
+
+import pytest
 
 from tools.environment.download_log import DEFAULT_LOG_PATH, DownloadLogEntry, append_download_log
 from tools.environment.record_python_environment_downloads import record_environment_downloads
@@ -56,11 +58,16 @@ def test_rejects_c_drive_download_path(tmp_path: Path) -> None:
         raise AssertionError("C drive path should be rejected")
 
 
-def test_records_python_environment_downloads(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    "project_root",
+    [PureWindowsPath("D:/Desktop/shipcad-project"), PurePosixPath("D:/Desktop/shipcad-project")],
+    ids=["windows-path", "posix-path"],
+)
+def test_records_python_environment_downloads(tmp_path: Path, project_root: PurePath) -> None:
     log = tmp_path / "codex下载清单.md"
 
     record_environment_downloads(
-        project_root=Path("D:/Desktop/shipcad-project"),
+        project_root=project_root,
         profile="cuda128",
         log_path=log,
     )
@@ -69,7 +76,8 @@ def test_records_python_environment_downloads(tmp_path: Path) -> None:
     assert "Python 虚拟环境" in text
     assert "pip 下载缓存" in text
     assert "PyTorch CUDA 12.8 wheel" in text
-    assert "`D:\\Desktop\\shipcad-project\\.venv`" in text
+    assert f"`{project_root / '.venv'}`" in text
+    assert f"`{project_root / '.tools' / 'pip-cache'}`" in text
 
 
 def test_record_environment_downloads_script_runs_directly(tmp_path: Path) -> None:

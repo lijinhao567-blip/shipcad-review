@@ -1,4 +1,4 @@
 # Optional high-accuracy OCR engine for Windows CPU validation.
 # Keep separate from requirements.txt so the lightweight Tesseract path stays small.
 paddlepaddle==2.6.2
-paddleocr==2.10.0
+paddleocr==3.8.0
